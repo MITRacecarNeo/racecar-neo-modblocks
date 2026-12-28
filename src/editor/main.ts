@@ -10,8 +10,10 @@ import * as En from "blockly/msg/en";
 
 import { LIBRARY } from "../generator/definitions";
 import { generate, ProgramError } from "../generator/generate";
-import { Problem, Program } from "../generator/types";
+import { Program } from "../generator/types";
 import { validate } from "../generator/validate";
+import { Conversion, describe, readPython } from "../reader/read";
+import { PythonError } from "../reader/syntax";
 import { defineBlocks, definitionId } from "./blocks";
 import { blockAt, emptyProgram, loadProgram, MARGIN, readWorkspace, Snapshot } from "./convert";
 import { DEFINITIONS } from "./definitions";
@@ -31,6 +33,9 @@ const exportButton = element<HTMLButtonElement>("export");
 const pythonView = element("python");
 const statusLine = element("status");
 const problemList = element("problems");
+const keptSection = element("kept");
+const keptList = element("kept-code");
+const adviceList = element("advice");
 
 Blockly.setLocale(En as unknown as Record<string, string>);
 defineBlocks();
@@ -49,6 +54,8 @@ const workspace = Blockly.inject("workspace", {
 let library = LIBRARY;
 let snapshot: Snapshot;
 let python = "";
+/** Code without a block in the Python file that was opened, with the block that holds it. */
+let kept: { text: string; blockId: string | undefined }[] = [];
 
 function setStatus(state: "ready" | "error", text: string): void {
   statusLine.dataset.state = state;
@@ -62,11 +69,12 @@ function blockName(blockId: string | undefined): string {
   return (label.split(/[{:]/)[0] as string).trim() || block?.toString(NAME_LENGTH) || "value";
 }
 
-function showProblem(problem: Problem, blockId: string | undefined): HTMLLIElement {
+/** A list entry that goes to a block. */
+function blockLink(text: string, blockId: string | undefined): HTMLLIElement {
   const item = document.createElement("li");
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = `${blockName(blockId)}: ${problem.message}`;
+  button.textContent = text;
   button.addEventListener("click", () => {
     const block = blockId ? workspace.getBlockById(blockId) : null;
     if (!block) return;
@@ -90,13 +98,17 @@ function refresh(): void {
     ...problems.map((problem) => {
       const id = blockAt(problem.path, snapshot.blocks);
       if (id) warnings.set(id, [...(warnings.get(id) ?? []), problem.message]);
-      return showProblem(problem, id);
+      return blockLink(`${blockName(id)}: ${problem.message}`, id);
     })
   );
   // Warning icons are not edits, so they stay out of the undo history.
   Blockly.Events.disable();
   for (const block of workspace.getAllBlocks(false)) block.setWarningText(warnings.get(block.id)?.join("\n") ?? null);
   Blockly.Events.enable();
+
+  const left = kept.filter(({ blockId }) => blockId && workspace.getBlockById(blockId));
+  keptList.replaceChildren(...left.map(({ text, blockId }) => blockLink(text, blockId)));
+  keptSection.hidden = left.length === 0 && adviceList.childElementCount === 0;
 
   try {
     python = generate(snapshot.program, DEFINITIONS, { allowEmpty: true });
@@ -110,12 +122,24 @@ function refresh(): void {
   else setStatus("error", `${problems.length} ${problems.length === 1 ? "problem" : "problems"}`);
 }
 
-function show(program: Program): void {
+function show(program: Program, conversion?: Conversion): void {
+  kept = [];
+  adviceList.replaceChildren();
   library = program.library;
   loadProgram(program, workspace);
   workspace.clearUndo();
   const { left, top } = workspace.getBlocksBoundingBox();
   workspace.scroll((MARGIN - left) * workspace.scale, (MARGIN - top) * workspace.scale);
+  refresh();
+  if (!conversion) return;
+  kept = conversion.kept.map((code) => ({ text: describe(code), blockId: blockAt(code.path, snapshot.blocks) }));
+  adviceList.replaceChildren(
+    ...conversion.advice.map(({ path, message }) => {
+      const item = document.createElement("li");
+      item.textContent = `${path}: ${message}`;
+      return item;
+    })
+  );
   refresh();
 }
 
@@ -131,7 +155,22 @@ function fileName(): string {
   return nameInput.value.trim().replace(/[^A-Za-z0-9_-]+/g, "_") || "program";
 }
 
+async function openPython(file: File): Promise<void> {
+  let conversion: Conversion;
+  try {
+    conversion = readPython(await file.text(), DEFINITIONS, LIBRARY);
+  } catch (error) {
+    if (!(error instanceof PythonError)) throw error;
+    const [problem] = error.problems;
+    setStatus("error", `${file.name}, ${problem?.path}: ${problem?.message}`);
+    return;
+  }
+  nameInput.value = file.name.replace(/\.py$/i, "");
+  show(conversion.program, conversion);
+}
+
 async function open(file: File): Promise<void> {
+  if (/\.py$/i.test(file.name)) return openPython(file);
   let program: unknown;
   try {
     program = JSON.parse(await file.text());

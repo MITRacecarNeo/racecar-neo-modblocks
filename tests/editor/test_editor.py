@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from fake_car import Button, load
-from modblocks import CASES, ROOT
+from modblocks import CASES, ROOT, convert
 from playwright.sync_api import Browser, Page, expect
 
 from editor.actions import (
@@ -208,6 +208,87 @@ def test_bad_file_changes_nothing(page: Page, tmp_path: Path, text: str) -> None
     assert python(page) == before
 
 
+PYTHON = sorted((CASES / "valid").glob("*.py")) + sorted((CASES / "handwritten").glob("*.py"))
+
+
+@pytest.mark.parametrize("path", PYTHON, ids=lambda p: p.name)
+def test_python_file_opens_as_blocks(page: Page, path: Path, tmp_path: Path) -> None:
+    """The editor gives the same program and the same list as the converter."""
+    result = convert(str(path))
+    lines = result.stderr.decode().splitlines()
+    open_file(page, path)
+    program = save(page, tmp_path / "saved.blocks.json")
+    program.pop("layout")
+    assert program == json.loads(result.stdout)
+    assert problems(page) == []
+    assert page.locator("#kept-code li").all_inner_texts() == lines[1:]
+    assert page.locator("#kept").is_visible() == bool(lines)
+    again = convert(str(tmp_path / "saved.blocks.json"))
+    assert export(page) == again.stdout.decode()
+
+
+OVERLAPS = """() => {
+  const canvas = document.querySelector("#workspace .blocklyBlockCanvas");
+  const stacks = [...canvas.children].map((block) => block.getBoundingClientRect());
+  return stacks.filter((a, i) => stacks.some((b, j) => i < j &&
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
+}"""
+
+
+@pytest.mark.parametrize("path", PYTHON, ids=lambda p: p.name)
+def test_opened_stacks_do_not_overlap(page: Page, path: Path) -> None:
+    open_file(page, path)
+    settle(page)
+    assert page.evaluate(OVERLAPS) == 0
+
+
+def test_kept_code_goes_to_its_block(page: Page, tmp_path: Path) -> None:
+    source = (CASES / "valid" / "minimal.py").read_text(encoding="utf-8")
+    path = tmp_path / "small.py"
+    source = source.replace("def start", "count = 0\nprint(count)\n\n\ndef start")
+    path.write_text(source.replace("    pass\n\n\nif", "    count = 1\n    x = [2**3]\n\n\nif"))
+    open_file(page, path)
+    items = page.locator("#kept-code li")
+    expected = ["line 6: count = 0", "line 7: print(count)", "line 16: 2**3"]
+    assert items.all_inner_texts() == expected
+    assert page.locator("#advice li").all_inner_texts() == []
+
+    items.last.get_by_role("button").click()
+    expect(page.locator(".blocklyActiveFocus")).to_have_count(1)
+    page.keyboard.press("Delete")
+    settle(page)
+    assert items.all_inner_texts() == expected[:2]
+    page.keyboard.press("Control+z")
+    settle(page)
+    assert items.all_inner_texts() == expected
+
+    open_file(page, CASES / "valid" / "minimal.blocks.json")
+    expect(page.locator("#kept")).to_be_hidden()
+
+
+def test_advice_for_a_missing_global_line(page: Page, tmp_path: Path) -> None:
+    source = (CASES / "valid" / "minimal.py").read_text(encoding="utf-8")
+    path = tmp_path / "advice.py"
+    source = source.replace("def start", "count = 0\n\n\ndef start")
+    path.write_text(source.replace("    pass\n\n\nif", "    count = 1\n\n\nif"))
+    open_file(page, path)
+    advice = 'line 14: Add "global count" to this function, or rename "count".'
+    assert page.locator("#advice li").all_inner_texts() == [advice]
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="New").click()
+    expect(page.locator("#kept")).to_be_hidden()
+
+
+def test_bad_python_file_changes_nothing(page: Page, tmp_path: Path) -> None:
+    add_below(page, "Driving", "drive.stop", block(page, "event.start"))
+    before = python(page)
+    bad = tmp_path / "bad.py"
+    bad.write_text("import racecar_core\nif True\n")
+    page.set_input_files("#file", str(bad))
+    expect(page.locator("#status")).to_contain_text("bad.py, line 2: This is not valid Python.")
+    assert python(page) == before
+
+
 def test_new_asks_before_clearing(page: Page) -> None:
     add_below(page, "Driving", "drive.stop", block(page, "event.start"))
     page.once("dialog", lambda dialog: dialog.dismiss())
@@ -221,19 +302,20 @@ def test_new_asks_before_clearing(page: Page) -> None:
 @pytest.mark.parametrize(
     "case",
     [
-        "valid/lab_d",
-        "valid/sensors",
-        "valid/operations",
-        "valid/images",
-        "valid/show",
-        "empty_slots/lab_blank",
+        "valid/lab_d.blocks.json",
+        "valid/sensors.blocks.json",
+        "valid/operations.blocks.json",
+        "valid/images.blocks.json",
+        "valid/show.blocks.json",
+        "empty_slots/lab_blank.blocks.json",
+        "handwritten/kept_code.py",
     ],
 )
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_accessibility(browser: Browser, address: str, scheme: str, case: str) -> None:
     page = browser.new_page(color_scheme="dark" if scheme == "dark" else "light")
     page.goto(address)
-    open_file(page, CASES / f"{case}.blocks.json")
+    open_file(page, CASES / case)
     page.evaluate(AXE)
     tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
     result = page.evaluate("tags => axe.run({ runOnly: { type: 'tag', values: tags } })", tags)

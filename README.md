@@ -93,6 +93,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: **Open** for Python files in the test editor.
 - Added: converter from Python files, exported or hand-written, to blocks. Code without a block stays Python and is listed.
 
 ### [0.2.0] - 2026-12-28

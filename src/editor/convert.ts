@@ -21,7 +21,6 @@ import { DEFINITIONS } from "./definitions";
 
 type State = Blockly.serialization.blocks.State;
 
-const COLUMN = 480;
 const GAP = 32;
 export const MARGIN = 32;
 
@@ -117,7 +116,6 @@ export function loadProgram(program: Program, workspace: Blockly.WorkspaceSvg): 
     return { type, ...extra, ...(stack ? { next: { block: stack } } : {}) };
   };
   const left: [string, State][] = [];
-  if (program.python !== undefined) left.push(["python", { type: PYTHON, fields: { code: program.python } }]);
   for (const { name, value } of program.variables) {
     const inputs = { value: valueState(value, { type: "any" }) ?? {} };
     left.push([`variables.${name}`, { type: SHARED, fields: { name }, inputs }]);
@@ -129,20 +127,27 @@ export function loadProgram(program: Program, workspace: Blockly.WorkspaceSvg): 
     `functions.${entry.name}`,
     event("event.function", entry.body, { fields: { name: entry.name } }),
   ]);
+  // A whole file header can be here, so it goes to the side of the blocks.
+  const code: [string, State][] = program.python === undefined ? [] : [["python", { type: PYTHON, fields: { code: program.python } }]];
 
   Blockly.Events.setGroup(true);
   try {
     workspace.clear();
     let order = 0;
-    [left, right].forEach((column, i) => {
+    let x = MARGIN;
+    for (const column of [left, right, code]) {
       let y = MARGIN;
+      let end = x;
       for (const [name, state] of column) {
-        const position = program.layout?.[name] ?? { x: MARGIN + i * COLUMN, y };
+        const position = program.layout?.[name] ?? { x, y };
         // data keeps the file order of variables and functions.
         const block = Blockly.serialization.blocks.append({ ...state, ...position, data: String(order++) }, workspace);
-        y = Math.max(y, position.y + (block as Blockly.BlockSvg).getHeightWidth().height + GAP);
+        const { height, width } = (block as Blockly.BlockSvg).getHeightWidth();
+        y = Math.max(y, position.y + height + GAP);
+        end = Math.max(end, position.x + width + GAP);
       }
-    });
+      x = end;
+    }
   } finally {
     Blockly.Events.setGroup(false);
   }

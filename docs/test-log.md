@@ -433,3 +433,34 @@ simulator or car.
 A program with the required lines converts without a lost line, except when it runs code
 after `rc.go()`, gives other functions to `rc.set_start_update`, or runs `start` or
 `update` itself while the file loads. Those files are refused with the line.
+
+---
+
+## Python Files in the Test Editor - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, Blockly 13.5.1, Playwright 1.60.0 with headless
+Chromium. No simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest.
+- Each shared and hand-written Python file is opened in the editor. The program, the list of
+  code without a block, and the exported Python are compared with the converter.
+- axe-core runs with the list on the page, in light and dark themes.
+- The lab A to I programs are opened in the editor.
+
+### Observations
+
+- pytest: 584 passed, 0 failed, 0 skipped (509 without a browser, 75 in the browser).
+- The editor and the converter gave the same results for all 14 files.
+- axe-core: 0 violations.
+- The nine lab programs opened without a problem in 0.1 to 0.4 s each. The exported Python
+  was the same as in the simulator runs above.
+- The block for code at the top covered the functions in a lab file. Columns now use the
+  width of their blocks, and no stacks overlap in the 14 files.
+
+### Conclusion
+
+A lab file opens as blocks in the test editor, with the same result as the converter.
