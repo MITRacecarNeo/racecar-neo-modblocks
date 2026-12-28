@@ -44,6 +44,9 @@ values, not these blocks.
 | `src/definitions/`         | Blocks and helper code, as JSON           |                  |
 | `src/generator/validate.ts` | Problems in a saved program              | Definitions      |
 | `src/generator/generate.ts` | Python from a valid program              | `validate.ts`    |
+| `src/reader/syntax.ts`     | Syntax tree of a Python file              | `@lezer/python`  |
+| `src/reader/patterns.ts`   | Block definitions as syntax trees         | `syntax.ts`      |
+| `src/reader/read.ts`       | Saved program from Python; compares the result | `patterns.ts`, generator |
 | `src/editor/`              | Test editor; blocks built from definitions | Generator, Blockly |
 | `src/cli.ts`               | `modblocks` converter command             | Generator        |
 | `tests/cases/`             | Saved programs with their expected Python |                  |

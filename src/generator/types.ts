@@ -90,6 +90,8 @@ export interface Program {
   format: "racecar-neo-modblocks";
   version: 1;
   library: string;
+  /** Code that no block shows, written at the top of the file. */
+  python?: string;
   variables: Variable[];
   program: {
     start: Block[];

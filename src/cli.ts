@@ -2,15 +2,17 @@
 import { readdirSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
 
-import { buildDefinitions } from "./generator/definitions";
+import { buildDefinitions, LIBRARY } from "./generator/definitions";
 import { generate, ProgramError } from "./generator/generate";
 import { BlockDefinition, Definitions, HelperDefinition } from "./generator/types";
+import { readPython } from "./reader/read";
+import { PythonError } from "./reader/syntax";
 
-const USAGE = `Usage: modblocks <program.blocks.json> [-o <file.py>] [--allow-empty]
+const USAGE = `Usage: modblocks <program.blocks.json | program.py> [-o <file>] [--allow-empty]
 
-Converts a saved block program to Python.
+Converts a saved block program to Python, or Python to a block program.
 
-  -o <file.py>    Write to a file instead of the terminal
+  -o <file>       Write to a file instead of the terminal
   --allow-empty   Write empty slots as _____
   -h, --help      Show this help`;
 
@@ -51,12 +53,15 @@ function main(args: string[]): number {
     return 2;
   }
   try {
-    const python = generate(readJson(input), loadDefinitions(), { allowEmpty });
-    if (output === undefined) process.stdout.write(python);
-    else writeFileSync(output, python);
+    const definitions = loadDefinitions();
+    const result = input.endsWith(".py")
+      ? `${JSON.stringify(readPython(readFileSync(input, "utf8"), definitions, LIBRARY), null, 2)}\n`
+      : generate(readJson(input), definitions, { allowEmpty });
+    if (output === undefined) process.stdout.write(result);
+    else writeFileSync(output, result);
     return 0;
   } catch (error) {
-    if (error instanceof ProgramError) {
+    if (error instanceof ProgramError || error instanceof PythonError) {
       for (const problem of error.problems) console.error(`${problem.path}: ${problem.message} [${problem.code}]`);
     } else {
       console.error(`${input}: ${(error as Error).message}`);

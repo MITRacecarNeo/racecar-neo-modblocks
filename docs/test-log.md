@@ -293,3 +293,36 @@ No simulator or car.
 Every function of the 13 library modules has a block or a listed reason for none. The
 navigation and map saving blocks have not run on a car, and the simulator has no
 navigation.
+
+---
+
+## Exported Python to Blocks - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, `@lezer/python` 1.1.22, racecar-neo-library
+`v0.9.3-bot` (29770be). No simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest, with the browser tests in one process.
+- Each of the 12 shared Python files is converted to blocks and back.
+- 400 random math and logic expressions, up to 4 levels deep, are generated, compared with
+  Python's own syntax tree, and converted back.
+- 17 lines without a block, and 12 files that the generator did not write.
+
+### Observations
+
+- pytest: 458 passed, 0 failed, 0 skipped (417 without a browser, 41 in the browser).
+- All 12 files gave the same Python, byte for byte. Of these, 10 also gave the same blocks.
+  `language` holds code that is now shown as blocks, and `lab_blank` stores one empty slot
+  in a different way.
+- All 400 expressions gave the same blocks.
+- The 17 lines stayed Python code. The 12 files were refused with a line number.
+- One browser test failed once with the Windows error `ERR_NO_BUFFER_SPACE`, with 0.8 GB of
+  memory free. It passed when run again.
+
+### Conclusion
+
+Python that the generator wrote converts to blocks without a change. Python with other
+spacing, comments at the end of a line, or a different file layout is refused.

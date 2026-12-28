@@ -8,11 +8,12 @@ import "./style.css";
 import * as Blockly from "blockly/core";
 import * as En from "blockly/msg/en";
 
+import { LIBRARY } from "../generator/definitions";
 import { generate, ProgramError } from "../generator/generate";
 import { Problem, Program } from "../generator/types";
 import { validate } from "../generator/validate";
 import { defineBlocks, definitionId } from "./blocks";
-import { blockAt, emptyProgram, LIBRARY, loadProgram, MARGIN, readWorkspace, Snapshot } from "./convert";
+import { blockAt, emptyProgram, loadProgram, MARGIN, readWorkspace, Snapshot } from "./convert";
 import { DEFINITIONS } from "./definitions";
 import { addCategoryStyles, currentTheme } from "./theme";
 import { MAX_INSTANCES, toolbox } from "./toolbox";

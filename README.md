@@ -54,6 +54,7 @@ Converter:
 
 ```bash
 node build/cli.js program.blocks.json -o program.py
+node build/cli.js program.py -o program.blocks.json
 ```
 
 Lab D score of a saved program in RacecarSim on Windows, about two minutes:
@@ -89,6 +90,10 @@ See [docs/architecture.md](docs/architecture.md).
 ## Changelog
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
+
+### [Unreleased]
+
+- Added: converter from exported Python files to blocks, and a block for code at the top of the file.
 
 ### [0.2.0] - 2026-12-28
 

@@ -2,10 +2,10 @@ import { Block, BlockDefinition, Definitions, InputDefinition, InputType, Proble
 
 const FORMAT = "racecar-neo-modblocks";
 const VERSION = 1;
-const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+export const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** Python keywords, plus names that generated code uses itself. */
-const RESERVED = new Set(
+export const RESERVED = new Set(
   (
     "False None True and as assert async await break class continue def del elif else except finally for from " +
     "global if import in is lambda nonlocal not or pass raise return try while with yield " +
@@ -39,6 +39,16 @@ function has(object: Json, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(object, key);
 }
 
+/** False only for a number that can have a fraction; a variable's value is not known here. */
+export function isWhole(value: unknown, definitions: Definitions): boolean {
+  if (typeof value === "number") return Number.isInteger(value);
+  const definition = isObject(value) ? definitions.blocks.get(String(value.block)) : undefined;
+  if (!isObject(value) || definition?.returns !== "number" || definition.whole === true) return true;
+  const inputs = value.inputs;
+  if (definition.whole !== "inputs" || !isObject(inputs)) return false;
+  return Object.keys(definition.inputs).every((name) => isWhole(inputs[name], definitions));
+}
+
 interface Stack {
   path: string;
   sets: Set<string>;
@@ -51,6 +61,8 @@ class Validator {
   readonly problems: Problem[] = [];
   private readonly globals = new Set<string>();
   private readonly functions = new Set<string>();
+  /** Code at the top of the file, which can define names. */
+  private python = "";
   /** Names that support code of this program defines. */
   private readonly helpers = new Set<string>();
 
@@ -94,16 +106,6 @@ class Validator {
     Object.values(value).forEach((item) => this.findHelpers(item));
   }
 
-  /** False only for a number that can have a fraction; a variable's value is not known here. */
-  private isWhole(value: unknown): boolean {
-    if (typeof value === "number") return Number.isInteger(value);
-    const definition = isObject(value) ? this.definitions.blocks.get(String(value.block)) : undefined;
-    if (!isObject(value) || definition?.returns !== "number" || definition.whole === true) return true;
-    const inputs = value.inputs;
-    if (definition.whole !== "inputs" || !isObject(inputs)) return false;
-    return Object.keys(definition.inputs).every((name) => this.isWhole(inputs[name]));
-  }
-
   check(file: unknown): void {
     if (!isObject(file) || file.format !== FORMAT) {
       this.report("format", "bad_format", "This is not a RACECAR Neo block program.");
@@ -113,9 +115,12 @@ class Validator {
       this.report("version", "bad_version", `Format version ${String(file.version)} is not supported.`);
       return;
     }
-    this.checkKeys(file, ["format", "version", "library", "variables", "program", "layout"], "");
+    this.checkKeys(file, ["format", "version", "library", "python", "variables", "program", "layout"], "");
     if (typeof file.library !== "string" || !/^v[0-9A-Za-z.-]+$/.test(file.library)) {
       this.report("library", "bad_library", "The library tag is missing or malformed.");
+    }
+    if (has(file, "python") && (typeof file.python !== "string" || file.python.trim() === "")) {
+      this.report("python", "bad_value", "Enter code.");
     }
     const program = file.program;
     if (!isObject(program)) {
@@ -123,6 +128,7 @@ class Validator {
       return;
     }
     this.checkKeys(program, ["start", "update", "update_slow", "functions"], "program");
+    this.python = String(file.python ?? "");
     this.findHelpers(program);
     this.checkVariables(file.variables);
     const functions = this.checkFunctionNames(program.functions);
@@ -302,7 +308,7 @@ class Validator {
       const fits = input.type === "any" || definition.returns === "any" || definition.returns === input.type;
       if (definition.kind !== "value" || !fits) {
         this.report(path, "bad_connection", `Block "${definition.id}" does not fit. This slot needs ${SLOT_NEEDS[input.type]}.`);
-      } else if (input.integer && !this.isWhole(value)) {
+      } else if (input.integer && !isWhole(value, this.definitions)) {
         this.report(path, "bad_value", "This slot needs a whole number. Round this value.");
       }
       return;
@@ -339,7 +345,8 @@ class Validator {
   private checkNames(stack: Stack): void {
     if (stack.hasCode) return;
     for (const { name, path } of stack.gets) {
-      if (!stack.sets.has(name) && !this.globals.has(name)) {
+      const inPython = new RegExp(`\\b${name}\\b`).test(this.python);
+      if (!stack.sets.has(name) && !this.globals.has(name) && !inPython) {
         this.report(path, "unknown_variable", `Set "${name}" in this stack first.`);
       }
     }

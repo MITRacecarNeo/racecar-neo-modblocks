@@ -5,6 +5,15 @@ All notable changes to this project. Format: Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- Converter from exported Python files to saved programs: `src/reader/`.
+- Saved program field `python`, and an editor block for it: code at the top of the file.
+
+### Changed
+
+- `modblocks` converts in both directions. A `.py` file gives a saved program.
+
 ## [0.2.0] - 2026-12-28
 
 ### Added

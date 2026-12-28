@@ -1,0 +1,76 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "python": "import math\n\nWHEEL = 0.05  # radius in meters\n\n\ndef turns(distance):\n    return distance / (2 * math.pi * WHEEL)",
+  "variables": [
+    {
+      "name": "distance",
+      "value": 0
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "python.expression",
+            "inputs": {
+              "code": "turns(1)"
+            }
+          }
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "variables.change",
+        "inputs": {
+          "name": "distance",
+          "change": "increase",
+          "amount": {
+            "block": "math.multiply",
+            "inputs": {
+              "a": {
+                "block": "physics.speed"
+              },
+              "b": {
+                "block": "racecar.delta_time"
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "wheel",
+          "value": {
+            "block": "python.expression",
+            "inputs": {
+              "code": "turns(distance)"
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "math.round",
+            "inputs": {
+              "a": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "wheel"
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "functions": []
+  }
+}

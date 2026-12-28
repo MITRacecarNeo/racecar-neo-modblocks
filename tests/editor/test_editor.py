@@ -129,6 +129,17 @@ def test_statement_in_events_goes_under_another_block(page: Page) -> None:
     assert "def start():\n    rc.set_update_slow_time(1)\n" in python(page)
 
 
+def test_code_at_the_top(page: Page) -> None:
+    drag(page, "Text", "editor.python", 800, 150)
+    assert problems(page) == ["Python code at the top: Enter code."]
+    block(page, "editor.python").locator(".blocklyEditableField").first.click()
+    page.locator(".blocklyHtmlTextAreaInput").fill("import math\nSIZE = math.pi")
+    page.keyboard.press("Control+Enter")
+    page.keyboard.press("Escape")
+    assert problems(page) == []
+    assert python(page).startswith("import math\nSIZE = math.pi\n\nimport racecar_core\n")
+
+
 def test_list_size(page: Page) -> None:
     show = add_below(page, "Text", "text.print", block(page, "event.start"))
     slot = box(show.locator(".literal\\.text"))

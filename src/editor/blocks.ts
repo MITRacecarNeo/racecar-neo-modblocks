@@ -11,6 +11,8 @@ export const BOOLEAN = "literal.boolean";
 export const LIST = "literal.list";
 export const JSON_VALUE = "literal.json";
 export const SHARED = "editor.shared";
+/** Code at the top of the file. */
+export const PYTHON = "editor.python";
 
 /** Dropdown value for an empty choice. */
 export const NO_CHOICE = "";
@@ -156,6 +158,13 @@ export function defineBlocks(): void {
     literal(TEXT, "text", "text", { type: "field_input", name: "value", text: "" }),
     literal(BOOLEAN, "logic", "boolean", { type: "field_dropdown", name: "value", options: [["true", "true"], ["false", "false"]] }),
     literal(JSON_VALUE, "list", null, { type: "field_label_serializable", name: "value", text: "" }),
+    {
+      type: PYTHON,
+      message0: "Python code at the top %1",
+      args0: [{ type: "field_multilinetext", name: "code", text: "" }],
+      style: "text",
+      extensions: ["category_text"],
+    },
     {
       type: SHARED,
       message0: "shared %1 starts at %2",

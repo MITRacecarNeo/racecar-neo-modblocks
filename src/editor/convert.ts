@@ -1,5 +1,6 @@
 import * as Blockly from "blockly/core";
 
+import { LIBRARY } from "../generator/definitions";
 import { Block, BlockDefinition, FunctionStack, InputDefinition, InputValue, Program, Variable } from "../generator/types";
 import {
   blockType,
@@ -12,6 +13,7 @@ import {
   LIST,
   NO_CHOICE,
   NUMBER,
+  PYTHON,
   SHARED,
   TEXT,
 } from "./blocks";
@@ -22,7 +24,6 @@ type State = Blockly.serialization.blocks.State;
 const COLUMN = 480;
 const GAP = 32;
 export const MARGIN = 32;
-export const LIBRARY = "v0.9.3-bot";
 
 export function emptyProgram(): Program {
   return {
@@ -115,10 +116,12 @@ export function loadProgram(program: Program, workspace: Blockly.WorkspaceSvg): 
     const stack = stackState(blocks);
     return { type, ...extra, ...(stack ? { next: { block: stack } } : {}) };
   };
-  const left: [string, State][] = program.variables.map((variable) => [
-    `variables.${variable.name}`,
-    { type: SHARED, fields: { name: variable.name }, inputs: { value: valueState(variable.value, { type: "any" }) ?? {} } },
-  ]);
+  const left: [string, State][] = [];
+  if (program.python !== undefined) left.push(["python", { type: PYTHON, fields: { code: program.python } }]);
+  for (const { name, value } of program.variables) {
+    const inputs = { value: valueState(value, { type: "any" }) ?? {} };
+    left.push([`variables.${name}`, { type: SHARED, fields: { name }, inputs }]);
+  }
   left.push(["start", event("event.start", start, { deletable: false })]);
   left.push(["update", event("event.update", update, { deletable: false })]);
   if (updateSlow) left.push(["update_slow", event("event.update_slow", updateSlow)]);
@@ -214,11 +217,11 @@ class Reader {
 export function readWorkspace(workspace: Blockly.WorkspaceSvg, library: string): Snapshot {
   const reader = new Reader();
   const program = emptyProgram();
-  program.library = library;
   const layout: NonNullable<Program["layout"]> = {};
   const loose: Blockly.BlockSvg[] = [];
   const variables: Variable[] = [];
   const functions: FunctionStack[] = [];
+  let python: string | undefined;
 
   const order = (block: Blockly.Block): number => (block.data === null ? Infinity : Number(block.data));
   const tops = workspace.getTopBlocks(true).filter((block) => !block.isInsertionMarker());
@@ -248,6 +251,10 @@ export function readWorkspace(workspace: Blockly.WorkspaceSvg, library: string):
       reader.blocks.set(path, block.id);
       functions.push({ name, body: reader.stack(next, `${path}.body`) });
       place(`functions.${name}`);
+    } else if (block.type === PYTHON) {
+      reader.blocks.set("python", block.id);
+      python = String(block.getFieldValue("code"));
+      place("python");
     } else if (block.type === SHARED) {
       const path = `variables[${variables.length}]`;
       reader.blocks.set(path, block.id);
@@ -257,12 +264,19 @@ export function readWorkspace(workspace: Blockly.WorkspaceSvg, library: string):
       loose.push(block);
     }
   }
-  program.variables = variables;
   // Key order matches docs/program-format.md.
+  const { format, version } = program;
   const { start, update, update_slow: updateSlow } = program.program;
-  program.program = { start, update, ...(updateSlow ? { update_slow: updateSlow } : {}), functions };
-  program.layout = layout;
-  return { program, blocks: reader.blocks, loose };
+  const result: Program = {
+    format,
+    version,
+    library,
+    ...(python === undefined ? {} : { python }),
+    variables,
+    program: { start, update, ...(updateSlow ? { update_slow: updateSlow } : {}), functions },
+    layout,
+  };
+  return { program: result, blocks: reader.blocks, loose };
 }
 
 /** The innermost block that holds a problem's location. */
