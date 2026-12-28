@@ -50,3 +50,6 @@ node_modules/
 
 # Pinned dependencies fetched by scripts/fetch_library.py
 .deps/
+
+# Lab solutions stay on this machine
+/solutions/

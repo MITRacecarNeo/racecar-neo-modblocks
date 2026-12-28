@@ -231,6 +231,14 @@ def test_other_ways_to_write(source: str, expected: str, tmp_path: Path) -> None
     assert "python.expression" not in code or "range(3)" in source
 
 
+def test_comment_after_elif(tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    lines = ["if True:", "    print(1)", "elif False:", "    print(2)", "# Next", "print(3)"]
+    path.write_bytes(with_update(*lines).encode())
+    blocks = [block["block"] for block in read(path)["program"]["update"]]
+    assert blocks == ["logic.if", "python.comment", "text.print"]
+
+
 def with_start(*lines: str) -> str:
     body = "\n".join(f"    {line}" for line in lines)
     source = with_update("global speed", "speed += 1", "print(speed)")

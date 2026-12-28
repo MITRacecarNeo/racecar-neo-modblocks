@@ -115,7 +115,9 @@ class Reader {
     const lineEnd = `${this.source}\n`.indexOf("\n", last.to);
     for (const comment of this.comments) {
       if (comment.from < from || comment.from >= to) continue;
-      if (comment.ownLine ? comment.column < column && comment.from > last.to : comment.from > lineEnd) continue;
+      // An elif has the column of the code around it, so a comment below it belongs to that code.
+      const outside = comment.column < column || this.source.startsWith("elif", first.from);
+      if (comment.ownLine ? outside && comment.from > last.to : comment.from > lineEnd) continue;
       this.comments.delete(comment);
       const sameLine = (statement: Node): boolean => !comment.ownLine && lineOf(this.source, statement.to) === lineOf(this.source, comment.from);
       const at = statements.findIndex((statement) => comment.from < statement.to || sameLine(statement));
