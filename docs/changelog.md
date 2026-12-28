@@ -5,6 +5,8 @@ All notable changes to this project. Format: Keep a Changelog
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
 ### Added
 
 - Initial scaffold: `src/`, `config/`, `tests/`, `scripts/`, `data/`, `docs/`.
