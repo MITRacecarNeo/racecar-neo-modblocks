@@ -23,8 +23,19 @@ program format, and generated Python. Block rules:
 | Part                       | Tool                |
 | -------------------------- | ------------------- |
 | Generator                  | TypeScript          |
-| Test editor (not built)    | TypeScript, Blockly |
+| Test editor                | TypeScript, Blockly, Vite |
 | Generated Python checks    | pytest              |
+| Editor checks              | pytest, Playwright, axe-core |
+
+## Test Editor
+
+`src/editor/blocks.ts` builds each Blockly block from its definition.
+`src/editor/convert.ts` turns the workspace into a saved program and back. After
+every edit, the page runs the same validation and generator as the converter.
+
+Some blocks exist only in the editor: number, text, and true/false values, and
+`shared`, which holds an entry of `variables`. The saved program stores their
+values, not these blocks.
 
 ## Components
 
@@ -33,6 +44,7 @@ program format, and generated Python. Block rules:
 | `src/definitions/`         | Blocks and helper code, as JSON           |                  |
 | `src/generator/validate.ts` | Problems in a saved program              | Definitions      |
 | `src/generator/generate.ts` | Python from a valid program              | `validate.ts`    |
+| `src/editor/`              | Test editor; blocks built from definitions | Generator, Blockly |
 | `src/cli.ts`               | `modblocks` converter command             | Generator        |
 | `tests/cases/`             | Saved programs with their expected Python |                  |
 | `tests/fake_car.py`        | Stand-in for `racecar_core` in tests      |                  |

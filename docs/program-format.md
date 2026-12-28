@@ -43,6 +43,9 @@ does not depend on any editor. Format version: 1.
 
 Unknown fields are refused.
 
+`layout` keys are `start`, `update`, `update_slow`, `functions.<name>`, and
+`variables.<name>`.
+
 ## Blocks
 
 A stack is a list of blocks:

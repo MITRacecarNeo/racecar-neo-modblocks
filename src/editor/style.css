@@ -1,0 +1,280 @@
+:root {
+  --background: #ffffff;
+  --surface: #e3e3eb;
+  --text: #231f20;
+  --accent: #a01936;
+  --accent-text: #ffffff;
+  --accent-hover: #bc3345;
+  --border: #e3e3eb;
+  --control-border: #505166;
+  --focus: #a01936;
+  --error: #a01936;
+  --success: #19686c;
+  --code: #2f2d38;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --background: #2f2d38;
+    --surface: #423f52;
+    --text: #ffffff;
+    --accent: #f49a4b;
+    --accent-text: #231f20;
+    --accent-hover: #ffb84a;
+    --border: #505166;
+    --control-border: #e3e3eb;
+    --focus: #ffb84a;
+    --error: #ffffff;
+    --success: #ffffff;
+    --code: #232228;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --background: #2f2d38;
+  --surface: #423f52;
+  --text: #ffffff;
+  --accent: #f49a4b;
+  --accent-text: #231f20;
+  --accent-hover: #ffb84a;
+  --border: #505166;
+  --control-border: #e3e3eb;
+  --focus: #ffb84a;
+  --error: #ffffff;
+  --success: #ffffff;
+  --code: #232228;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 400 16px/26px Barlow, Arial, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  margin-right: 12px;
+  font: 700 25px/32px "Barlow Semi Condensed", Arial, sans-serif;
+}
+
+h2 {
+  font: 600 20px/28px Barlow, Arial, sans-serif;
+}
+
+label {
+  font: 500 14px/20px Barlow, Arial, sans-serif;
+}
+
+header input {
+  width: 200px;
+  padding: 8px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+button {
+  padding: 8px 20px;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font: 600 16px/24px Barlow, Arial, sans-serif;
+  cursor: pointer;
+}
+
+button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+button.primary:hover:enabled {
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  min-height: 0;
+}
+
+.output {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 16px 24px;
+  border-left: 1px solid var(--border);
+}
+
+#python {
+  flex: 1;
+  min-height: 120px;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--code);
+  color: #e3e3eb;
+  font: 400 14px/22px "JetBrains Mono", Consolas, monospace;
+}
+
+/* Its own rule: the build moves font to the end of #python, which would reset it. */
+.output #python {
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+#status {
+  margin: 0;
+  font-weight: 600;
+}
+
+#status[data-state="ready"] {
+  color: var(--success);
+}
+
+#status[data-state="error"] {
+  color: var(--error);
+}
+
+#problems {
+  max-height: 30%;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+#problems button {
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  color: var(--text);
+  font-weight: 500;
+  text-align: left;
+}
+
+#problems button:hover {
+  background: var(--surface);
+}
+
+#problems button:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 960px) {
+  main {
+    grid-template-rows: minmax(320px, 1fr) minmax(240px, 40%);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .output {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+}
+
+/* Blockly */
+
+#workspace .blocklyInputField text {
+  fill: #231f20 !important;
+}
+
+#workspace .blocklyIconShape {
+  fill: #ffb84a;
+  stroke: #231f20;
+}
+
+#workspace .blocklyIconGroup {
+  opacity: 1;
+}
+
+#workspace .blocklyIconSymbol {
+  fill: #231f20;
+}
+
+/* An empty slot */
+#workspace .blocklyOutlinePath {
+  fill: #ffffff;
+  stroke: #231f20;
+  stroke-dasharray: 4 3;
+}
+
+#workspace .injectionDiv {
+  --blockly-active-node-color: var(--focus);
+  --blockly-active-tree-color: var(--focus);
+}
+
+.blocklyToolboxCategory {
+  height: auto;
+  border-left: 0 !important;
+  padding: 8px 12px 8px 8px !important;
+}
+
+.blocklyToolboxCategoryLabel {
+  color: var(--text) !important;
+  font: 500 14px/20px Barlow, Arial, sans-serif;
+}
+
+.blocklyToolboxSelected {
+  background: var(--background) !important;
+}
+
+.toolbox-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  vertical-align: middle;
+}

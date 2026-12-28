@@ -1,0 +1,255 @@
+import * as Blockly from "blockly/core";
+
+import { Block, BlockDefinition, FunctionStack, InputDefinition, InputValue, Program, Variable } from "../generator/types";
+import {
+  blockType,
+  BOOLEAN,
+  bodyInput,
+  definitionId,
+  isField,
+  JSON_VALUE,
+  NO_CHOICE,
+  NUMBER,
+  SHARED,
+  TEXT,
+} from "./blocks";
+import { DEFINITIONS } from "./definitions";
+
+type State = Blockly.serialization.blocks.State;
+
+const COLUMN = 480;
+const GAP = 32;
+export const MARGIN = 32;
+export const LIBRARY = "v0.9.3-bot";
+
+export function emptyProgram(): Program {
+  return {
+    format: "racecar-neo-modblocks",
+    version: 1,
+    library: LIBRARY,
+    variables: [],
+    program: { start: [], update: [], functions: [] },
+  };
+}
+
+function definitionOf(id: string): BlockDefinition {
+  const definition = DEFINITIONS.blocks.get(id);
+  if (!definition) throw new Error(`Unknown block "${id}".`);
+  return definition;
+}
+
+// Saved program to workspace
+
+function literalState(value: InputValue): State {
+  if (typeof value === "number") return { type: NUMBER, fields: { value } };
+  if (typeof value === "string") return { type: TEXT, fields: { value } };
+  if (typeof value === "boolean") return { type: BOOLEAN, fields: { value: String(value) } };
+  return { type: JSON_VALUE, fields: { value: JSON.stringify(value) } };
+}
+
+function isLiteral(value: InputValue): boolean {
+  return typeof value !== "object" || Array.isArray(value);
+}
+
+/** The value a new block starts with; it returns when a plugged-in block is removed. */
+export function defaultShadow(input: InputDefinition): State | undefined {
+  if (input.default !== undefined) return literalState(input.default as InputValue);
+  if (input.type === "any" || input.type === "number") return literalState(0);
+  return undefined;
+}
+
+function valueState(value: InputValue, input: InputDefinition): { shadow?: State; block?: State } | undefined {
+  if (value === null) return undefined;
+  if (isLiteral(value)) return { shadow: literalState(value) };
+  return { shadow: defaultShadow(input), block: blockState(value as Block) };
+}
+
+export function blockState(block: Block): State {
+  const definition = definitionOf(block.block);
+  const showOptional = (definition.bodies ?? []).some((body) => body.optional && block.bodies?.[body.name]);
+  const state: State = { type: blockType(block.block, showOptional), fields: {}, inputs: {} };
+  for (const [name, input] of Object.entries(definition.inputs)) {
+    const value = block.inputs?.[name] ?? null;
+    if (isField(input)) (state.fields as Record<string, unknown>)[name] = value === null ? NO_CHOICE : value;
+    else {
+      const connected = valueState(value, input);
+      if (connected) (state.inputs as Record<string, object>)[name] = connected;
+    }
+  }
+  for (const body of definition.bodies ?? []) {
+    const stack = stackState(block.bodies?.[body.name] ?? []);
+    if (stack) (state.inputs as Record<string, object>)[bodyInput(body.name)] = { block: stack };
+  }
+  return state;
+}
+
+function stackState(blocks: Block[]): State | undefined {
+  let next: State | undefined;
+  for (const block of [...blocks].reverse()) {
+    const state = blockState(block);
+    if (next) state.next = { block: next };
+    next = state;
+  }
+  return next;
+}
+
+export function loadProgram(program: Program, workspace: Blockly.WorkspaceSvg): void {
+  const { start, update, update_slow: updateSlow, functions } = program.program;
+  const event = (type: string, blocks: Block[], extra: Partial<State> = {}): State => {
+    const stack = stackState(blocks);
+    return { type, ...extra, ...(stack ? { next: { block: stack } } : {}) };
+  };
+  const left: [string, State][] = program.variables.map((variable) => [
+    `variables.${variable.name}`,
+    { type: SHARED, fields: { name: variable.name }, inputs: { value: valueState(variable.value, { type: "any" }) ?? {} } },
+  ]);
+  left.push(["start", event("event.start", start, { deletable: false })]);
+  left.push(["update", event("event.update", update, { deletable: false })]);
+  if (updateSlow) left.push(["update_slow", event("event.update_slow", updateSlow)]);
+  const right: [string, State][] = functions.map((entry) => [
+    `functions.${entry.name}`,
+    event("event.function", entry.body, { fields: { name: entry.name } }),
+  ]);
+
+  Blockly.Events.setGroup(true);
+  try {
+    workspace.clear();
+    let order = 0;
+    [left, right].forEach((column, i) => {
+      let y = MARGIN;
+      for (const [name, state] of column) {
+        const position = program.layout?.[name] ?? { x: MARGIN + i * COLUMN, y };
+        // data keeps the file order of variables and functions.
+        const block = Blockly.serialization.blocks.append({ ...state, ...position, data: String(order++) }, workspace);
+        y = Math.max(y, position.y + (block as Blockly.BlockSvg).getHeightWidth().height + GAP);
+      }
+    });
+  } finally {
+    Blockly.Events.setGroup(false);
+  }
+}
+
+// Workspace to saved program
+
+export interface Snapshot {
+  program: Program;
+  /** Location in the saved program to workspace block id. */
+  blocks: Map<string, string>;
+  /** Blocks outside every stack. The saved program does not hold them. */
+  loose: Blockly.BlockSvg[];
+}
+
+class Reader {
+  readonly blocks = new Map<string, string>();
+
+  stack(first: Blockly.Block | null, path: string): Block[] {
+    const result: Block[] = [];
+    for (let block = first; block; block = block.getNextBlock()) {
+      if (!block.isInsertionMarker()) result.push(this.block(block, `${path}[${result.length}]`));
+    }
+    return result;
+  }
+
+  block(block: Blockly.Block, path: string): Block {
+    this.blocks.set(path, block.id);
+    const definition = definitionOf(definitionId(block.type));
+    const result: Block = { block: definition.id };
+    const names = Object.keys(definition.inputs);
+    if (names.length > 0) {
+      result.inputs = {};
+      for (const name of names) {
+        const input = definition.inputs[name] as InputDefinition;
+        result.inputs[name] = isField(input)
+          ? this.field(block, name, input)
+          : this.value(block.getInputTargetBlock(name), `${path}.inputs.${name}`);
+      }
+    }
+    if (definition.bodies) {
+      result.bodies = {};
+      for (const body of definition.bodies) {
+        if (!block.getInput(bodyInput(body.name))) continue;
+        result.bodies[body.name] = this.stack(block.getInputTargetBlock(bodyInput(body.name)), `${path}.bodies.${body.name}`);
+      }
+    }
+    return result;
+  }
+
+  value(block: Blockly.Block | null, path: string): InputValue {
+    if (!block || block.isInsertionMarker()) return null;
+    const value: unknown = block.getFieldValue("value");
+    if (block.type === NUMBER) return Number(value);
+    if (block.type === TEXT) return String(value);
+    if (block.type === BOOLEAN) return value === "true";
+    if (block.type === JSON_VALUE) return JSON.parse(String(value)) as InputValue;
+    return this.block(block, path);
+  }
+
+  private field(block: Blockly.Block, name: string, input: InputDefinition): InputValue {
+    const value = String(block.getFieldValue(name));
+    return value === NO_CHOICE && input.type !== "code" && input.type !== "comment" ? null : value;
+  }
+}
+
+export function readWorkspace(workspace: Blockly.WorkspaceSvg, library: string): Snapshot {
+  const reader = new Reader();
+  const program = emptyProgram();
+  program.library = library;
+  const layout: NonNullable<Program["layout"]> = {};
+  const loose: Blockly.BlockSvg[] = [];
+  const variables: Variable[] = [];
+  const functions: FunctionStack[] = [];
+
+  const order = (block: Blockly.Block): number => (block.data === null ? Infinity : Number(block.data));
+  const tops = workspace.getTopBlocks(true).filter((block) => !block.isInsertionMarker());
+  const sorted = tops
+    .map((block, i) => ({ block, i }))
+    .sort((a, b) => (order(a.block) === order(b.block) ? a.i - b.i : order(a.block) - order(b.block)))
+    .map((entry) => entry.block);
+
+  for (const block of sorted) {
+    const { x, y } = block.getRelativeToSurfaceXY();
+    const place = (name: string): void => {
+      layout[name] = { x: Math.round(x), y: Math.round(y) };
+    };
+    const name = String(block.getFieldValue("name"));
+    const next = block.getNextBlock();
+    if (block.type === "event.start") {
+      program.program.start = reader.stack(next, "program.start");
+      place("start");
+    } else if (block.type === "event.update") {
+      program.program.update = reader.stack(next, "program.update");
+      place("update");
+    } else if (block.type === "event.update_slow") {
+      program.program.update_slow = reader.stack(next, "program.update_slow");
+      place("update_slow");
+    } else if (block.type === "event.function") {
+      const path = `program.functions[${functions.length}]`;
+      reader.blocks.set(path, block.id);
+      functions.push({ name, body: reader.stack(next, `${path}.body`) });
+      place(`functions.${name}`);
+    } else if (block.type === SHARED) {
+      const path = `variables[${variables.length}]`;
+      reader.blocks.set(path, block.id);
+      variables.push({ name, value: reader.value(block.getInputTargetBlock("value"), `${path}.value`) });
+      place(`variables.${name}`);
+    } else {
+      loose.push(block);
+    }
+  }
+  program.variables = variables;
+  // Key order matches docs/program-format.md.
+  const { start, update, update_slow: updateSlow } = program.program;
+  program.program = { start, update, ...(updateSlow ? { update_slow: updateSlow } : {}), functions };
+  program.layout = layout;
+  return { program, blocks: reader.blocks, loose };
+}
+
+/** The innermost block that holds a problem's location. */
+export function blockAt(path: string, blocks: Map<string, string>): string | undefined {
+  let best = "";
+  for (const key of blocks.keys()) {
+    const next = path[key.length];
+    if (path.startsWith(key) && (next === undefined || next === "." || next === "[") && key.length > best.length) best = key;
+  }
+  return blocks.get(best);
+}

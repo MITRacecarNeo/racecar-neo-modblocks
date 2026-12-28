@@ -1,0 +1,182 @@
+"""The test editor in a browser: files, building, problems, and accessibility."""
+
+import json
+from pathlib import Path
+
+import pytest
+from fake_car import Button, load
+from modblocks import CASES, ROOT
+from playwright.sync_api import Browser, Page, expect
+
+from editor.actions import (
+    PATH,
+    add_below,
+    block,
+    box,
+    drag,
+    export,
+    open_file,
+    problems,
+    python,
+    save,
+    set_field,
+)
+
+VALID = sorted((CASES / "valid").glob("*.blocks.json"))
+EMPTY = sorted((CASES / "empty_slots").glob("*.blocks.json"))
+AXE = (ROOT / "node_modules" / "axe-core" / "axe.min.js").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("path", VALID + EMPTY, ids=lambda p: p.name)
+def test_shared_case_round_trip(page: Page, path: Path, tmp_path: Path) -> None:
+    source = json.loads(path.read_text(encoding="utf-8"))
+    expected = path.with_name(path.name.replace(".blocks.json", ".py")).read_text(encoding="utf-8")
+    open_file(page, path)
+    assert python(page) == expected
+    assert bool(problems(page)) == (path in EMPTY)
+    assert page.get_by_role("button", name="Export Python").is_enabled() == (path in VALID)
+
+    first = save(page, tmp_path / "again.blocks.json")
+    assert {**first, "layout": None} == {**source, "layout": None}
+    for name, position in source.get("layout", {}).items():
+        assert first["layout"][name] == position
+
+    open_file(page, tmp_path / "again.blocks.json")
+    assert save(page, tmp_path / "third.blocks.json") == first
+
+
+def test_lab_d_by_mouse(page: Page, tmp_path: Path) -> None:
+    drag(page, "Events", "event.function", 800, 150)
+    define = block(page, "event.function")
+    set_field(page, define, "drive_zigzag")
+    last = add_below(page, "Driving", "steps.clear", define)
+    for time, speed, angle in [("1.5", "0.5", "0"), ("1", "0.5", "1"), ("1", "0.5", "-1")]:
+        last = add_below(page, "Driving", "steps.add", last)
+        for i, value in enumerate((time, speed, angle)):
+            set_field(page, last, value, i)
+
+    when = add_below(page, "Logic", "logic.if", block(page, "event.update"))
+    slot = box(when.locator("> .blocklyOutlinePath"))
+    drag(page, "Gamepad", "controller.was_pressed", slot["x"], slot["y"])
+    path = box(when.locator(PATH))
+    drag(page, "Logic", "functions.run", path["x"] + 14, path["y"] + 34)
+    set_field(page, block(page, "functions.run"), "drive_zigzag")
+    add_below(page, "Driving", "steps.follow", when)
+
+    assert problems(page) == []
+    save(page, tmp_path / "zigzag.blocks.json")
+    source = export(page)
+
+    page.reload()
+    open_file(page, tmp_path / "zigzag.blocks.json")
+    assert export(page) == source
+
+    car, _ = load(source)
+    car.frames(300, press=Button.A)
+    assert [step[1:] for step in car.steps()] == [(0.5, 0), (0.5, 1), (0.5, -1), (0, 0)]
+
+
+def test_keyboard_only(page: Page) -> None:
+    def press(*keys: str) -> None:
+        for key in keys:
+            page.keyboard.press(key)
+            page.wait_for_timeout(50)
+
+    page.locator("#export").focus()
+    press("Tab", "ArrowDown", "ArrowRight", "Enter", "ArrowDown", "Enter")
+    assert "def start():\n    rc.drive.stop()\n" in python(page)
+    press("t", "ArrowRight", "ArrowDown", "ArrowDown", "Enter", "Enter")
+    assert "    rc.drive.stop()\n    add_step(1, 0.5, 0)\n" in python(page)
+    press("ArrowRight", "Enter")
+    page.keyboard.type("2")
+    press("Enter")
+    assert "add_step(2, 0.5, 0)" in python(page)
+    press("Control+z")
+    assert "add_step(1, 0.5, 0)" in python(page)
+
+
+def test_problem_is_listed_and_marked(page: Page) -> None:
+    step = add_below(page, "Driving", "steps.add", block(page, "event.start"))
+    set_field(page, step, "2", 1)
+    assert problems(page) == ["add drive step: Enter a number from -1 to 1."]
+    expect(page.locator("#status")).to_contain_text("1 problem")
+    expect(page.get_by_role("button", name="Export Python")).to_be_disabled()
+    expect(step.locator("> .blocklyWarningIcon")).to_be_visible()
+    set_field(page, step, "1", 1)
+    assert problems(page) == []
+    expect(page.locator(".blocklyWarningIcon")).to_have_count(0)
+
+
+def test_loose_block_is_a_problem(page: Page) -> None:
+    drag(page, "Driving", "drive.stop", 800, 500)
+    assert problems(page) == ["stop: This block is not in a stack."]
+    page.keyboard.press("Control+z")
+    assert problems(page) == []
+
+
+@pytest.mark.parametrize("text", ["{", "[]", '{"format": "scratch"}'])
+def test_bad_file_changes_nothing(page: Page, tmp_path: Path, text: str) -> None:
+    add_below(page, "Driving", "drive.stop", block(page, "event.start"))
+    before = python(page)
+    bad = tmp_path / "bad.blocks.json"
+    bad.write_text(text, encoding="utf-8")
+    page.set_input_files("#file", str(bad))
+    expect(page.locator("#status")).to_contain_text("bad.blocks.json")
+    assert python(page) == before
+
+
+def test_new_asks_before_clearing(page: Page) -> None:
+    add_below(page, "Driving", "drive.stop", block(page, "event.start"))
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.get_by_role("button", name="New").click()
+    assert "rc.drive.stop()" in python(page)
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="New").click()
+    assert "rc.drive.stop()" not in python(page)
+
+
+@pytest.mark.parametrize("case", ["valid/lab_d", "empty_slots/lab_blank"])
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_accessibility(browser: Browser, address: str, scheme: str, case: str) -> None:
+    page = browser.new_page(color_scheme="dark" if scheme == "dark" else "light")
+    page.goto(address)
+    open_file(page, CASES / f"{case}.blocks.json")
+    page.evaluate(AXE)
+    tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
+    result = page.evaluate("tags => axe.run({ runOnly: { type: 'tag', values: tags } })", tags)
+    page.close()
+    found = {v["id"]: [n["html"][:200] for n in v["nodes"]] for v in result["violations"]}
+    assert found == {}
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_block_text_contrast(browser: Browser, address: str, scheme: str) -> None:
+    """axe-core skips SVG text, so measure each text against the shape behind it."""
+    page = browser.new_page(color_scheme="dark" if scheme == "dark" else "light")
+    page.goto(address)
+    for path in VALID:
+        open_file(page, path)
+        found = page.evaluate(
+            """() => {
+              const level = (color) => {
+                const [r, g, b] = color.match(/[0-9.]+/g).slice(0, 3).map((part) => {
+                  const c = part / 255;
+                  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+              };
+              const texts = document.querySelectorAll(".blocklyBlockCanvas text.blocklyText");
+              return [...texts].filter((text) => text.textContent.trim()).map((text) => {
+                const rect = text.closest(".blocklyField")?.querySelector(":scope > rect");
+                const path = text.closest(".blocklyBlock").querySelector(":scope > path");
+                // A dropdown's own shape is transparent, so its block is behind the text.
+                const clear = !rect || getComputedStyle(rect).fill === "rgba(0, 0, 0, 0)";
+                const fills = [text, clear ? path : rect].map((e) => getComputedStyle(e).fill);
+                const [low, high] = fills.map(level).sort((a, b) => a - b);
+                return [text.textContent, (high + 0.05) / (low + 0.05)];
+              });
+            }"""
+        )
+        assert [entry for entry in found if entry[1] < 4.5] == []
+        assert found or path.name == "minimal.blocks.json"
+    page.close()

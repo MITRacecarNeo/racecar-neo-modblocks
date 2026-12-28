@@ -92,3 +92,12 @@ export interface Problem {
   code: string;
   message: string;
 }
+
+export interface CategoryDefinition {
+  id: string;
+  label: string;
+  fill: string;
+  text: string;
+  /** SVG path in a 24 by 24 box. */
+  icon: string;
+}

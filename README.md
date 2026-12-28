@@ -16,9 +16,8 @@ on the racecar-neo-library standard.
 ## Overview
 
 Students connect visual blocks, and each block maps to a Python function call.
-The result is a Python program for the simulator or the car. The converter from
-saved block programs to Python is implemented for Lab D. The editor is not built
-yet.
+The result is a Python program for the simulator or the car. The converter to
+Python and a test editor are implemented for Lab D.
 
 - Block rules: [docs/block-standard.md](docs/block-standard.md)
 - Saved file format: [docs/program-format.md](docs/program-format.md)
@@ -27,17 +26,28 @@ Dependency: [racecar-neo-library](https://github.com/MITRacecarNeo/racecar-neo-l
 
 ## Setup
 
-Needs Node.js 14.17 or later, Python 3.9 or later, and git.
+Needs Node.js 22, Python 3.9 or later, and git. With the fnm version manager,
+`fnm use` picks the version in `.node-version`.
 
 ```bash
 npm ci
 npm run build
+npm run build:editor
 python -m venv .venv
 source .venv/bin/activate      # Windows Git Bash: source .venv/Scripts/activate
 python -m pip install -r requirements-dev.txt
+python -m playwright install chromium-headless-shell
 ```
 
 ## Usage
+
+Test editor, opened in the browser:
+
+```bash
+npm run editor
+```
+
+Converter:
 
 ```bash
 node build/cli.js program.blocks.json -o program.py
@@ -75,4 +85,5 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 - Added: initial scaffold.
 - Added: draft block standard.
+- Added: test editor.
 - Added: saved program format, Lab D blocks, and Python generator.

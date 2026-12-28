@@ -31,10 +31,20 @@ def report(results: list[tuple[str, int, str]]) -> bool:
 
 def main() -> int:
     npm = shutil.which("npm") or "npm"
-    python = [sys.executable, "-m"]
-    # The tests need the build and the pinned library.
-    if not report([run([npm, "run", "build"]), run([sys.executable, "scripts/fetch_library.py"])]):
+    node = run(["node", "--version"])[2].strip()
+    if not node.startswith("v") or int(node[1:].split(".")[0]) < 22:
+        print(f"Node.js 22 or later is needed; found {node or 'none'}.", file=sys.stderr)
         return 1
+    python = [sys.executable, "-m"]
+    # The tests need both builds and the pinned library.
+    setup = [
+        [npm, "run", "build"],
+        [npm, "run", "build:editor"],
+        [sys.executable, "scripts/fetch_library.py"],
+    ]
+    with ThreadPoolExecutor() as pool:
+        if not report(list(pool.map(run, setup))):
+            return 1
     checks = [
         [*python, "ruff", "check", *PATHS],
         [*python, "black", "--check", *PATHS],
