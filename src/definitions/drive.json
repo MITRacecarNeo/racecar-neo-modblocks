@@ -1,0 +1,80 @@
+[
+  {
+    "id": "drive.stop",
+    "kind": "statement",
+    "category": "drive",
+    "label": "stop",
+    "inputs": {},
+    "python": "rc.drive.stop()",
+    "api": "drive.Drive.stop",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "steps.clear",
+    "kind": "statement",
+    "category": "drive",
+    "label": "clear drive steps",
+    "inputs": {},
+    "python": "queue.clear()",
+    "helpers": [
+      "queue"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "steps.add",
+    "kind": "statement",
+    "category": "drive",
+    "label": "add drive step: time {time} speed {speed} angle {angle}",
+    "inputs": {
+      "time": {
+        "type": "number",
+        "min": 0,
+        "default": 1,
+        "unit": "s"
+      },
+      "speed": {
+        "type": "number",
+        "min": -1,
+        "max": 1,
+        "default": 0.5
+      },
+      "angle": {
+        "type": "number",
+        "min": -1,
+        "max": 1,
+        "default": 0
+      }
+    },
+    "python": "add_step({time}, {speed}, {angle})",
+    "helpers": [
+      "add_step"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "steps.follow",
+    "kind": "statement",
+    "category": "drive",
+    "label": "follow drive steps",
+    "inputs": {},
+    "python": "follow_steps()",
+    "helpers": [
+      "follow_steps"
+    ],
+    "api": "drive.Drive.set_speed_angle",
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

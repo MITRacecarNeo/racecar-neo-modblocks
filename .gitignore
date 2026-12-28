@@ -44,3 +44,9 @@ logs/
 
 # Claude Code project config (deployed by claude-rules)
 .claude/
+
+# Node
+node_modules/
+
+# Pinned dependencies fetched by scripts/fetch_library.py
+.deps/

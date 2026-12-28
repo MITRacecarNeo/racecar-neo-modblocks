@@ -1,0 +1,19 @@
+{
+  "name": "racecar-neo-modblocks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Block-programming standard and Python generator for RACECAR Neo",
+  "bin": {
+    "modblocks": "build/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "engines": {
+    "node": ">=14.17"
+  },
+  "devDependencies": {
+    "@types/node": "14.18.63",
+    "typescript": "5.9.3"
+  }
+}

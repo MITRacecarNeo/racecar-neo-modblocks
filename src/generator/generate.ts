@@ -1,0 +1,144 @@
+import { Block, Definitions, InputDefinition, InputValue, Problem, Program } from "./types";
+import { isBlock, validate, ValidateOptions } from "./validate";
+
+const INDENT = "    ";
+const EMPTY_SLOT = "_____";
+
+export class ProgramError extends Error {
+  constructor(readonly problems: Problem[]) {
+    super(problems.map((problem) => `${problem.path}: ${problem.message}`).join("\n"));
+  }
+}
+
+/** Fills {name} placeholders in one pass, so inserted text is never expanded again. */
+function fill(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (_match, name: string) => values[name] ?? "");
+}
+
+function indent(lines: string[]): string[] {
+  return lines.map((line) => (line.trim() === "" ? "" : INDENT + line));
+}
+
+function isExecutable(line: string): boolean {
+  const text = line.trim();
+  return text !== "" && !text.startsWith("#");
+}
+
+class Generator {
+  private readonly helpers = new Set<string>();
+  private readonly globals: Set<string>;
+
+  constructor(private readonly file: Program, private readonly definitions: Definitions) {
+    this.globals = new Set(file.variables.map((variable) => variable.name));
+  }
+
+  generate(): string {
+    const { start, update, update_slow: updateSlow, functions } = this.file.program;
+    const stacks = functions.map((entry) => this.stack("event.function", entry.body, { name: entry.name }));
+    stacks.push(this.stack("event.start", start), this.stack("event.update", update));
+    if (updateSlow) stacks.push(this.stack("event.update_slow", updateSlow));
+
+    const sections: string[][] = [["import racecar_core", "", "rc = racecar_core.create_racecar()"]];
+    const helpers = [...this.definitions.helpers.values()].filter((helper) => this.helpers.has(helper.name));
+    const isFunction = (lines: string[]): boolean => (lines[0] ?? "").startsWith("def ");
+    const top = sections[0] as string[];
+    for (const helper of helpers.filter((entry) => !isFunction(entry.python))) top.push("", ...helper.python);
+    if (this.file.variables.length > 0) top.push("");
+    for (const variable of this.file.variables) top.push(`${variable.name} = ${this.value(variable.value)}`);
+    for (const helper of helpers.filter((entry) => isFunction(entry.python))) sections.push(helper.python);
+    sections.push(...stacks);
+    sections.push([
+      'if __name__ == "__main__":',
+      `${INDENT}rc.set_start_update(start, update${updateSlow ? ", update_slow" : ""})`,
+      `${INDENT}rc.go()`,
+    ]);
+    return sections.map((lines) => lines.join("\n")).join("\n\n\n") + "\n";
+  }
+
+  private stack(event: string, blocks: Block[], inputs: Record<string, string> = {}): string[] {
+    const body = this.body(blocks);
+    const assigned = [...this.globals].filter((name) => this.assigns(blocks, name));
+    if (assigned.length > 0) body.unshift(`global ${assigned.join(", ")}`);
+    return [fill(this.definitions.blocks.get(event)?.python ?? "", inputs), ...indent(body)];
+  }
+
+  /** A code block that mentions a shared variable counts, because it may assign it. */
+  private assigns(blocks: Block[], name: string): boolean {
+    return blocks.some(
+      (block) =>
+        (block.block === "variables.set" && block.inputs?.name === name) ||
+        (block.block === "python.code" && new RegExp(`\\b${name}\\b`).test(String(block.inputs?.code))) ||
+        Object.values(block.bodies ?? {}).some((body) => this.assigns(body, name))
+    );
+  }
+
+  private body(blocks: Block[]): string[] {
+    const lines = blocks.flatMap((block) => this.statement(block));
+    return lines.some(isExecutable) ? lines : [...lines, "pass"];
+  }
+
+  private statement(block: Block): string[] {
+    const { definition, values } = this.resolve(block);
+    if (!definition.bodies) return fill(definition.python ?? "", values).split("\n");
+    return definition.bodies.flatMap((body) => {
+      const blocks = block.bodies?.[body.name];
+      return blocks ? [fill(body.python, values), ...indent(this.body(blocks))] : [];
+    });
+  }
+
+  private resolve(block: Block) {
+    const definition = this.definitions.blocks.get(block.block);
+    if (!definition) throw new Error(`Unknown block "${block.block}".`);
+    for (const name of definition.helpers ?? []) this.addHelper(name);
+    const values: Record<string, string> = {};
+    for (const [name, input] of Object.entries(definition.inputs)) {
+      values[name] = this.input(block.inputs?.[name] ?? null, input);
+    }
+    return { definition, values };
+  }
+
+  private addHelper(name: string): void {
+    this.helpers.add(name);
+    for (const required of this.definitions.helpers.get(name)?.requires ?? []) this.addHelper(required);
+  }
+
+  private input(value: InputValue, input: InputDefinition): string {
+    if (value === null) return EMPTY_SLOT;
+    switch (input.type) {
+      case "choice":
+      case "variable":
+      case "function":
+        return String(value);
+      case "code":
+        return String(value).replace(/\r\n?/g, "\n").replace(/\n+$/, "");
+      case "comment":
+        return String(value)
+          .split(/\r\n?|\n/)
+          .map((line) => (line.trim() === "" ? "" : ` ${line.trimEnd()}`))
+          .join("\n#");
+      case "color":
+        if (Array.isArray(value)) return `(${value.join(", ")})`;
+        return this.value(value);
+      default:
+        return this.value(value);
+    }
+  }
+
+  private value(value: InputValue): string {
+    if (value === null) return EMPTY_SLOT;
+    if (typeof value === "boolean") return value ? "True" : "False";
+    if (typeof value === "number") return String(value);
+    if (typeof value === "string") return JSON.stringify(value);
+    if (Array.isArray(value)) return `[${value.map((item) => this.value(item)).join(", ")}]`;
+    if (!isBlock(value)) throw new Error("Unexpected value.");
+    const { definition, values } = this.resolve(value);
+    return fill(definition.python ?? "", values);
+  }
+}
+
+/** Turns a saved program into Python. Throws ProgramError when the program has problems. */
+export function generate(file: unknown, definitions: Definitions, options: ValidateOptions = {}): string {
+  const problems = validate(file, definitions, options);
+  if (problems.length > 0) throw new ProgramError(problems);
+  return new Generator(file as Program, definitions).generate();
+}

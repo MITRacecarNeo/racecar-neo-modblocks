@@ -1,0 +1,54 @@
+[
+  {
+    "id": "event.start",
+    "kind": "event",
+    "category": "event",
+    "label": "on start",
+    "inputs": {},
+    "python": "def start():",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "event.update",
+    "kind": "event",
+    "category": "event",
+    "label": "on update",
+    "inputs": {},
+    "python": "def update():",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "event.update_slow",
+    "kind": "event",
+    "category": "event",
+    "label": "on slow update",
+    "inputs": {},
+    "python": "def update_slow():",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "event.function",
+    "kind": "event",
+    "category": "event",
+    "label": "define {name}",
+    "inputs": {
+      "name": {
+        "type": "function"
+      }
+    },
+    "python": "def {name}():",
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

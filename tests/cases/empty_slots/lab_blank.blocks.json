@@ -1,0 +1,44 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [],
+  "program": {
+    "start": [],
+    "update": [
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": null
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "steps.add",
+              "inputs": {
+                "time": 1,
+                "speed": null,
+                "angle": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": null
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "steps.follow"
+      },
+      {
+        "block": "functions.run",
+        "inputs": {
+          "name": null
+        }
+      }
+    ],
+    "functions": []
+  }
+}

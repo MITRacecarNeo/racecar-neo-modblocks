@@ -1,0 +1,24 @@
+[tool.black]
+line-length = 100
+target-version = ["py39"]
+extend-exclude = "tests/cases"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+extend-exclude = ["tests/cases"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+exclude = "tests/cases"
+mypy_path = "tests"
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q"

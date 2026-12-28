@@ -6,6 +6,9 @@ on the racecar-neo-library standard.
 ## Table of Contents
 
 - [Overview](#overview)
+- [Setup](#setup)
+- [Usage](#usage)
+- [Tests](#tests)
 - [Repository Layout](#repository-layout)
 - [Architecture](#architecture)
 - [Changelog](#changelog)
@@ -13,10 +16,41 @@ on the racecar-neo-library standard.
 ## Overview
 
 Students connect visual blocks, and each block maps to a Python function call.
-The result is a Python program that runs in the simulator or on the car. No code
-is implemented yet. Draft rules: [docs/block-standard.md](docs/block-standard.md).
+The result is a Python program for the simulator or the car. The converter from
+saved block programs to Python is implemented for Lab D. The editor is not built
+yet.
+
+- Block rules: [docs/block-standard.md](docs/block-standard.md)
+- Saved file format: [docs/program-format.md](docs/program-format.md)
 
 Dependency: [racecar-neo-library](https://github.com/MITRacecarNeo/racecar-neo-library).
+
+## Setup
+
+Needs Node.js 14.17 or later, Python 3.9 or later, and git.
+
+```bash
+npm ci
+npm run build
+python -m venv .venv
+source .venv/bin/activate      # Windows Git Bash: source .venv/Scripts/activate
+python -m pip install -r requirements-dev.txt
+```
+
+## Usage
+
+```bash
+node build/cli.js program.blocks.json -o program.py
+```
+
+## Tests
+
+```bash
+python scripts/check.py
+```
+
+This builds, lints, type-checks, and tests. CI runs the same command. The first
+run downloads the pinned library to `.deps/`.
 
 ## Repository Layout
 
@@ -41,3 +75,4 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 - Added: initial scaffold.
 - Added: draft block standard.
+- Added: saved program format, Lab D blocks, and Python generator.

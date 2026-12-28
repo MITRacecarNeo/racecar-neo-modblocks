@@ -1,0 +1,145 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [
+    {
+      "name": "count",
+      "value": 0
+    },
+    {
+      "name": "speeds",
+      "value": [
+        0.5,
+        -1,
+        true,
+        "fast",
+        []
+      ]
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "python.comment",
+        "inputs": {
+          "text": "Reset the count\n\nand the text"
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "count",
+          "value": 0
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": "quote \" backslash \\ newline \n {count} caf\u00e9"
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "LB"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "python.code",
+              "inputs": {
+                "code": "count += 1\nif count > 3:\n    count = 0"
+              }
+            }
+          ],
+          "else": [
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": true
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "python.comment",
+                    "inputs": {
+                      "text": "Nothing to do"
+                    }
+                  }
+                ],
+                "else": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "ready",
+          "value": {
+            "block": "python.expression",
+            "inputs": {
+              "code": "count > 2"
+            }
+          }
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "ready"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "count"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "update_slow": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "count",
+          "value": 0
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "speeds"
+            }
+          }
+        }
+      }
+    ],
+    "functions": []
+  }
+}

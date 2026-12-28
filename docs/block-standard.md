@@ -25,8 +25,10 @@ that definition.
 | `container` | Statement that holds a stack    | `if`, `for`                |
 | `value`     | Plugs into an input             | Expression                 |
 
-Input types are `number`, `boolean`, `text`, and `choice`. A value block
-connects only to an input of its own type.
+Value types are `number`, `boolean`, `text`, `color`, `list`, `image`,
+`contour`, and `any`. A value block connects only to an input of its own type;
+`any` connects to every type. Other inputs are typed or picked in the block:
+`choice`, `variable`, `function`, `code`, and `comment`.
 
 ## Program Structure
 
@@ -35,9 +37,11 @@ Every program follows the library's start/update model:
 - One `on start` stack becomes `start()`. It runs once when the program starts.
 - One `on update` stack becomes `update()`. It runs every frame, about 60 times
   per second.
+- An optional `on slow update` stack becomes `update_slow()`. It runs once per
+  second by default.
 - `define` stacks become named functions, called from either stack.
 
-No block waits or loops forever: `update()` must return before the next frame.
+Apart from `code` blocks, which are not checked, no block waits or loops forever: `update()` must return before the next frame.
 Timed driving uses a queue of steps. `add drive step` appends
 `[time, speed, angle]`, and `follow drive steps` in `on update` runs the first
 step until its time is used up, then moves to the next. An empty queue stops the
@@ -45,11 +49,11 @@ car. Students place `follow drive steps` themselves; the generator never adds it
 
 ## Block Definition Format
 
-One JSON object per block:
+One JSON object per block, in `src/definitions/`:
 
 ```json
 {
-  "id": "drive.add_step",
+  "id": "steps.add",
   "kind": "statement",
   "category": "drive",
   "label": "add drive step: time {time} speed {speed} angle {angle}",
@@ -59,18 +63,21 @@ One JSON object per block:
     "angle": {"type": "number", "min": -1, "max": 1, "default": 0}
   },
   "python": "add_step({time}, {speed}, {angle})",
-  "helpers": ["queue", "add_step"],
+  "helpers": ["add_step"],
   "support": ["sim", "car"]
 }
 ```
 
 | Field      | Meaning                                                          |
 | ---------- | ---------------------------------------------------------------- |
-| `id`       | Permanent name, `category.action`; saved programs refer to it    |
+| `id`       | Permanent name, `group.action`; saved programs refer to it       |
 | `kind`     | Row of the Block Model table                                     |
 | `label`    | Text on the block; `{name}` marks an input                       |
 | `inputs`   | Type, limits, default, and unit of each input                    |
 | `python`   | Code template                                                    |
+| `bodies`   | Stacks inside a container, each with its own code template       |
+| `returns`  | Value type of a value block                                      |
+| `api`      | Library method the block uses; tests check that it exists        |
 | `helpers`  | Support code the generator adds to the program once              |
 | `support`  | Where the block has an effect: `sim`, `car`, or both             |
 
@@ -108,8 +115,11 @@ from the workspace in light and dark themes.
 | (name)                         | `value`     | `<name>`                                             |
 | print (text)                   | `statement` | `print(<text>)`                                      |
 
+The set also has `on slow update`, `code`, and `comment` blocks. `if` has an
+optional `else` stack.
+
 `set` and its value block name a tuned number, such as `STRAIGHT_TIME`. The name
-is local to its stack.
+is local to its stack unless the program lists it as shared.
 
 ## Generated Program
 
@@ -183,7 +193,7 @@ The queue code matches Lab D in racecar-neo-outreach-labs, with `speed` and
 
 ## Simulator and Car Support
 
-The same file runs in both places: `python3 <file>.py -s` for the simulator,
+The same file runs in both places: `racecar sim <file>.py` for the simulator,
 `python3 <file>.py` on the car.
 
 Blocks for `rc.nav`, `rc.slam`, `rc.vision`, and
