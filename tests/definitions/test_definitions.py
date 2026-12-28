@@ -228,6 +228,23 @@ def test_fake_car_matches_library(fake: type, module: str, name: str) -> None:
             assert list(code.co_varnames[: code.co_argcount]) == parameters(module, name, method)
 
 
+def test_left_out_arguments_match_library() -> None:
+    """Python without these arguments becomes a block that has them."""
+    functions = {n.name: n for n in library_tree("racecar_utils").body if hasattr(n, "name")}
+    for block in BLOCKS:
+        for entry in block.get("also", []):
+            if isinstance(entry, str):
+                continue
+            function = functions[block["api"][0].split(".")[1]]
+            assert isinstance(function, ast.FunctionDef)
+            names = [arg.arg for arg in function.args.args][-len(function.args.defaults) :]
+            defaults = dict(zip(names, map(ast.unparse, function.args.defaults)))
+            for name, value in entry["inputs"].items():
+                code = block["inputs"][name].get("python", {}).get(value, value)
+                expected = f"ColorBGR.{code}.value" if name == "color" else str(code)
+                assert defaults[name] == expected
+
+
 def test_every_block_is_in_a_case() -> None:
     text = "".join(path.read_text(encoding="utf-8") for path in CASES.rglob("*.blocks.json"))
     used = set(re.findall(r'"block": "([^"]+)"', text))

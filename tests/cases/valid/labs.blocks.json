@@ -1,0 +1,517 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [
+    {
+      "name": "FLOOR",
+      "value": {
+        "block": "images.area",
+        "inputs": {
+          "top": 240,
+          "bottom": {
+            "block": "camera.height"
+          },
+          "left": 0,
+          "right": {
+            "block": "camera.width"
+          }
+        }
+      }
+    },
+    {
+      "name": "BLUE",
+      "value": {
+        "block": "contours.range",
+        "inputs": {
+          "hue_min": 90,
+          "hue_max": 120,
+          "saturation_min": 50,
+          "saturation_max": 255,
+          "value_min": 50,
+          "value_max": 255
+        }
+      }
+    },
+    {
+      "name": "offset",
+      "value": 0.5
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "functions.run",
+        "inputs": {
+          "name": "draw_line"
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "text.join",
+            "inputs": {
+              "parts": [
+                "Offset ",
+                {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "offset"
+                  }
+                },
+                ", {twice}: ",
+                {
+                  "block": "math.multiply",
+                  "inputs": {
+                    "a": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "offset"
+                      }
+                    },
+                    "b": 2
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print_values",
+        "inputs": {
+          "values": [
+            "Squared:",
+            {
+              "block": "math.power",
+              "inputs": {
+                "a": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "offset"
+                  }
+                },
+                "b": 2
+              }
+            },
+            "Negative:",
+            {
+              "block": "math.negative",
+              "inputs": {
+                "a": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "offset"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "image",
+          "value": {
+            "block": "camera.color_image"
+          }
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "images.missing",
+            "inputs": {
+              "thing": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "image"
+                }
+              }
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": "No image"
+              }
+            }
+          ],
+          "else": [
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "floor",
+                "value": {
+                  "block": "images.crop_to",
+                  "inputs": {
+                    "image": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "image"
+                      }
+                    },
+                    "area": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "FLOOR"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "contours",
+                "value": {
+                  "block": "contours.find",
+                  "inputs": {
+                    "color": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "BLUE"
+                      }
+                    },
+                    "image": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "floor"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "contour",
+                "value": {
+                  "block": "contours.largest",
+                  "inputs": {
+                    "contours": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "contours"
+                      }
+                    },
+                    "area": 30
+                  }
+                }
+              }
+            },
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "images.found",
+                  "inputs": {
+                    "thing": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "contour"
+                      }
+                    }
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "variables.set",
+                    "inputs": {
+                      "name": "center",
+                      "value": {
+                        "block": "contours.center_point",
+                        "inputs": {
+                          "contour": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "contour"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "block": "contours.draw",
+                    "inputs": {
+                      "contour": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "contour"
+                        }
+                      },
+                      "image": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "floor"
+                        }
+                      },
+                      "color": "green"
+                    }
+                  },
+                  {
+                    "block": "images.draw_dot_at",
+                    "inputs": {
+                      "image": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "floor"
+                        }
+                      },
+                      "point": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "center"
+                        }
+                      },
+                      "color": "red",
+                      "radius": 6
+                    }
+                  },
+                  {
+                    "block": "text.print_values",
+                    "inputs": {
+                      "values": [
+                        "Center:",
+                        {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "center"
+                          }
+                        },
+                        "Row:",
+                        {
+                          "block": "lists.item",
+                          "inputs": {
+                            "index": 0,
+                            "list": {
+                              "block": "variables.get",
+                              "inputs": {
+                                "name": "center"
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "scan",
+          "value": {
+            "block": "lidar.samples"
+          }
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "closest",
+          "value": {
+            "block": "lidar.closest_point",
+            "inputs": {
+              "from": 315,
+              "to": 45,
+              "scan": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "scan"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "ahead",
+          "value": {
+            "block": "lidar.distance_window",
+            "inputs": {
+              "window": 10,
+              "angle": 0,
+              "scan": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "scan"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print_values",
+        "inputs": {
+          "values": [
+            "Closest:",
+            {
+              "block": "lists.item",
+              "inputs": {
+                "index": 1,
+                "list": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "closest"
+                  }
+                }
+              }
+            },
+            "Ahead:",
+            {
+              "block": "variables.get",
+              "inputs": {
+                "name": "ahead"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "controller.read_joystick",
+        "inputs": {
+          "x": "x",
+          "y": "y",
+          "joystick": "left"
+        }
+      },
+      {
+        "block": "drive.set",
+        "inputs": {
+          "speed": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "y"
+            }
+          },
+          "angle": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "x"
+            }
+          }
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "draw_line",
+        "body": [
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "dots",
+              "value": {
+                "block": "lists.repeat",
+                "inputs": {
+                  "item": "-",
+                  "count": 32
+                }
+              }
+            }
+          },
+          {
+            "block": "lists.set_item",
+            "inputs": {
+              "index": {
+                "block": "math.whole",
+                "inputs": {
+                  "a": {
+                    "block": "math.multiply",
+                    "inputs": {
+                      "a": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "offset"
+                        }
+                      },
+                      "b": 10
+                    }
+                  }
+                }
+              },
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "dots"
+                }
+              },
+              "value": "|"
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "text.add",
+                "inputs": {
+                  "a": {
+                    "block": "text.add",
+                    "inputs": {
+                      "a": {
+                        "block": "text.from_list",
+                        "inputs": {
+                          "list": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "dots"
+                            }
+                          }
+                        }
+                      },
+                      "b": " : offset = "
+                    }
+                  },
+                  "b": {
+                    "block": "text.from_value",
+                    "inputs": {
+                      "value": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "offset"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "text.repeat",
+                "inputs": {
+                  "text": "=",
+                  "count": 40
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

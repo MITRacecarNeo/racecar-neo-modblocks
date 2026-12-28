@@ -155,6 +155,11 @@ The new program can differ from the original in ways that do not change what it 
 - A comment at the end of a line moves above that line. A comment between functions moves to
   the top of the file, and a comment directly above a function moves into it.
 - Section banners made of `#` lines are dropped.
+- Arguments that the library fills in are written out, such as the color in
+  `draw_contour(image, contour)`.
+- `find_contours(image, *BLUE)` becomes `find_contours(image, BLUE[0], BLUE[1])`.
+- An f-string uses double quotes where it can. One with a format, such as `{speed:.2f}`,
+  stays Python code.
 - A `for` loop over a list goes through a copy of the list. A loop that changes its own
   list stays Python code.
 

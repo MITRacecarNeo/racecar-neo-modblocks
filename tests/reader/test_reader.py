@@ -12,6 +12,7 @@ import pytest
 from fake_car import Button, load
 from modblocks import CASES, convert
 
+UTILS = "import racecar_utils as rc_utils\n"
 PROGRAMS = [
     path
     for path in sorted(CASES.rglob("*.py"))
@@ -164,10 +165,10 @@ def test_refused(source: str, line: int, code: str, tmp_path: Path) -> None:
     [
         "print(1 < 2 < 3)",
         "print([n for n in [1, 2]])",
-        "print(f'{1}')",
+        "print(f'{1:.2f}')",
         'print("""text""")',
         "print(len([1, 2][0:1]))",
-        "print(1, 2)",
+        'print(1, 2, sep="")',
         "print(lambda: 0)",
         "rc.drive.set_speed_angle(2, 0)",
         "rc.drive.set_speed_angle(angle=0, speed=1)",
@@ -177,7 +178,7 @@ def test_refused(source: str, line: int, code: str, tmp_path: Path) -> None:
         "while True: break",
         "del rc",
         'print("\\a")',
-        "print(2**3)",
+        "print(2 // 3)",
     ],
 )
 def test_code_without_a_block_stays_python(line: str, tmp_path: Path) -> None:
@@ -292,14 +293,14 @@ def kept(path: Path) -> list[str]:
 
 def test_list_of_kept_code(tmp_path: Path) -> None:
     path = tmp_path / "program.py"
-    lines = ["x = 1", "while x < 3:", "    x += 1", "rc.drive.set_speed_angle(x**0, 0)"]
+    lines = ["x = 1", "while x < 3:", "    x += 1", "rc.drive.set_speed_angle(x // 1, 0)"]
     source = with_update(*lines).replace("def start", "rc.drive.stop()\n\n\ndef start")
     path.write_bytes(source.encode())
     assert kept(path) == [
         "Python code without a block:",
         "line 6: rc.drive.stop()",
         "lines 15-16: while x < 3:",
-        "line 17: x**0",
+        "line 17: x // 1",
     ]
     path.write_bytes(with_update("rc.drive.stop()").encode())
     assert kept(path) == []
@@ -390,6 +391,10 @@ UPDATE_LINES = [
     "items.append(a)",
     "a, c = b, a",
     "print(f'{a} {b}')",
+    'c = "=" * 3 + str(a)\nprint(f"{c}: {b!r}", -a, a ** 2, int(b / 2))',
+    "(a, c) = (b, a)\nprint(c)",
+    "[a, b] = [b, a]",
+    "if a is None:\n    b = 1",
     "print(items)",
     "show()",
     "print(double(b))",
@@ -450,6 +455,63 @@ def test_random_program(seed: int, tmp_path: Path) -> None:
     assert outcome(result.decode()) == outcome(source), source
     path.write_bytes(result)
     assert write(read(path), tmp_path / "again.blocks.json") == result
+
+
+@pytest.mark.parametrize(
+    ("source", "expected", "block"),
+    [
+        ("rc_utils.find_contours(x, *y)", "rc_utils.find_contours(x, y[0], y[1])", "contours.find"),
+        ("rc_utils.find_contours(x, y[1][0], y[1][1])", "", "contours.find"),
+        ("rc_utils.find_contours(x, y[0], y[2])", "", "python.expression"),
+        ("rc_utils.find_contours(x, y()[0], y()[1])", "", "python.expression"),
+        ("rc_utils.crop(x, y[0], y[1])", "", "images.crop_to"),
+        ("x is None", "", "images.missing"),
+        ("-x", "", "math.negative"),
+        ("-x ** -y", "-(x ** -y)", "math.negative"),
+        ("(-x) ** 2", "", "math.power"),
+        ("(x ** y) ** 2", "", "math.power"),
+        ("'a' + str(x)", '"a" + str(x)', "text.add"),
+        ("f'{x} {{}} \"{y}\"'", 'f"{x} {{}} \\"{y}\\""', "text.join"),
+        ("f'{x[0]}: {y or 1}'", 'f"{x[0]}: {y or 1}"', "text.join"),
+    ],
+)
+def test_lab_values(source: str, expected: str, block: str, tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    code = with_update("x = y = 1", f"x = {source}")
+    path.write_bytes(code.replace("racecar_core\n", f"racecar_core\n{UTILS}", 1).encode())
+    program = read(path)
+    assert program["program"]["update"][-1]["inputs"]["value"]["block"] == block
+    result = write(program, tmp_path / "again.blocks.json").decode()
+    assert f"    x = {expected or source}\n" in result
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("draw_contour(x, y)", "draw_contour(x, y, rc_utils.ColorBGR.green.value)"),
+        ("draw_circle(x, y)", "draw_circle(x, y, rc_utils.ColorBGR.yellow.value, 6)"),
+        (
+            "draw_circle(x, (1, 2), rc_utils.ColorBGR.red.value)",
+            "draw_circle(x, (1, 2), rc_utils.ColorBGR.red.value, 6)",
+        ),
+    ],
+)
+def test_left_out_arguments(source: str, expected: str, tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    code = with_update("x = y = 1", f"rc_utils.{source}")
+    path.write_bytes(code.replace("racecar_core\n", f"racecar_core\n{UTILS}", 1).encode())
+    program = read(path)
+    assert "python." not in json.dumps(program)
+    result = write(program, tmp_path / "again.blocks.json").decode()
+    assert f"    rc_utils.{expected}\n" in result
+
+
+def test_two_names_in_parentheses_are_local(tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    source = with_update("(x, y) = (1, 2)", "print(x)").replace("def start", "x = 0\n\n\ndef start")
+    path.write_bytes(source.encode())
+    assert 'Add "global x"' in kept(path)[0]
+    assert b"global" not in write(read(path), tmp_path / "again.blocks.json")
 
 
 def test_loop_that_changes_its_list_stays_code(tmp_path: Path) -> None:

@@ -246,10 +246,10 @@ def test_kept_code_goes_to_its_block(page: Page, tmp_path: Path) -> None:
     source = (CASES / "valid" / "minimal.py").read_text(encoding="utf-8")
     path = tmp_path / "small.py"
     source = source.replace("def start", "count = 0\nprint(count)\n\n\ndef start")
-    path.write_text(source.replace("    pass\n\n\nif", "    count = 1\n    x = [2**3]\n\n\nif"))
+    path.write_text(source.replace("    pass\n\n\nif", "    count = 1\n    x = [2 // 3]\n\n\nif"))
     open_file(page, path)
     items = page.locator("#kept-code li")
-    expected = ["line 6: count = 0", "line 7: print(count)", "line 16: 2**3"]
+    expected = ["line 6: count = 0", "line 7: print(count)", "line 16: 2 // 3"]
     assert items.all_inner_texts() == expected
     assert page.locator("#advice li").all_inner_texts() == []
 

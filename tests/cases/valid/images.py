@@ -11,7 +11,7 @@ BLUE = 0
 def find_box():
     image = rc.camera.get_color_image()
     if image is not None:
-        contour = rc_utils.get_largest_contour(rc_utils.find_contours(rc_utils.crop(image, (0, 240), (480, 640)), *BLUE), 30)
+        contour = rc_utils.get_largest_contour(rc_utils.find_contours(rc_utils.crop(image, (0, 240), (480, 640)), BLUE[0], BLUE[1]), 30)
         if contour is not None:
             print(rc_utils.get_contour_center(contour)[0])
             print(rc_utils.get_contour_center(contour)[1])

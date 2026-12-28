@@ -20,6 +20,26 @@
     ]
   },
   {
+    "id": "images.missing",
+    "kind": "value",
+    "category": "image",
+    "label": "{thing} is not found",
+    "inputs": {
+      "thing": {
+        "type": "any",
+        "order": 6,
+        "default": null
+      }
+    },
+    "python": "{thing} is None",
+    "returns": "boolean",
+    "order": 5,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "images.crop",
     "kind": "value",
     "category": "image",
@@ -58,6 +78,69 @@
     "api": [
       "racecar_utils.crop"
     ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "images.crop_to",
+    "kind": "value",
+    "category": "image",
+    "api": [
+      "racecar_utils.crop"
+    ],
+    "label": "{image} cropped to {area}",
+    "inputs": {
+      "image": {
+        "type": "image"
+      },
+      "area": {
+        "type": "area",
+        "order": 6,
+        "pair": true
+      }
+    },
+    "python": "rc_utils.crop({image}, {area})",
+    "returns": "image",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "kind": "value",
+    "category": "image",
+    "id": "images.area",
+    "label": "image area: rows {top} to {bottom} columns {left} to {right}",
+    "inputs": {
+      "top": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 0
+      },
+      "bottom": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 480
+      },
+      "left": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 0
+      },
+      "right": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 640
+      }
+    },
+    "python": "(({top}, {left}), ({bottom}, {right}))",
+    "returns": "area",
     "support": [
       "sim",
       "car"
@@ -182,6 +265,102 @@
     "support": [
       "sim",
       "car"
+    ],
+    "also": [
+      {
+        "python": "rc_utils.draw_circle({image}, ({row}, {column}))",
+        "inputs": {
+          "color": "yellow",
+          "radius": 6
+        }
+      },
+      {
+        "python": "rc_utils.draw_circle({image}, ({row}, {column}), rc_utils.ColorBGR.{color}.value)",
+        "inputs": {
+          "radius": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "images.draw_dot_at",
+    "kind": "statement",
+    "category": "image",
+    "label": "draw dot on {image} at point {point} in {color} with radius {radius}",
+    "inputs": {
+      "image": {
+        "type": "image"
+      },
+      "point": {
+        "type": "any"
+      },
+      "color": {
+        "type": "choice",
+        "options": [
+          "yellow",
+          "green",
+          "light blue",
+          "blue",
+          "dark green",
+          "orange",
+          "red",
+          "pink",
+          "purple",
+          "black",
+          "dark gray",
+          "gray",
+          "light gray",
+          "white",
+          "brown"
+        ],
+        "python": {
+          "yellow": "yellow",
+          "green": "green",
+          "light blue": "light_blue",
+          "blue": "blue",
+          "dark green": "dark_green",
+          "orange": "orange",
+          "red": "red",
+          "pink": "pink",
+          "purple": "purple",
+          "black": "black",
+          "dark gray": "dark_gray",
+          "gray": "gray",
+          "light gray": "light_gray",
+          "white": "white",
+          "brown": "brown"
+        },
+        "default": "yellow"
+      },
+      "radius": {
+        "type": "number",
+        "min": 1,
+        "integer": true,
+        "default": 6
+      }
+    },
+    "python": "rc_utils.draw_circle({image}, {point}, rc_utils.ColorBGR.{color}.value, {radius})",
+    "api": [
+      "racecar_utils.draw_circle"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ],
+    "also": [
+      {
+        "python": "rc_utils.draw_circle({image}, {point})",
+        "inputs": {
+          "color": "yellow",
+          "radius": 6
+        }
+      },
+      {
+        "python": "rc_utils.draw_circle({image}, {point}, rc_utils.ColorBGR.{color}.value)",
+        "inputs": {
+          "radius": 6
+        }
+      }
     ]
   },
   {
@@ -250,13 +429,14 @@
     "inputs": {
       "color": {
         "type": "range",
-        "order": 6
+        "order": 6,
+        "pair": true
       },
       "image": {
         "type": "image"
       }
     },
-    "python": "rc_utils.find_contours({image}, *{color})",
+    "python": "rc_utils.find_contours({image}, {color})",
     "returns": "list",
     "api": [
       "racecar_utils.find_contours"
@@ -325,6 +505,27 @@
       "sim",
       "car"
     ]
+  },
+  {
+    "id": "contours.center_point",
+    "kind": "value",
+    "category": "image",
+    "group": "Color contours",
+    "label": "row and column of center of contour {contour}",
+    "python": "rc_utils.get_contour_center({contour})",
+    "returns": "any",
+    "api": [
+      "racecar_utils.get_contour_center"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ],
+    "inputs": {
+      "contour": {
+        "type": "contour"
+      }
+    }
   },
   {
     "id": "contours.area",
@@ -406,6 +607,14 @@
     "support": [
       "sim",
       "car"
+    ],
+    "also": [
+      {
+        "python": "rc_utils.draw_contour({image}, {contour})",
+        "inputs": {
+          "color": "green"
+        }
+      }
     ]
   },
   {

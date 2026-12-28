@@ -161,5 +161,41 @@
       "sim",
       "car"
     ]
+  },
+  {
+    "id": "controller.read_joystick",
+    "kind": "statement",
+    "category": "gamepad",
+    "label": "set {x} and {y} to x and y of {joystick} joystick",
+    "inputs": {
+      "x": {
+        "type": "variable",
+        "access": "set"
+      },
+      "y": {
+        "type": "variable",
+        "access": "set"
+      },
+      "joystick": {
+        "type": "choice",
+        "options": [
+          "left",
+          "right"
+        ],
+        "python": {
+          "left": "LEFT",
+          "right": "RIGHT"
+        },
+        "default": "left"
+      }
+    },
+    "python": "({x}, {y}) = rc.controller.get_joystick(rc.controller.Joystick.{joystick})",
+    "api": [
+      "controller.Controller.get_joystick"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
   }
 ]

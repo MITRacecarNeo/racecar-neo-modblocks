@@ -2,9 +2,9 @@ import { generate, ProgramError } from "../generator/generate";
 import { dedent, tabsToSpaces } from "../generator/lines";
 import { Block, BlockDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Problem, Program, Variable } from "../generator/types";
 import { isWhole, RESERVED } from "../generator/validate";
-import { difference, isText } from "./compare";
+import { difference, isText, plain } from "./compare";
 import { EMPTY_SLOT, literal, stringValue } from "./literal";
-import { isHeader, KeepPython, Layout, mentions, setsOutside, splitModule } from "./module";
+import { isHeader, KeepPython, Layout, mentions, setsOutside, splitModule, targetNames } from "./module";
 import { buildPatterns, keyOf, matches, Pattern, Patterns, Slots } from "./patterns";
 import { columnOf, Comment, lineOf, Module, Node, parsePython, PythonError } from "./syntax";
 
@@ -142,7 +142,7 @@ class Reader {
     this.names = new Set([...this.globals, ...this.layout.names]);
     const add = (node: Node): void => {
       const [target] = node.children;
-      if ((node.kind === "assign" || node.kind === "for") && target?.kind === "name") this.names.add(target.text);
+      if ((node.kind === "assign" || node.kind === "for") && target) targetNames(target).forEach((name) => this.names.add(name));
       if (node.kind === "code") node.sets?.forEach((name) => this.names.add(name));
       node.children.forEach(add);
     };
@@ -265,11 +265,19 @@ class Reader {
       const calls = [...this.layout.functions].some(({ name }) => mentions(body, name));
       if (!copy && (names.some((name) => mentions(body, name)) || (calls && names.some((name) => this.globals.has(name))))) return null;
     }
+    // The block reads the value of a pair more than once.
+    const pair = Object.keys(definition.inputs).find((name) => definition.inputs[name]?.pair);
+    const last = code.children[code.children.length - 1];
+    if (pair && last?.kind !== "star" && plain(slots.get(pair) as Node) === null) return null;
     const inputs: Record<string, InputValue> = {};
     let cost = BLOCK_COST + slots.size;
     // Three names in parentheses are rarely a color.
     if (definition.returns === "color" && !asColor && [...slots.values()].some((slot) => Array.isArray(slot) || slot.kind !== "number")) return null;
     for (const [name, input] of Object.entries(definition.inputs)) {
+      if (name in pattern.fixed) {
+        inputs[name] = pattern.fixed[name] as InputValue;
+        continue;
+      }
       if (input.type === "choice") {
         inputs[name] = choices[name] ?? null;
         continue;
@@ -321,6 +329,10 @@ class Reader {
       if (found) return found;
     }
     let best: Found | null = null;
+    if (code.kind === "format" && ["text", "any"].includes(input.type)) {
+      const parts = this.list(code.children);
+      if (parts) return { value: { block: "text.join", inputs: { parts: parts.value } }, cost: parts.cost + BLOCK_COST };
+    }
     for (const pattern of this.candidates(this.patterns.values, code)) {
       if (!this.fits(pattern.definition, input)) continue;
       const found = this.fill(pattern, code, input.type === "color");

@@ -93,6 +93,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: 18 blocks for code in the lab files, such as text with values, negative, and is not found.
 - Added: **Open** for Python files in the test editor.
 - Added: converter from Python files, exported or hand-written, to blocks. Code without a block stays Python and is listed.
 
