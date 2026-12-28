@@ -8,6 +8,7 @@ from fake_simulator import FakeSimulator
 from modblocks import CASES
 
 IMAGES = CASES / "valid" / "images.py"
+LABS = CASES / "valid" / "labs.py"
 LINE_FOLLOW = CASES / "valid" / "line_follow.py"
 MESSAGES = ["\033[92mready", "\033[93mlow battery", "\033[91mno image", "\033[94mblue"]
 # The box in fake_sensors.color_image covers columns 300 to 359; the crop starts at 240.
@@ -51,3 +52,26 @@ def test_line_follow() -> None:
     car.camera.off = True
     car.frames(1)
     assert car.log[1] == car.log[0]
+
+
+LABS_START = [
+    "-----|-------------------------- : offset = 0.5",
+    "=" * 40,
+    "Offset 0.5, {twice}: 1.0",
+    "Squared: 0.25 Negative: -0.5",
+]
+LABS_UPDATE = ["Center: (10, 330) Row: 10", "Closest: 0.9900000095367432 Ahead: 540.0"]
+
+
+def test_blocks_from_the_lab_files(capsys: pytest.CaptureFixture[str]) -> None:
+    car, _ = load(LABS.read_text(encoding="utf-8"))
+    car.frames(1)
+    assert capsys.readouterr().out.splitlines() == LABS_START + LABS_UPDATE
+    assert car.log == [(0.25, -0.5)]
+    car.camera.off = True
+    car.frames(1)
+    assert capsys.readouterr().out.splitlines() == ["No image", LABS_UPDATE[1]]
+    with FakeSimulator(LABS) as simulator:
+        simulator.frames(1)
+        output = simulator.exit()
+    assert "\n".join(LABS_START + LABS_UPDATE) in output.replace("\r\n", "\n")

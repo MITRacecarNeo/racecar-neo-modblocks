@@ -464,3 +464,46 @@ Chromium. No simulator or car.
 ### Conclusion
 
 A lab file opens as blocks in the test editor, with the same result as the converter.
+
+---
+
+## Blocks for the Lab Files - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, racecar-neo-library `v0.9.3-bot` (29770be),
+RacecarSim v2.9.6. No car.
+
+### Method
+
+- ruff, black, mypy, and pytest.
+- The lab A to I programs are converted with the new blocks. Both forms get the same buttons
+  (A to C) or the same recorded camera, lidar, and motion data (D to I).
+- The block form of labs D to I runs in the simulator's autograder.
+- 300 texts with quotes, braces, and backslashes are built from blocks and compared with the
+  text that they should give.
+
+### Observations
+
+- pytest: 628 passed, 0 failed, 0 skipped (550 without a browser, 78 in the browser).
+- Pieces of Python code left inside the stacks and starting values:
+
+| Lab    | A  | B  | C  | D   | E   | F   | G   | H   | I   |
+| ------ | -- | -- | -- | --- | --- | --- | --- | --- | --- |
+| Before | 4  | 4  | 9  | 0   | 7   | 19  | 15  | 6   | 4   |
+| After  | 0  | 0  | 0  | 0   | 0   | 1   | 0   | 0   | 0   |
+| Blocks | 23 | 33 | 83 | 193 | 185 | 156 | 166 | 272 | 174 |
+
+- The piece that is left is a list in parentheses, `(RED, GREEN, BLUE)`.
+- Both forms gave the same commands and text in labs A, B, and D to I. Lab C drove the same,
+  and prints `1` where the original prints `1.0`.
+- Autograder, block form: full points in every scene of labs D to H, one run each.
+- Lab I lost points in 3 of 5 runs, in both forms. The program turned into a wall during a gap in the
+  lidar scan, and was too fast in one corner. After a change to the program, 5 of 5 runs had
+  full points, 3 in the block form and 2 in the Python form.
+- The shared Lab D case with its placeholder step times got 2, 0, 0, and 0 of 5 points, and used
+  up the time limit in all four scenes.
+
+### Conclusion
+
+Every lab program converts to blocks, with one piece of code left in lab F.

@@ -13,7 +13,43 @@ function active(body: Node): Node[] {
   return body.children.filter((statement) => !["pass", "global"].includes(statement.kind) && !isText(statement));
 }
 
-function text(node: Node): string {
+/** Values that the library uses for arguments that are left out, by position. */
+const DEFAULTS: Record<string, Record<number, string>> = {
+  draw_circle: { 2: "rc_utils.ColorBGR.yellow.value", 3: "6" },
+  draw_contour: { 2: "rc_utils.ColorBGR.green.value" },
+};
+/** Functions where f(a, b[0], b[1]) and f(a, *b) are the same. */
+const PAIRS = ["crop", "find_contours"];
+
+/** Code made of names, attributes, and items, which gives the same value each time. Null for other code. */
+export function plain(node: Node): string | null {
+  const [target, index] = node.children;
+  if (node.kind === "name") return node.text;
+  if (node.kind === "number") return String(numberValue(node.text) ?? node.text);
+  if (!target || !["attribute", "index"].includes(node.kind) || node.children.length > 2) return null;
+  const [start, item] = [plain(target), index ? plain(index) : ""];
+  if (start === null || item === null) return null;
+  return node.kind === "attribute" ? `${start}.${node.text}` : `${start}[${item}]`;
+}
+
+/** The parts of a call to racecar_utils, without arguments that change nothing. */
+function call(node: Node): Node[] {
+  const [target, ...values] = node.children as [Node, ...Node[]];
+  if (target.kind !== "attribute" || target.children[0]?.text !== "rc_utils") return node.children;
+  const defaults = DEFAULTS[target.text] ?? {};
+  while (defaults[values.length - 1] !== undefined && plain(values[values.length - 1] as Node) === defaults[values.length - 1]) values.pop();
+  const [first, a, b] = values;
+  if (PAIRS.includes(target.text) && values.length === 3 && first && a && b) {
+    const [name, other] = [plain(a), plain(b)];
+    const pair = a.children[0];
+    if (pair && name && a.kind === "index" && name.endsWith("[0]") && other === `${name.slice(0, -3)}[1]`) {
+      return [target, first, { kind: "star", text: "", children: [pair], from: a.from, to: b.to }];
+    }
+  }
+  return [target, ...values];
+}
+
+export function text(node: Node): string {
   switch (node.kind) {
     case "number":
       return String(numberValue(node.text) ?? node.text);
@@ -31,6 +67,7 @@ function text(node: Node): string {
 
 function children(node: Node): Node[] {
   if (node.kind === "body") return active(node);
+  if (node.kind === "call") return call(node);
   if (node.kind === "if") {
     const [, , otherwise] = node.children;
     return otherwise && active(otherwise).length === 0 ? node.children.slice(0, 2) : node.children;

@@ -17,6 +17,27 @@
     ]
   },
   {
+    "id": "text.print_values",
+    "kind": "statement",
+    "category": "text",
+    "label": "print values {values}",
+    "inputs": {
+      "values": {
+        "type": "list",
+        "spread": true,
+        "default": [
+          "Speed:",
+          0
+        ]
+      }
+    },
+    "python": "print({values})",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "text.print_color",
     "kind": "statement",
     "category": "text",
@@ -205,6 +226,115 @@
     "python": "{a} {state} {b}",
     "returns": "boolean",
     "order": 5,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.join",
+    "kind": "value",
+    "category": "text",
+    "label": "text with values {parts}",
+    "inputs": {
+      "parts": {
+        "type": "list",
+        "format": true,
+        "default": [
+          "Speed: ",
+          0
+        ]
+      }
+    },
+    "python": "{parts}",
+    "returns": "text",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.add",
+    "kind": "value",
+    "category": "text",
+    "label": "text {a} followed by {b}",
+    "inputs": {
+      "a": {
+        "type": "text",
+        "order": 6,
+        "default": ""
+      },
+      "b": {
+        "type": "text",
+        "order": 7,
+        "default": ""
+      }
+    },
+    "python": "{a} + {b}",
+    "returns": "text",
+    "order": 6,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.repeat",
+    "kind": "value",
+    "category": "text",
+    "label": "text {text} {count} times",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "order": 7,
+        "default": "-"
+      },
+      "count": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "order": 8,
+        "default": 10
+      }
+    },
+    "python": "{text} * {count}",
+    "returns": "text",
+    "order": 7,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.from_value",
+    "kind": "value",
+    "category": "text",
+    "label": "{value} as text",
+    "inputs": {
+      "value": {
+        "type": "any",
+        "default": 0
+      }
+    },
+    "python": "str({value})",
+    "returns": "text",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.from_list",
+    "kind": "value",
+    "category": "text",
+    "label": "text items of {list} in one text",
+    "inputs": {
+      "list": {
+        "type": "list"
+      }
+    },
+    "python": "\"\".join({list})",
+    "returns": "text",
     "support": [
       "sim",
       "car"

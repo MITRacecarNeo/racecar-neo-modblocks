@@ -13,7 +13,11 @@ const OPTIONAL_IMPORTS = {
 };
 const SPREAD_ORDER = 6;
 const NEGATIVE_NUMBER_ORDER = 8;
+/** Code that needs parentheses inside an f-string. */
+const FORMAT_LIMITS = /^\{|\blambda\b|:=/;
 const HIGHEST_ORDER = 9;
+/** Code that gives the same value each time: a name, a part of an object, or an item. */
+const PLAIN = /^[A-Za-z_][\w.]*(\[[\w.]+\])*$/;
 
 export class ProgramError extends Error {
   constructor(readonly problems: Problem[]) {
@@ -128,6 +132,11 @@ class Generator {
     if (input.spread) {
       return Array.isArray(value) ? value.map((item) => this.value(item)).join(", ") : `*${this.value(value, SPREAD_ORDER)}`;
     }
+    if (input.format) return this.format(value);
+    if (input.pair) {
+      const code = this.value(value, input.order);
+      return PLAIN.test(code) && value !== null ? `${code}[0], ${code}[1]` : `*${code}`;
+    }
     switch (input.type) {
       case "choice":
         return input.python?.[String(value)] ?? String(value);
@@ -147,6 +156,25 @@ class Generator {
       default:
         return this.value(value, input.order);
     }
+  }
+
+  /** Before Python 3.12, code inside an f-string cannot have its quote, a backslash, or a #. */
+  private format(value: InputValue): string {
+    if (!Array.isArray(value)) return `"".join(map(str, ${this.value(value)}))`;
+    const parts = value.map((item) => {
+      if (typeof item === "string") return { text: JSON.stringify(item).slice(1, -1).replace(/[{}]/g, "$&$&"), code: "" };
+      const code = this.value(item);
+      return { text: "", code: FORMAT_LIMITS.test(code) ? `(${code})` : code };
+    });
+    const codes = parts.map((part) => part.code).filter((code) => code !== "");
+    const all = codes.join("");
+    if (/[\\#]/.test(all) || (all.includes('"') && all.includes("'"))) {
+      return `"${parts.map((part) => (part.code ? "{}" : part.text)).join("")}".format(${codes.join(", ")})`;
+    }
+    const text = parts.map((part) => (part.code ? `{${part.code}}` : part.text)).join("");
+    if (!all.includes('"')) return `f"${text}"`;
+    const single = parts.map((part) => (part.code ? `{${part.code}}` : part.text.replace(/\\"/g, '"').replace(/'/g, "\\'"))).join("");
+    return `f'${single}'`;
   }
 
   /** Adds parentheses to code of a lower order than the place it goes to needs. */

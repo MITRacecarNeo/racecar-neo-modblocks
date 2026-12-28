@@ -214,6 +214,32 @@
     ]
   },
   {
+    "id": "lists.repeat",
+    "kind": "value",
+    "category": "list",
+    "label": "list with {item} {count} times",
+    "inputs": {
+      "item": {
+        "type": "any",
+        "default": 0
+      },
+      "count": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "order": 8,
+        "default": 3
+      }
+    },
+    "python": "[{item}] * {count}",
+    "returns": "list",
+    "order": 7,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "lists.contains",
     "kind": "value",
     "category": "list",

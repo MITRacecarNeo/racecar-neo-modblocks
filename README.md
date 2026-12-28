@@ -93,6 +93,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: 18 blocks for code in the lab files, such as text with values, negative, and is not found.
 - Added: **Open** for Python files in the test editor.
 - Added: converter from Python files, exported or hand-written, to blocks. Code without a block stays Python and is listed.
 
@@ -103,7 +104,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 - Added: data processing blocks for images, contours, depth, AR markers, and lidar.
 - Added: comparison, math, variable, and list blocks.
 - Added: gamepad and sensor blocks.
-- Added: Lab D scoring in RacecarSim, with step times that complete all four obstacles.
+- Added: Lab D scoring in RacecarSim.
 - Added: initial scaffold.
 - Added: draft block standard.
 - Added: test editor.

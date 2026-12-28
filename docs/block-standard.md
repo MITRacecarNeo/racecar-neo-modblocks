@@ -82,7 +82,7 @@ One JSON object per block, in `src/definitions/`:
 | `group`    | Heading above the block in the toolbox                           |
 | `inputs`   | Type, limits, default, and unit of each input                    |
 | `python`   | Code template                                                    |
-| `also`     | Other Python with the same meaning, accepted when Python becomes blocks |
+| `also`     | Other Python with the same meaning, accepted when Python becomes blocks. An entry can give `inputs` that its Python leaves out |
 | `bodies`   | Stacks inside a container, each with its own code template       |
 | `returns`  | Value type of a value block                                      |
 | `order`    | How tightly the code of a value block holds together             |
@@ -95,6 +95,10 @@ A `choice` input lists its `options`. Its `python` map gives the code for each
 option when that is not the option itself, such as `forward` for `0`.
 
 A `list` input with `spread` gives each item to the function as its own argument.
+
+A `list` input with `format` makes one text from its items, as an f-string. An input
+with `pair` holds two parts, and gives each to the function as its own argument:
+`BLUE[0], BLUE[1]`.
 
 A `variable` input can have an `access`: `set` when the block creates the variable,
 `change` when the variable must exist already. Without it, the block only reads.
@@ -112,7 +116,7 @@ runs in the order the blocks are nested.
 | 5     | `<`, `<=`, `==`, `!=`, `>`, `>=`, `in`  |
 | 6     | `+`, `-`                                |
 | 7     | `*`, `/`, `%`                           |
-| 8     | Negative number                         |
+| 8     | Negative number, `**`                   |
 | 9     | Everything else; the default for a block |
 
 A released `id` is never renamed or reused.
@@ -166,7 +170,7 @@ is local to its stack unless the program lists it as shared.
 
 ## Gamepad and Sensor Blocks
 
-All of these are `value` blocks except `save map`. "Car" means that the simulator gives an empty or
+All of these are `value` blocks except `save map` and the block that sets two variables. "Car" means that the simulator gives an empty or
 fixed value.
 
 | Block                         | Returns | Works On | Library Function                        |
@@ -175,6 +179,7 @@ fixed value.
 | button (button) released      | boolean | Both     | `Controller.was_released`               |
 | (trigger) trigger             | number  | Both     | `Controller.get_trigger`                |
 | (joystick) joystick (axis)    | number  | Both     | `Controller.get_joystick`               |
+| set (x) and (y) to x and y of (joystick) joystick |  | Both | `Controller.get_joystick`         |
 | color image                   | image   | Both     | `Camera.get_color_image`                |
 | depth image (cm)              | image   | Both     | `Camera.get_depth_image`                |
 | image width (pixels)          | number  | Both     | `Camera.get_width`                      |
@@ -239,9 +244,18 @@ These work in the simulator and on the car.
 | (a) < (b), also <=, ==, !=, >, >=        | `value`     | `<a> < <b>`                       |
 | (a) and (b), (a) or (b), not (a)         | `value`     | `<a> and <b>`                     |
 | text (a) is (b), also is not             | `value`     | `<a> == <b>`                      |
+| text with values (parts)                 | `value`     | `f"Speed: {<speed>}"`             |
+| text (a) followed by (b)                 | `value`     | `<a> + <b>`                       |
+| text (text) (count) times                | `value`     | `<text> * <count>`                |
+| (value) as text                          | `value`     | `str(<value>)`                    |
+| text items of (list) in one text         | `value`     | `"".join(<list>)`                 |
+| print values (values)                    | `statement` | `print(<value>, <value>)`         |
 | (a) + (b), also -, *, /                  | `value`     | `<a> + <b>`                       |
 | nothing                                  | `value`     | `None`                            |
 | remainder of (a) / (b)                   | `value`     | `<a> % <b>`                       |
+| (a) to the power of (b)                  | `value`     | `<a> ** <b>`                      |
+| negative of (a)                          | `value`     | `-<a>`                            |
+| (a) without decimals                     | `value`     | `int(<a>)`                        |
 | round (a)                                | `value`     | `round(<a>)`                      |
 | round (a) to (digits) decimals           | `value`     | `round(<a>, <digits>)`            |
 | absolute value of (a)                    | `value`     | `abs(<a>)`                        |
@@ -258,6 +272,7 @@ These work in the simulator and on the car.
 | clear (list)                             | `statement` | `<list>.clear()`                  |
 | item (index) of (list)                   | `value`     | `<list>[<index>]`                 |
 | length of (list)                         | `value`     | `len(<list>)`                     |
+| list with (item) (count) times           | `value`     | `[<item>] * <count>`              |
 | (list) contains (item)                   | `value`     | `<item> in <list>`                |
 | for each (name) in (list)                | `container` | `for <name> in list(<list>):`     |
 
@@ -267,6 +282,10 @@ These work in the simulator and on the car.
   drive steps in a queue.
 - An item position and a repeat count need a whole number. A division or a sensor
   reading that can have a fraction is refused there until it goes through `round`.
+- `text with values` holds a list of texts and values. A value that has both kinds of
+  quotes, a backslash, or a `#` in its code gives `"...".format(<value>)`, because an
+  f-string cannot hold it before Python 3.12.
+- `without decimals` cuts the decimals off: 1.9 gives 1, and -1.9 gives -1.
 - Lidar scans have a fixed size: read their items, but do not add or remove any.
 - Dividing by 0, or using an item that is not in the list, stops the program with
   an error. Check the number or the length first.
@@ -289,16 +308,23 @@ exist only on the car; the other blocks work in both places.
 | print error (text) |  | `print_error` |
 | (text) in (color) | text | `format_colored` |
 | distance at (angle) degrees in (scan) (cm) | number | `get_lidar_average_distance` |
+| average distance over (window) degrees around (angle) degrees in (scan) (cm) | number | `get_lidar_average_distance` |
 | (part) of closest point from (angle) to (angle) | number | `get_lidar_closest_point` |
+| angle and distance of closest point from (angle) to (angle) | list | `get_lidar_closest_point` |
 | (thing) is found | boolean | `is not None` |
+| (thing) is not found | boolean | `is None` |
 | (image) cropped to rows and columns | image | `crop` |
+| (image) cropped to (area) | image | `crop` |
+| image area: rows, columns | area | `((row, column), (row, column))` |
 | image (image) beside (image) | image | `stack_images_horizontal` |
 | image (image) above (image) | image | `stack_images_vertical` |
-| draw dot on (image) |  | `draw_circle` |
+| draw dot on (image) at row and column |  | `draw_circle` |
+| draw dot on (image) at point (point) |  | `draw_circle` |
 | color range: hue, saturation, value | range | `((h, s, v), (h, s, v))` |
 | contours of (color) in (image) | list | `find_contours` |
 | largest contour in (contours) | contour | `get_largest_contour` |
 | center (part) of contour (contour) | number | `get_contour_center` |
+| row and column of center of contour (contour) | list | `get_contour_center` |
 | area of contour (contour) (pixels) | number | `get_contour_area` |
 | draw contour (contour) on (image) |  | `draw_contour` |
 | distance at center of (depth) (cm) | number | `get_depth_image_center_distance` |
@@ -320,6 +346,8 @@ exist only on the car; the other blocks work in both places.
   check its length.
 - A color range has the same form as in the labs. For a red range, the hue can start
   high and end low, such as 170 to 10.
+- The blocks that give a row and a column, or an angle and a distance, hold two items.
+  `item 0 of` gives the first.
 - Draw on an image in a variable. The `color image` block gives a new copy each time.
 - `as colors` lowers the depths in its input to its limit. Measure distances first.
 - AR markers are 6x6 in the simulator and 5x5 on printed courses.

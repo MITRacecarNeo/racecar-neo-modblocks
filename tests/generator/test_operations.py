@@ -17,7 +17,9 @@ CATEGORIES = {"logic", "math", "variable", "list", "text"}
 BLOCKS = [
     b
     for b in load_blocks()
-    if b["kind"] == "value" and (b["category"] in CATEGORIES or b["id"] == "images.found")
+    if b["kind"] == "value"
+    and b["id"] != "text.join"
+    and (b["category"] in CATEGORIES or b["id"] == "images.found")
 ]
 EXPRESSIONS = 300
 LEAVES: dict[str, list[Any]] = {
@@ -92,6 +94,56 @@ def test_parentheses_keep_the_block_order(tmp_path: Path) -> None:
     assert len(lines) == EXPRESSIONS
     for line, (_, expected) in zip(lines, pairs):
         assert structure(line) == structure(f"print({expected})")
+
+
+def test_text_with_values(tmp_path: Path) -> None:
+    """Quotes, braces, and backslashes in the text and in the values."""
+    rng = random.Random(2)
+    texts = ["Speed: ", "{", "}}", '"', "'", "\\", "\n", "#", "a:b", "{x}", "\\'", "", "\u00e9"]
+    lambda_code = "(lambda: 5)()"
+    values: list[tuple[Any, Any]] = [
+        (5, 5),
+        (True, True),
+        ({"block": "variables.get", "inputs": {"name": "x"}}, 1),
+        ({"block": "python.expression", "inputs": {"code": "{1: 2}[1]"}}, 2),
+        ({"block": "python.expression", "inputs": {"code": "x if x else 2"}}, 1),
+        ({"block": "python.expression", "inputs": {"code": lambda_code}}, 5),
+        ({"block": "logic.not", "inputs": {"a": False}}, True),
+    ]
+    for text in texts:
+        item = {"block": "text.from_value", "inputs": {"value": text}}
+        values.append((item, text))
+    cases = []
+    for _ in range(300):
+        parts = [
+            rng.choice(values) if rng.random() < 0.5 else (rng.choice(texts),) * 2
+            for _ in range(rng.randint(0, 5))
+        ]
+        cases.append(([part for part, _ in parts], "".join(str(value) for _, value in parts)))
+    program = json.loads((CASES / "valid" / "minimal.blocks.json").read_text(encoding="utf-8"))
+    program["variables"] = [{"name": "x", "value": 1}, {"name": "result", "value": []}]
+    result = {"block": "variables.get", "inputs": {"name": "result"}}
+    program["program"]["start"] = [
+        {
+            "block": "lists.append",
+            "inputs": {"item": {"block": "text.join", "inputs": {"parts": parts}}, "list": result},
+        }
+        for parts, _ in cases
+    ]
+    file = tmp_path / "program.blocks.json"
+    file.write_text(json.dumps(program), encoding="utf-8")
+    output = convert(str(file))
+    assert output.returncode == 0, output.stderr.decode()
+    _, names = load(output.stdout.decode())
+    assert names["result"] == [expected for _, expected in cases]
+    assert output.stdout.count(b".format(") < 200
+
+    python = tmp_path / "program.py"
+    python.write_bytes(output.stdout)
+    again = convert(str(python))
+    assert again.returncode == 0, again.stderr.decode()
+    file.write_bytes(again.stdout)
+    assert convert(str(file)).stdout == output.stdout
 
 
 def test_own_queue_drives_like_the_step_blocks() -> None:

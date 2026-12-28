@@ -103,6 +103,31 @@
     ]
   },
   {
+    "id": "math.power",
+    "kind": "value",
+    "category": "math",
+    "label": "{a} to the power of {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "order": 9,
+        "default": 2
+      },
+      "b": {
+        "type": "number",
+        "order": 8,
+        "default": 2
+      }
+    },
+    "python": "{a} ** {b}",
+    "returns": "number",
+    "order": 8,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "math.remainder",
     "kind": "value",
     "category": "math",
@@ -122,6 +147,27 @@
     "python": "{a} % {b}",
     "returns": "number",
     "order": 7,
+    "whole": "inputs",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.negative",
+    "kind": "value",
+    "category": "math",
+    "label": "negative of {a}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "order": 9,
+        "default": 1
+      }
+    },
+    "python": "-{a}",
+    "returns": "number",
+    "order": 8,
     "whole": "inputs",
     "support": [
       "sim",
@@ -166,6 +212,25 @@
     },
     "python": "round({a}, {digits})",
     "returns": "number",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.whole",
+    "kind": "value",
+    "category": "math",
+    "label": "{a} without decimals",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "python": "int({a})",
+    "returns": "number",
+    "whole": true,
     "support": [
       "sim",
       "car"

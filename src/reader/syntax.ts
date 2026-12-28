@@ -180,15 +180,14 @@ class Builder {
         return this.node(tree, "global", "", parts.filter((part) => part.name === "VariableName").map((part) => this.expression(part)));
       case "AssignStatement":
         if (names[1] === "TypeDef" && names[0] === "VariableName" && parts.length === 4) parts.splice(1, 1);
-        if (parts.length !== 3) break;
-        return this.node(tree, "assign", "", [this.expression(at(0)), this.expression(at(2))]);
+        return this.assignment(tree, parts) ?? this.code(tree);
       case "UpdateStatement":
         if (parts.length !== 3) break;
         return this.node(tree, "update", this.text(at(1)), [this.expression(at(0)), this.expression(at(2))]);
       case "IfStatement":
         return this.condition(tree, parts);
       case "ForStatement":
-        if (names.join(" ").includes("else") || parts.length !== 5 || names[2] !== "in") break;
+        if (names.join(" ").includes("else") || parts.length !== 5 || names[2] !== "in" || names[1] !== "VariableName") break;
         return this.node(tree, "for", "", [this.expression(at(1)), this.expression(at(3)), this.body(at(4))]);
       case "FunctionDefinition":
         if (names[3] === "TypeDef") parts.splice(3, 1);
@@ -196,6 +195,22 @@ class Builder {
         return this.node(tree, "function", this.text(at(1)), [this.body(at(3))]);
     }
     return this.code(tree);
+  }
+
+  /** One target, or names with commas between them. Null for any other assignment. */
+  private assignment(tree: Tree, parts: Tree[]): Node | null {
+    const equals = parts.findIndex((part) => part.name === "AssignOp");
+    const sides = [parts.slice(0, equals), parts.slice(equals + 1)];
+    if (sides[1]?.some((part) => part.name === "AssignOp")) return null;
+    const nodes = sides.map((side) => {
+      const [first] = side;
+      if (side.length === 1 && first) return this.expression(first);
+      const last = side[side.length - 1];
+      const values = side.filter((part) => part.name !== ",");
+      if (!first || !last || side.length !== 2 * values.length - 1 || side.some((part) => part.name === "*")) return null;
+      return { kind: "tuple", text: "", children: values.map((part) => this.expression(part)), from: first.from, to: last.to };
+    });
+    return nodes[0] && nodes[1] ? this.node(tree, "assign", "", nodes as Node[]) : null;
   }
 
   /** elif becomes an if inside else, which means the same. */
@@ -225,6 +240,8 @@ class Builder {
         if (values.includes(null)) return this.other(tree);
         return this.node(tree, "string", JSON.stringify(values.join("")));
       }
+      case "FormatString":
+        return this.format(tree, parts) ?? this.other(tree);
       case "Boolean":
       case "None":
         return this.node(tree, "constant", this.text(tree));
@@ -251,6 +268,29 @@ class Builder {
         return this.operators(tree);
     }
     return this.other(tree);
+  }
+
+  /** An f-string as its texts and values. Null when a value has a format of its own. */
+  private format(tree: Tree, parts: Tree[]): Node | null {
+    const [, quote] = /^f(["'])(?!\1\1)/i.exec(this.text(tree)) ?? [];
+    if (!quote) return null;
+    const nodes: Node[] = [];
+    const add = (from: number, to: number): boolean => {
+      const source = this.source.slice(from, to);
+      const text = stringValue(`${quote}${source.replace(/\{\{/g, "{").replace(/\}\}/g, "}")}${quote}`);
+      if (text) nodes.push({ kind: "string", text: JSON.stringify(text), children: [], from, to });
+      return text !== null;
+    };
+    let from = tree.from + 2;
+    for (const part of parts.filter((entry) => entry.name !== "Escape")) {
+      const [, value, close, ...more] = children(part);
+      if (part.name !== "FormatReplacement" || !value || close?.name !== "}" || more.length > 0) return null;
+      const node = this.expression(value);
+      if (node.kind === "string" || !add(from, part.from)) return null;
+      nodes.push(node);
+      from = part.to;
+    }
+    return add(from, tree.to - 1) ? this.node(tree, "format", "", nodes) : null;
   }
 
   /** Items between commas, each a value, *value, or name=value. */

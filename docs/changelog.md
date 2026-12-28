@@ -11,12 +11,21 @@ All notable changes to this project. Format: Keep a Changelog
 - Saved program field `python`, and an editor block for it: code at the top of the file.
 - List of the code that has no block, when a Python file becomes blocks.
 - Test editor: **Open** for Python files, with a list of the code that has no block.
+- Text blocks: text with values, text followed by text, repeated text, a value as text, and
+  text items of a list. A block that prints several values.
+- Math blocks: power, negative, and without decimals. A list block that repeats an item.
+- Image and lidar blocks: is not found, image area, crop to an area, dot at a point, center of
+  a contour, average distance over an angle, and closest point.
+- Block that sets two variables from a joystick.
 - Block `nothing` for Python `None`.
 - Value blocks in the starting value of a shared variable.
 
 ### Changed
 
 - `modblocks` converts in both directions. A `.py` file gives a saved program.
+- `contours of` a color in a variable gives `BLUE[0], BLUE[1]`, so a color with a name works.
+- `int` is a reserved name.
+- The shared Lab D cases use placeholder step times that do not complete the course.
 - Code in the `python` field can use `rc` and the library.
 - Test editor: stacks of a file without positions no longer overlap.
 - Lines inside a triple-quoted string keep their indent in generated Python.
@@ -36,7 +45,6 @@ All notable changes to this project. Format: Keep a Changelog
 - Block categories with colors and icons: `src/definitions/categories.json`.
 - Tests of generated programs on the real library, against a fake simulator.
 - `scripts/run_simulator.py`: grades a saved Lab D program in RacecarSim.
-- Lab D step times in the shared case that complete all four obstacles in RacecarSim v2.9.6.
 - Gamepad and sensor blocks: camera, lidar, motion, power, and map readings.
 - Comparison, math, variable, and list blocks, and a block that sets speed and angle.
 - Lab D zigzag with a queue built from list blocks: `tests/cases/valid/lab_d_queue.blocks.json`.

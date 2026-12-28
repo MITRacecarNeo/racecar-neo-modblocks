@@ -358,12 +358,18 @@ class Splitter {
   }
 }
 
+/** The names in a target such as x, (x, y), or [x, y]. */
+export function targetNames(target: Node): string[] {
+  if (target.kind === "name") return [target.text];
+  return ["tuple", "list"].includes(target.kind) ? target.children.flatMap(targetNames) : [];
+}
+
 function namesIn(node: Node, role: "sets" | "uses", deep = true): string[] {
   if (node.kind === "code" || node.kind === "other") return node[role] ?? [];
   const result: string[] = [];
   const [target] = node.children;
-  const isTarget = ["assign", "for", "update"].includes(node.kind) && target?.kind === "name";
-  if (role === "sets" && isTarget) result.push(target.text);
+  const isTarget = ["assign", "for", "update"].includes(node.kind);
+  if (role === "sets" && isTarget && target) result.push(...targetNames(target));
   if (role === "uses" && node.kind === "name") result.push(node.text);
   if (role === "sets" && node.kind === "function") result.push(node.text);
   if (deep && node.kind !== "function") result.push(...node.children.flatMap((child) => namesIn(child, role)));
