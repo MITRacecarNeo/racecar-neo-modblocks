@@ -1,0 +1,43 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "python": "import math\n\nimport racecar_core\nimport racecar_utils as rc_utils\n\nrc = racecar_core.create_racecar()\n\nrc.drive.set_max_speed(0.5)\nFASTEST = rc_utils.clamp(math.pi, 0, 1)\nprint(\"Fastest:\", FASTEST)",
+  "variables": [],
+  "program": {
+    "start": [
+      {
+        "block": "python.code",
+        "inputs": {
+          "code": "message = \"\"\"Line one\nline two\n        line three\"\"\""
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "message"
+            }
+          }
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "drive.set",
+        "inputs": {
+          "speed": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "FASTEST"
+            }
+          },
+          "angle": 0
+        }
+      }
+    ],
+    "functions": []
+  }
+}

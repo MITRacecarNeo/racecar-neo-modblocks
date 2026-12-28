@@ -2,6 +2,7 @@
 
 import { parser } from "@lezer/python";
 
+import { dedent } from "../generator/lines";
 import { Problem } from "../generator/types";
 import { literal, stringValue } from "./literal";
 
@@ -15,7 +16,7 @@ export interface Node {
   to: number;
   /** The place inside parentheses around the node. */
   inner?: { from: number; to: number };
-  /** For "code": names it gives a value to, and names it needs when it runs. */
+  /** For "code" and "other": names it gives a value to, and names it needs when it runs. */
   sets?: string[];
   uses?: string[];
 }
@@ -48,10 +49,6 @@ export function lineOf(source: string, position: number): number {
 
 export function columnOf(source: string, position: number): number {
   return position - (source.lastIndexOf("\n", position - 1) + 1);
-}
-
-export function dedent(text: string, column: number): string {
-  return text.replace(new RegExp(`\\n {${column}}`, "g"), "\n");
 }
 
 /** Precedence of the operators with two sides, from loosest to tightest. */
@@ -109,6 +106,9 @@ function scan(tree: Tree, source: string, sets: Set<string>, uses: Set<string>):
     case "ImportStatement":
       parts.forEach(target);
       return;
+    case "DeleteStatement":
+      parts.forEach(target);
+      break;
   }
   parts.forEach((part, i) => {
     if (parts[i - 1]?.name === "as" || (tree.name === "UpdateStatement" && i === 0)) target(part);
@@ -127,8 +127,14 @@ class Builder {
     return { kind, text, children: nodes, from: tree.from, to: tree.to };
   }
 
+  private names(tree: Tree): { sets: string[]; uses: string[] } {
+    const [sets, uses] = [new Set<string>(), new Set<string>()];
+    scan(tree, this.source, sets, uses);
+    return { sets: [...sets], uses: [...uses] };
+  }
+
   private other(tree: Tree): Node {
-    return this.node(tree, "other", this.text(tree));
+    return { ...this.node(tree, "other", this.text(tree)), ...this.names(tree) };
   }
 
   body(tree: Tree): Node {
@@ -156,14 +162,8 @@ class Builder {
   }
 
   private code(tree: Tree): Node {
-    const sets = new Set<string>();
-    const uses = new Set<string>();
-    scan(tree, this.source, sets, uses);
-    const text = this.text(tree);
-    // A string over several lines changes with its indent, so its statement keeps the source text.
-    const fixed = /("""|''')[^]*\n[^]*\1/.test(text);
-    const code = fixed ? text : dedent(text, columnOf(this.source, tree.from));
-    return { ...this.node(tree, "code", code), sets: [...sets], uses: [...uses] };
+    const code = dedent(this.text(tree), columnOf(this.source, tree.from));
+    return { ...this.node(tree, "code", code), ...this.names(tree) };
   }
 
   private statement(tree: Tree): Node {

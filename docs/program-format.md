@@ -72,8 +72,11 @@ Three blocks hold what other blocks cannot express:
 | `python.expression` | One line of Python that gives a value    |
 | `python.comment`    | Comment text                             |
 
-The generator copies this code without checking it. A line inside a
-triple-quoted string is indented with the rest of the block.
+The generator copies this code without checking it. A line that starts inside a
+triple-quoted string is not indented, so the string stays the same.
+
+The generator writes the import of the library and the line that makes `rc` below the
+`python` field. It leaves out each of these lines that `python` already has.
 
 ## Input Values
 
@@ -131,14 +134,18 @@ structure:
 - The line `rc = racecar_core.create_racecar()`
 - Shared variables that get a value above the functions, or at the start of `start`. In the
   second case the starting value is `nothing`.
-- The functions `start` and `update`, and any others without inputs
+- The functions `start` and `update`
 - The lines `rc.set_start_update(start, update)` and `rc.go()`
 
 It then generates Python from the new program and compares its meaning with the original.
-A file whose meaning would change is refused, with the line:
+A variable or function whose meaning would change stays Python code.
+
+Code that has no block is kept, and listed on the error stream:
 
 ```
-line 11: Blocks cannot show this line. [no_block]
+Python code without a block:
+line 6: import math
+lines 15-16: while x < 3:
 ```
 
 The new program can differ from the original in ways that do not change what it does:
@@ -155,12 +162,20 @@ Other rules:
 
 - Code inside a stack that has no block goes into a `python.code` or
   `python.expression` block.
-- Code before the imports of the library goes into `python`.
+- Other code outside the functions goes into `python`, at the top of the file. This also
+  holds functions with inputs, and classes.
+- Everything that this code needs to run goes there too, such as a shared variable or the
+  line that makes `rc`.
+- A function that sets a shared variable without a `global` line makes a new variable with
+  the same name. The shared variable then goes into `python`, and the converter writes
+  advice with the code `local_name`.
+- Code after `rc.go()`, and other arguments of `rc.set_start_update`, are refused with the
+  code `no_block`.
+- `start`, `update`, and `update_slow` cannot run while the file loads. A file where code
+  outside the functions needs one of them is refused with the code `no_block`.
 - The file does not hold `layout`, so the editor places the stacks.
 - A file that is not Python is refused with the code `bad_python`. For a bracket that
   never closes, the line is the one with the bracket.
-- A function that sets a shared variable without a `global` line is refused with the code
-  `local_name`. In Python, that line makes a new variable with the same name.
 - A file without one of the required lines is refused with the code `missing_line`.
 
 ## Shared Test Cases
