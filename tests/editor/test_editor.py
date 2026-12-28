@@ -162,7 +162,7 @@ def test_problem_is_listed_and_marked(page: Page) -> None:
 
 def test_loose_block_is_a_problem(page: Page) -> None:
     drag(page, "Driving", "drive.stop", 800, 500)
-    assert problems(page) == ["stop: This block is not in a stack."]
+    assert problems(page) == ["stop: Connect this block to a stack."]
     page.keyboard.press("Control+z")
     assert problems(page) == []
 

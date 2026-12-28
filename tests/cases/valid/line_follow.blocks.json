@@ -183,13 +183,13 @@
                   "a": {
                     "block": "controller.trigger",
                     "inputs": {
-                      "trigger": "RIGHT"
+                      "trigger": "right"
                     }
                   },
                   "b": {
                     "block": "controller.trigger",
                     "inputs": {
-                      "trigger": "LEFT"
+                      "trigger": "left"
                     }
                   }
                 }

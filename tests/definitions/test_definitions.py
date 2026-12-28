@@ -178,7 +178,8 @@ def test_controller_names_match_library(name: str, field: str, fake: type[IntEnu
     choices = [b["inputs"][field] for b in BLOCKS if field in b["inputs"]]
     assert choices
     for choice in choices:
-        assert choice["options"] == names == [member.name for member in fake]
+        code = list(choice.get("python", {}).values()) or choice["options"]
+        assert code == names == [member.name for member in fake]
 
 
 @pytest.mark.parametrize(

@@ -289,7 +289,7 @@ exist only on the car; the other blocks work in both places.
 | (part) of closest pixel in (depth) | number | `get_closest_pixel` |
 | (depth) as colors | image | `colormap_depth_image` |
 | (size) AR markers in (image) | list | `get_ar_markers` |
-| id of marker (marker) | number | `ARMarker.get_id` |
+| ID of marker (marker) | number | `ARMarker.get_id` |
 | orientation of marker (marker) | text | `ARMarker.get_orientation` |
 | (part) of (corner) corner of marker (marker) | number | `ARMarker.get_corners` |
 | look for (color) named (name) around marker (marker) |  | `ARMarker.detect_colors` |

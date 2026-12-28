@@ -189,7 +189,7 @@
     "kind": "value",
     "category": "image",
     "group": "Color contours",
-    "label": "color range: hue {hue_min} to {hue_max} saturation {saturation_min} to {saturation_max} value {value_min} to {value_max}",
+    "label": "color range: hue {hue_min} to {hue_max}, saturation {saturation_min} to {saturation_max}, value {value_min} to {value_max}",
     "inputs": {
       "hue_min": {
         "type": "number",
@@ -501,7 +501,7 @@
     "kind": "value",
     "category": "image",
     "group": "Depth image",
-    "label": "{depth} as colors up to {range} cm",
+    "label": "{depth} as colors up to {range} (cm)",
     "inputs": {
       "depth": {
         "type": "image"
@@ -560,7 +560,7 @@
     "kind": "value",
     "category": "image",
     "group": "AR markers",
-    "label": "id of marker {marker}",
+    "label": "ID of marker {marker}",
     "inputs": {
       "marker": {
         "type": "marker",

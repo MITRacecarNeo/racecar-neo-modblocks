@@ -17,7 +17,7 @@ import { DEFINITIONS } from "./definitions";
 import { addCategoryStyles, currentTheme } from "./theme";
 import { MAX_INSTANCES, toolbox } from "./toolbox";
 
-const LOOSE = "This block is not in a stack.";
+const LOOSE = "Connect this block to a stack.";
 const NAME_LENGTH = 30;
 
 function element<T extends HTMLElement>(id: string): T {
@@ -135,7 +135,7 @@ async function open(file: File): Promise<void> {
   try {
     program = JSON.parse(await file.text());
   } catch {
-    setStatus("error", `${file.name} is not a block program.`);
+    setStatus("error", `${file.name}: This is not a RACECAR Neo block program.`);
     return;
   }
   const [problem] = validate(program, DEFINITIONS, { allowEmpty: true });
