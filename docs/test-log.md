@@ -226,3 +226,40 @@ No simulator or car.
 
 The display blocks generate the expected Python and run on both fakes. They have not
 run in RacecarSim or on a car.
+
+---
+
+## AR Marker Run - 2026-12-28
+
+### Setup
+
+Windows 11, Python 3.9, OpenCV 4.8.1, racecar-neo-library `v0.9.3-bot` (29770be).
+RacecarSim v2.9.6, Lab 5: AR Tag Decisions. No car.
+
+### Method
+
+One run of the seven autograder scenes, driving straight at 0.3. Once per second,
+marker blocks print the ID, orientation, color, and two corners of each 6x6 marker, then
+draw the markers on the image. The readings were compared with the saved images.
+
+### Observations
+
+| Scene                | ID  | Orientation | Color        | Readings |
+| -------------------- | --- | ----------- | ------------ | -------- |
+| ID, left             | 0   | UP          | not detected | 4        |
+| ID, right            | 1   | UP          | not detected | 4        |
+| Orientation, left    | 199 | LEFT        | not detected | 4        |
+| Orientation, right   | 199 | RIGHT       | not detected | 4        |
+| Color, red           | 2   | UP          | red          | 3        |
+| Color, blue          | 2   | UP          | blue         | 2        |
+| Full course          | 32  | DOWN        | not detected | 4        |
+
+- The 25 readings gave the same values within each scene. Only the two color scenes
+  have a colored border.
+- The program did not stop with an error.
+
+### Conclusion
+
+The AR marker blocks read ID, orientation, corners, and color from simulator images.
+Detected object blocks have still run only on made-up data. The program does not steer
+by the markers, so it does not complete the lab.
