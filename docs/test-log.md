@@ -400,3 +400,36 @@ RacecarSim v2.9.6. No car.
 
 The conversion keeps the driving of all nine programs. Labs F and G have the most Python
 code without a block.
+
+---
+
+## Code Without a Block - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, racecar-neo-library `v0.9.3-bot` (29770be). No
+simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest.
+- `tests/cases/handwritten/kept_code.py` has code without a block in every part of a
+  program. Each of its lines is looked for in the result. Both forms run on the fake car.
+- Random programs with code outside the functions, local names, and text over several lines
+  are converted. Both forms run on the fake car, up to the first error.
+- The lab A to I programs are converted again.
+
+### Observations
+
+- pytest: 551 passed, 0 failed, 0 skipped (509 without a browser, 42 in the browser).
+- No line of `kept_code.py` was lost. Four lines are written in another way, such as `else`
+  and `if` for `elif`.
+- Random programs: 340 of 340 printed and drove the same in both forms. More than half of
+  the 300 extra ones stop with a Python error, which was the same in both forms.
+- The nine lab programs gave the same Python as in the entry above.
+
+### Conclusion
+
+A program with the required lines converts without a lost line, except when it runs code
+after `rc.go()`, gives other functions to `rc.set_start_update`, or runs `start` or
+`update` itself while the file loads. Those files are refused with the line.

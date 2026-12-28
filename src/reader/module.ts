@@ -1,9 +1,10 @@
 /** The parts of a Python file: imports, shared variables, functions, and the lines that start the program. */
 
+import { dedent } from "../generator/lines";
 import { Definitions } from "../generator/types";
 import { NAME, RESERVED } from "../generator/validate";
 import { isText } from "./compare";
-import { Comment, lineOf, Module, Node, PythonError } from "./syntax";
+import { columnOf, Comment, lineOf, Module, Node, PythonError } from "./syntax";
 
 /** Imports that the generator writes when a program needs them. */
 const IMPORTS = ["import cv2 as cv", "import racecar_core", "import racecar_utils as rc_utils"];
@@ -28,6 +29,8 @@ export interface Layout {
   python: string;
   /** The statements in that text. */
   code: Node[];
+  /** Names that those statements set. */
+  names: string[];
   variables: { name: string; value: Node; node: Node }[];
   functions: FunctionPart[];
   /** Functions given to rc.set_start_update. */
@@ -35,6 +38,22 @@ export interface Layout {
   helpers: Set<string>;
   /** Comments inside functions. */
   comments: Comment[];
+}
+
+/** Thrown when blocks cannot show a variable or a function, so that it stays Python. */
+export class KeepPython extends Error {
+  constructor(readonly keep: string, readonly place: { from: number }, readonly advice?: string) {
+    super(keep);
+  }
+}
+
+interface Item {
+  node: Node;
+  role: "header" | "variable" | "function" | "event" | "code";
+  sets: string[];
+  uses: string[];
+  /** The statement goes to the top of the file. */
+  top: boolean;
 }
 
 /** True when the name is in the code, in any role. */
@@ -51,7 +70,7 @@ class Splitter {
   private readonly code: Node[] = [];
   private events: string[] = [];
 
-  constructor(private readonly module: Module, private readonly definitions: Definitions) {
+  constructor(private readonly module: Module, private readonly definitions: Definitions, private readonly asPython: Set<string>) {
     this.source = module.source;
   }
 
@@ -66,7 +85,8 @@ class Splitter {
   split(): Layout {
     const helpers = this.findHelpers();
     const outside = (part: { from: number; to: number }): boolean => !helpers.some(([from, to]) => part.from >= from && part.to <= to);
-    const statements = this.module.body.children.filter(outside);
+    const original = this.module.body.children.filter(outside);
+    const statements = original.flatMap((statement) => this.mainLines(statement));
     const create = statements.find((statement) => this.text(statement).replace(/\s+/g, " ") === CREATE);
     if (!create) this.fail({ from: 0 }, "missing_line", `Add this line: ${CREATE}`);
 
@@ -74,39 +94,55 @@ class Splitter {
     let first = statements.findIndex((statement) => this.text(statement) === IMPORTS[1]);
     while (first > 0 && known[first - 1]) first--;
     const start = first < 0 ? 0 : (statements[first] as Node).from;
-    const top = statements.filter((statement) => statement.from < start);
-    this.code.push(...top.filter((statement) => !isText(statement)));
 
-    const registrations: Node[] = [];
-    const rest = statements.filter((statement, i) => statement.from >= start && !known[i] && statement !== create);
-    const events = rest.flatMap((statement) => this.eventsOf(statement) ?? []);
-    const code: Node[] = [];
-    rest.forEach((statement) => {
-      const [target, value] = statement.children;
-      const position = statements.indexOf(statement);
-      if (this.eventsOf(statement)) registrations.push(statement);
-      else if (this.isGo(statement) || statement.kind === "global") return;
-      else if (statement.kind === "assign" && target?.kind === "name" && value && this.isNew(target.text)) {
-        this.variables.push({ name: target.text, value, node: statement });
-      } else if (statement.kind === "function" && (EVENTS.includes(statement.text) ? events.includes(statement.text) : this.isNew(statement.text))) {
-        const to = statements[position + 1]?.from ?? this.source.length;
-        this.functions.push({ name: statement.text, body: statement.children[0] as Node, comments: [], to });
-      } else code.push(statement);
-    });
+    const registrations = statements.filter((statement) => this.eventsOf(statement));
+    const events = registrations.flatMap((statement) => this.eventsOf(statement) ?? []);
     this.checkRegistration(registrations, events);
-    this.code.push(...code.filter((statement) => !isText(statement)));
+    const go = statements.find((statement) => this.isGo(statement));
+    const late = statements.find((statement) => go && statement.from > go.from && !isText(statement) && !this.isGo(statement));
+    if (late) this.fail(late);
+
+    const items: Item[] = [];
+    statements.forEach((node, i) => {
+      if (registrations.includes(node) || this.isGo(node) || node.kind === "global" || isText(node)) return;
+      const [target] = node.children;
+      let role: Item["role"] = "code";
+      if (node === create || known[i]) role = "header";
+      else if (node.from < start) role = "code";
+      else if (node.kind === "assign" && target?.kind === "name" && this.isNew(target.text, items)) role = "variable";
+      else if (node.kind === "function" && events.includes(node.text) && !items.some((item) => item.sets.includes(node.text))) role = "event";
+      else if (node.kind === "function" && this.isNew(node.text, items)) role = "function";
+      items.push({ node, role, sets: namesIn(node, "sets"), uses: namesIn(node, "uses"), top: role === "code" || node.from < start });
+    });
+    this.moveToTop(items);
+
+    for (const { node, role, top } of items) {
+      const [first, value] = node.children as [Node, Node];
+      if (top) this.code.push(node);
+      else if (role === "variable") this.variables.push({ name: first.text, value, node });
+      else if (role === "function" || role === "event") {
+        const to = original.find((statement) => statement.from > node.from)?.from ?? this.source.length;
+        this.functions.push({ name: node.text, body: first, comments: [], to });
+      }
+    }
+    for (const name of events) {
+      if (!this.functions.some((entry) => entry.name === name)) {
+        this.fail(registrations[0] as Node, "unknown_function", `Function "${name}" is not defined.`);
+      }
+    }
     this.addSetInStart();
-    this.checkOrder(code);
     this.functions.forEach((entry) => this.checkNames(entry));
 
     const inFunctions = this.functions.map((entry) => entry.body);
     const comments = this.module.comments.filter(outside);
+    const code = this.code.filter((statement) => statement.from >= start);
     const loose = comments.filter((comment) => !this.isInside(comment, code) && !this.isInFunction(comment));
     const taken = new Set(loose);
     return {
       source: this.source,
       python: this.topText(start, code, loose, statements),
       code: this.code,
+      names: this.code.flatMap((statement) => namesIn(statement, "sets")),
       variables: this.variables,
       functions: this.functions,
       events: this.events,
@@ -115,13 +151,61 @@ class Splitter {
     };
   }
 
+  /**
+   * Code without a block goes to the top of the file. Everything that it needs there goes with it,
+   * and so does every line that could give another result after it.
+   */
+  private moveToTop(items: Item[]): void {
+    const functions = items.filter((item) => ["function", "event"].includes(item.role)).flatMap((item) => item.sets);
+    const later = new Map<Item, string[]>();
+    const makers = (name: string): Item[] => items.filter((item) => item.sets.includes(name));
+    const all = [...new Set(items.flatMap((item) => item.sets))];
+    // A function that runs needs every name in it.
+    const needs = (item: Item): string[] => {
+      const known = later.get(item);
+      if (known) return known;
+      const names = new Set(item.uses);
+      if (!isDefinition(item.node)) {
+        for (const name of names) {
+          for (const maker of makers(name)) {
+            const waits = isDefinition(maker.node) || /\blambda\b/.test(this.text(maker.node));
+            if (waits) all.filter((other) => mentions(maker.node, other)).forEach((other) => names.add(other));
+          }
+        }
+      }
+      later.set(item, [...names]);
+      return [...names];
+    };
+    const joins = (item: Item): boolean => {
+      const tops = items.filter((other) => other.top);
+      if (item.sets.some((name) => this.asPython.has(name))) return item.role !== "event";
+      if (tops.some((other) => item.sets.some((name) => other.sets.includes(name) || needs(other).includes(name)))) return true;
+      if (item.role !== "variable") return false;
+      // Variables come before functions in the file.
+      const value = item.node.children[1] as Node;
+      if (functions.some((name) => mentions(value, name)) || [...this.helpers].some((name) => mentions(value, name))) return true;
+      const runs = tops.filter((other) => other.node.from > item.node.from && !isDefinition(other.node) && other.role !== "header");
+      return runs.some((other) => hasCall(value) || other.uses.some((name) => mentions(value, name)));
+    };
+    for (let moved = true; moved; ) {
+      moved = false;
+      for (const item of items) {
+        if (item.top || !joins(item)) continue;
+        if (item.role === "event") this.fail(items.find((other) => other.top && needs(other).some((name) => item.sets.includes(name)))?.node ?? item.node);
+        item.top = moved = true;
+      }
+    }
+    const helper = [...this.helpers].find((name) => items.some((item) => item.top && (needs(item).includes(name) || item.sets.includes(name))));
+    if (helper) throw new KeepPython(helper, { from: 0 });
+  }
+
   /** Support code is recognized by its exact text. Returns the places it takes. */
   private findHelpers(): [number, number][] {
     const places = new Map<string, [number, number]>();
     for (const helper of this.definitions.helpers.values()) {
       const text = `\n${helper.python.join("\n")}\n`;
       const at = this.source.indexOf(text);
-      if (at >= 0) places.set(helper.name, [at + 1, at + text.length]);
+      if (at >= 0 && !this.asPython.has(helper.name)) places.set(helper.name, [at + 1, at + text.length]);
     }
     const complete = (name: string): boolean =>
       places.has(name) && (this.definitions.helpers.get(name)?.requires ?? []).every(complete);
@@ -130,28 +214,25 @@ class Splitter {
     return [...places.values()];
   }
 
-  private isNew(name: string): boolean {
-    const used = [...this.variables, ...this.functions].some((entry) => entry.name === name);
-    return NAME.test(name) && !RESERVED.has(name) && !this.helpers.has(name) && !used;
+  private isNew(name: string, items: Item[]): boolean {
+    return NAME.test(name) && !RESERVED.has(name) && !this.helpers.has(name) && !items.some((item) => item.sets.includes(name));
   }
 
-  /** Lines of if __name__ == "__main__", or the statement itself. */
+  /** Lines of if __name__ == "__main__" when they start the program, or the statement itself. */
   private mainLines(statement: Node): Node[] {
     const [test, body, otherwise] = statement.children;
     const isMain = statement.kind === "if" && test && !otherwise && /^\(?__name__ == ["']__main__["']\)?$/.test(this.text(test));
-    return isMain && body ? body.children : [statement];
+    return isMain && body && /\brc\s*\.\s*(set_start_update|go)\b/.test(this.text(body)) ? body.children : [statement];
   }
 
   private isGo(statement: Node): boolean {
-    return this.mainLines(statement).every((line) => this.text(line).replace(/\s/g, "") === "rc.go()");
+    return this.text(statement).replace(/\s/g, "") === "rc.go()";
   }
 
   /** The functions that a statement gives to rc.set_start_update, or null for any other statement. */
   private eventsOf(statement: Node): string[] | null {
-    const lines = this.mainLines(statement);
-    const [first, second] = lines.map((line) => this.text(line).replace(/\s/g, ""));
-    const values = /^rc\.set_start_update\((.*?),?\)$/.exec(first ?? "")?.[1]?.split(",");
-    if (!values || (lines.length > 1 && (second !== "rc.go()" || lines.length > 2))) return null;
+    const values = /^rc\.set_start_update\((.*?),?\)$/.exec(this.text(statement).replace(/\s/g, ""))?.[1]?.split(",");
+    if (!values) return null;
     const names = values.map((value, i) => (value.startsWith(`${EVENTS[i]}=`) ? value.slice((EVENTS[i] as string).length + 1) : value));
     if (names[2] === "None") names.pop();
     return names.length >= 2 && names.every((name, i) => name === EVENTS[i]) ? names : null;
@@ -159,15 +240,13 @@ class Splitter {
 
   private checkRegistration(registrations: Node[], events: string[]): void {
     const [first, second] = registrations;
-    const wrong = this.module.body.children.find((statement) => /\bset_start_update\b/.test(this.text(statement)));
+    const lines = this.module.body.children.flatMap((statement) => this.mainLines(statement));
+    const wrong = lines.find((statement) => /\bset_start_update\b/.test(this.text(statement)));
     if (!first && wrong) this.fail(wrong);
     if (!first) this.fail({ from: this.source.trimEnd().length }, "missing_line", `Add this line: ${REGISTER}`);
     if (second) this.fail(second);
     if (!/\brc\s*\.\s*go\s*\(\s*\)/.test(this.source)) this.fail(first, "missing_line", "Add this line: rc.go()");
     this.events = events;
-    for (const name of events) {
-      if (!this.functions.some((entry) => entry.name === name)) this.fail(first, "unknown_function", `Function "${name}" is not defined.`);
-    }
   }
 
   /**
@@ -178,7 +257,9 @@ class Splitter {
     const lines = this.functions.find((entry) => entry.name === "start")?.body.children ?? [];
     const declared = lines.filter((line) => line.kind === "global").flatMap((line) => line.children.map((name) => name.text));
     const isShared = (name: string): boolean => this.variables.some((entry) => entry.name === name);
-    const callable = [...this.functions.map((entry) => entry.name), ...this.code.flatMap((statement) => namesIn(statement, "sets"))];
+    const taken = this.code.flatMap((statement) => namesIn(statement, "sets"));
+    const isNew = (name: string): boolean => this.isNew(name, []) && ![...taken, ...this.functions.map((entry) => entry.name)].includes(name);
+    const callable = [...this.functions.map((entry) => entry.name), ...taken];
     for (const line of lines) {
       if (["global", "pass"].includes(line.kind)) continue;
       const [target, value] = line.children;
@@ -186,40 +267,20 @@ class Splitter {
       const runs = isAssign ? value : line;
       const needs = [...callable, ...declared.filter((name) => !isShared(name))];
       if (!runs || (!isAssign && line.kind !== "expression") || needs.some((name) => mentions(runs, name))) return;
-      if (!isAssign || !target || !declared.includes(target.text) || !this.isNew(target.text)) continue;
+      if (!isAssign || !target || !declared.includes(target.text) || isShared(target.text) || !isNew(target.text)) continue;
+      if (this.asPython.has(target.text)) continue;
       const nothing = { ...NOTHING, from: line.from, to: line.from };
       this.variables.push({ name: target.text, value: nothing, node: { ...line, children: [target, nothing] } });
     }
   }
 
-  /** Code without a block moves to the top, so it cannot use what the blocks make. */
-  private checkOrder(code: Node[]): void {
-    const made = ["rc", ...this.variables.map((entry) => entry.name), ...this.functions.map((entry) => entry.name)];
-    for (const statement of this.code) {
-      const names = [...namesIn(statement, "sets"), ...(code.includes(statement) ? namesIn(statement, "uses") : [])];
-      if (names.some((name) => made.includes(name))) this.fail(statement);
-    }
-    const functions = this.functions.map((entry) => entry.name);
-    for (const { value } of this.variables) if (functions.some((name) => mentions(value, name))) this.fail(value);
-  }
-
-  /** The generator makes every shared variable that a function sets global. */
+  /** The generator makes every shared variable that a function sets global, so a local variable cannot have that name. */
   private checkNames({ body }: FunctionPart): void {
-    const shared = this.variables.map((entry) => entry.name);
-    const declared = new Set<string>();
-    const sets = new Map<string, Node>();
-    const visit = (node: Node): void => {
-      if (node.kind === "global") node.children.forEach((child) => declared.add(child.text));
-      else namesIn(node, "sets", false).forEach((name) => sets.has(name) || sets.set(name, node));
-      node.children.forEach(visit);
-    };
-    visit(body);
-    for (const [name, node] of sets) {
-      if (shared.includes(name) && !declared.has(name)) {
-        this.fail(node, "local_name", `Add "global ${name}" to this function, or rename "${name}".`);
-      }
-      if (!shared.includes(name) && declared.has(name)) {
-        this.fail(node, "unknown_variable", `Give "${name}" a value above the functions first.`);
+    const { declared, sets } = setNames(body);
+    for (const { name } of this.variables) {
+      const node = sets.get(name);
+      if (node && !declared.has(name)) {
+        throw new KeepPython(name, node, `Add "global ${name}" to this function, or rename "${name}".`);
       }
     }
   }
@@ -272,7 +333,8 @@ class Splitter {
     for (const comment of [...removed].reverse()) top = top.slice(0, comment.from) + top.slice(comment.to + 1);
     const parts: { from: number; text: string; isComment: boolean }[] = [];
     for (const statement of code) {
-      parts.push({ from: statement.from, text: this.source.slice(statement.from, this.lineEnd(statement.to)).trimEnd(), isComment: false });
+      const text = this.source.slice(statement.from, this.lineEnd(statement.to)).trimEnd();
+      parts.push({ from: statement.from, text: dedent(text, columnOf(this.source, statement.from)), isComment: false });
     }
     for (const comment of kept.filter((entry) => entry.from >= start)) {
       const line = lineOf(this.source, comment.from);
@@ -286,9 +348,9 @@ class Splitter {
       const previous = parts[i - 1];
       const between = previous ? this.source.slice(previous.from, part.from) : "";
       const apart = !previous || (/\n\s*\n/.test(between.slice(previous.text.length)) && !statements.some((s) => s.from > previous.from && s.from < part.from && !code.includes(s)));
-      const joined = previous && previous.isComment === part.isComment && !apart;
-      const own = previous?.isComment === true && !part.isComment && !apart;
       const long = [part, previous].some((entry) => /^(@|class |def )/.test(entry?.text ?? ""));
+      const joined = previous && previous.isComment === part.isComment && !apart && !long;
+      const own = previous?.isComment === true && !part.isComment && !apart;
       const space = joined || own ? "\n" : long ? "\n\n\n" : "\n\n";
       result += result === "" ? part.text : `${space}${part.text}`;
     });
@@ -297,18 +359,51 @@ class Splitter {
 }
 
 function namesIn(node: Node, role: "sets" | "uses", deep = true): string[] {
-  if (node.kind === "code") return node[role] ?? [];
+  if (node.kind === "code" || node.kind === "other") return node[role] ?? [];
   const result: string[] = [];
   const [target] = node.children;
   const isTarget = ["assign", "for", "update"].includes(node.kind) && target?.kind === "name";
   if (role === "sets" && isTarget) result.push(target.text);
   if (role === "uses" && node.kind === "name") result.push(node.text);
-  if (role === "uses" && node.kind === "other") result.push(...(node.text.match(/[A-Za-z_]\w*/g) ?? []));
   if (role === "sets" && node.kind === "function") result.push(node.text);
   if (deep && node.kind !== "function") result.push(...node.children.flatMap((child) => namesIn(child, role)));
   return result;
 }
 
-export function splitModule(module: Module, definitions: Definitions): Layout {
-  return new Splitter(module, definitions).split();
+/** Definitions and imports run nothing that another line can notice. */
+function isDefinition(node: Node): boolean {
+  return node.kind === "function" || (node.kind === "code" && /^(async\s+def|def|class|import|from)\b/.test(node.text));
+}
+
+/** Lines that every program has. */
+export function isHeader(source: string): boolean {
+  return [...IMPORTS, CREATE].includes(source);
+}
+
+function hasCall(node: Node): boolean {
+  return node.kind === "call" || (node.kind === "other" && node.text.includes("(")) || node.children.some(hasCall);
+}
+
+/** Names that a function declares global, and the first statement that sets each name. */
+function setNames(body: Node): { declared: Set<string>; sets: Map<string, Node> } {
+  const declared = new Set<string>();
+  const sets = new Map<string, Node>();
+  const visit = (node: Node): void => {
+    if (node.kind === "global") node.children.forEach((child) => declared.add(child.text));
+    else namesIn(node, "sets", false).forEach((name) => sets.has(name) || sets.set(name, node));
+    node.children.forEach(visit);
+  };
+  visit(body);
+  return { declared, sets };
+}
+
+/** Names outside a function that the function sets. */
+export function setsOutside(body: Node): string[] {
+  const { declared, sets } = setNames(body);
+  return [...sets.keys()].filter((name) => declared.has(name)).sort();
+}
+
+/** asPython holds names of variables, functions, and support code that stay Python. */
+export function splitModule(module: Module, definitions: Definitions, asPython = new Set<string>()): Layout {
+  return new Splitter(module, definitions, asPython).split();
 }

@@ -1,6 +1,8 @@
 """Python to blocks: the blocks give back exactly the same Python, or the file is refused."""
 
 import ast
+import contextlib
+import io
 import json
 import random
 from pathlib import Path
@@ -53,7 +55,7 @@ def test_shared_case_round_trip(path: Path, tmp_path: Path) -> None:
 
 def test_no_code_blocks_where_blocks_exist() -> None:
     for path in PROGRAMS:
-        if path.stem != "top_code":
+        if path.stem not in ("top_code", "top_setup"):
             text = json.dumps(read(path))
             assert "python.code" not in text and "python.expression" not in text
 
@@ -139,19 +141,12 @@ def test_code_at_the_top_runs(capsys: pytest.CaptureFixture[str]) -> None:
         (with_update("if True"), 11, "bad_python"),
         ("print(1)\n", 1, "missing_line"),
         ("", 1, "missing_line"),
-        (MINIMAL.replace("rc.go()", "pass"), 14, "no_block"),
-        (MINIMAL.replace("rc.go()", "rc.go()\n    print(1)"), 14, "no_block"),
-        (MINIMAL.replace("start, update", "update, start"), 14, "no_block"),
-        (MINIMAL.replace("def start():\n    pass\n\n\n", ""), 10, "unknown_function"),
+        (MINIMAL.replace("rc.go()", "pass"), 15, "missing_line"),
+        (MINIMAL.replace("rc.go()", "rc.go()\n    print(1)"), 17, "no_block"),
+        (MINIMAL.replace("start, update", "update, start"), 15, "no_block"),
+        (MINIMAL.replace("def start():\n    pass\n\n\n", ""), 11, "unknown_function"),
         (MINIMAL.replace("def start", "count = 1\n\n\ndef start") + "count = 2\n", 20, "no_block"),
-        (MINIMAL.replace("def start", "rc.drive.stop()\n\n\ndef start"), 6, "no_block"),
         (MINIMAL.replace("def start", "count = start()\n\n\ndef start"), 6, "no_block"),
-        (
-            with_update("count = 1").replace("def start", "count = 0\n\n\ndef start"),
-            14,
-            "local_name",
-        ),
-        (with_update("global count", "count = 1"), 12, "unknown_variable"),
     ],
 )
 def test_refused(source: str, line: int, code: str, tmp_path: Path) -> None:
@@ -283,9 +278,178 @@ def test_variable_first_set_in_start(tmp_path: Path, capsys: pytest.CaptureFixtu
 def test_variable_without_a_first_value(lines: list[str], tmp_path: Path) -> None:
     path = tmp_path / "program.py"
     path.write_bytes(with_start(*lines).encode())
+    program = read(path)
+    assert program["variables"] == []
+    assert write(program, tmp_path / "again.blocks.json").count(b"global speed") >= 1
+
+
+def kept(path: Path) -> list[str]:
+    """The lines about code without a block."""
     result = convert(str(path))
-    assert result.returncode == 1
-    assert b"[unknown_variable]" in result.stderr
+    assert result.returncode == 0, result.stderr.decode()
+    return result.stderr.decode().splitlines()
+
+
+def test_list_of_kept_code(tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    lines = ["x = 1", "while x < 3:", "    x += 1", "rc.drive.set_speed_angle(x**0, 0)"]
+    source = with_update(*lines).replace("def start", "rc.drive.stop()\n\n\ndef start")
+    path.write_bytes(source.encode())
+    assert kept(path) == [
+        "Python code without a block:",
+        "line 6: rc.drive.stop()",
+        "lines 15-16: while x < 3:",
+        "line 17: x**0",
+    ]
+    path.write_bytes(with_update("rc.drive.stop()").encode())
+    assert kept(path) == []
+
+
+def test_missing_global_line(tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    source = with_update("count = 1", "print(count)")
+    path.write_bytes(source.replace("def start", "count = 0\n\n\ndef start").encode())
+    first = 'line 14: Add "global count" to this function, or rename "count". [local_name]'
+    assert kept(path) == [first, "Python code without a block:", "line 6: count = 0"]
+    program = read(path)
+    assert program["python"].endswith("count = 0") and program["variables"] == []
+    assert b"global" not in write(program, tmp_path / "again.blocks.json")
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "import racecar_core\nrc = racecar_core.create_racecar()  # The car",
+        "import racecar_core  # The library\nrc  =  racecar_core.create_racecar()",
+        "import racecar_utils as rc_utils  # Tools\nimport math\nimport racecar_core\n"
+        "rc = racecar_core.create_racecar()",
+        "import racecar_core\nimport math\nimport racecar_utils as rc_utils  # Tools\n"
+        "rc = racecar_core.create_racecar()",
+    ],
+)
+@pytest.mark.parametrize("line", ["rc.drive.stop()", "limit = 1"])
+def test_library_lines_are_written_once(header: str, line: str, tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    rest = MINIMAL[MINIMAL.index("def start") :]
+    if "rc_utils" in header:
+        rest = rest.replace("pass", "print(rc_utils.clamp(3, 0, 1))")
+    path.write_bytes(f"{header}\n{line}\n\n\n{rest}".encode())
+    result = write(read(path), tmp_path / "again.blocks.json").decode()
+    assert result.count("import racecar_core") == result.count("create_racecar()") == 1
+    assert result.count("import racecar_utils") <= 1
+    assert all(note in result for note in ("The car", "The library", "Tools") if note in header)
+    assert outcome(result) == outcome(path.read_text(encoding="utf-8"))
+    path.write_bytes(result.encode())
+    assert write(read(path), tmp_path / "again.blocks.json").decode() == result
+
+
+def test_text_over_several_lines(tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    lines = [
+        "if True:",
+        '    text = """One',
+        "two",
+        "",
+        "        three",
+        '   """',
+        "    print(text)",
+    ]
+    body = "\n".join(f"    {line}" if i in (0, 1, 6) else line for i, line in enumerate(lines))
+    path.write_bytes(MINIMAL.replace("    pass\n\n\nif", f"{body}\n\n\nif").encode())
+    program = read(path)
+    assert program["program"]["update"][0]["block"] == "logic.if"
+    assert write(program, tmp_path / "again.blocks.json") == path.read_bytes()
+
+
+# Lines for random programs, by the place that they can go to.
+TOP_LINES = [
+    "a = b + 1",
+    "a, b = b, a + 1",
+    "b = double(a)",
+    "b = items[-1]",
+    "items.append(a)",
+    "items = [a, b]",
+    "if a > 1:\n    b = 5",
+    "print(a, b, items)",
+    "print(show())",
+    "width = rc.camera.get_width()",
+    "a = len(items)",
+    "handlers = [show]",
+    "handlers = [lambda: a + b]",
+    "print(handlers[0]())",
+    "a += 1",
+    "def show():\n    global a\n    a += 1\n    return a",
+    "def show():\n    b = a\n    return b",
+    'text = """x\n    y"""\nprint(text)',
+    "for a in range(3):\n    items.append(a)",
+]
+UPDATE_LINES = [
+    "a += 1",
+    "global b\nb = a",
+    "c = a\nprint(c)",
+    "items.append(a)",
+    "a, c = b, a",
+    "print(f'{a} {b}')",
+    "print(items)",
+    "show()",
+    "print(double(b))",
+    'print("""x\n  y""")',
+    "del items[0]",
+    "for a in items:\n    print(a)",
+    "while a < 3:\n    a += 1",
+    "try:\n    a = 1 // 0\nexcept ZeroDivisionError:\n    a = 0",
+    "if a > 2:\n    a = 0\nelif b:\n    print(b)",
+]
+
+
+def random_program(rng: random.Random) -> str:
+    top = ["a = 1", "b = 2", "items = [3]", "def double(value):\n    return value * 2"]
+    top += ["handlers = [abs]", "def show():\n    print(a)", *rng.sample(TOP_LINES, 3)]
+    update = [f"global {name}" for name in ("a", "items") if rng.random() < 0.7]
+    update += rng.sample(UPDATE_LINES, 4)
+    start = rng.sample(UPDATE_LINES, 1)
+    source = MINIMAL.replace("def start", "\n".join(top) + "\n\n\ndef start")
+    for name, lines in (("start", start), ("update", update)):
+        body = "\n".join(lines).replace("\n", "\n    ")
+        source = source.replace(f"def {name}():\n    pass", f"def {name}():\n    {body}")
+    return source
+
+
+def is_python(source: str) -> bool:
+    """False when a global line comes after a use of the name."""
+    try:
+        compile(source, "program.py", "exec")
+    except SyntaxError:
+        return False
+    return True
+
+
+def outcome(source: str) -> tuple[str, list[Any]]:
+    """What the program prints, up to the error that stops it, and what it drives."""
+    output = io.StringIO()
+    log: list[Any] = []
+    with contextlib.redirect_stdout(output):
+        try:
+            car, _ = load(source)
+            log = car.log
+            car.frames(3)
+        except Exception as error:
+            print(type(error).__name__)
+    return output.getvalue(), log
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_random_program(seed: int, tmp_path: Path) -> None:
+    rng = random.Random(seed)
+    source = random_program(rng)
+    while not is_python(source):
+        source = random_program(rng)
+    path = tmp_path / "program.py"
+    path.write_bytes(source.encode())
+    result = write(read(path), tmp_path / "again.blocks.json")
+    assert outcome(result.decode()) == outcome(source), source
+    path.write_bytes(result)
+    assert write(read(path), tmp_path / "again.blocks.json") == result
 
 
 def test_loop_that_changes_its_list_stays_code(tmp_path: Path) -> None:
@@ -350,11 +514,28 @@ def meaning(source: bytes) -> dict[str, str]:
     return result
 
 
+def assert_every_line(source: str, result: str) -> None:
+    """No line is lost. Blocks write a few lines in another way."""
+    changed = {
+        "count = frames // 10  # A new variable, because there is no global line",
+        "global first, frames",
+        "elif not first:",
+        "rc.set_start_update(start, update, None)",
+    }
+    lines = [line.strip() for line in result.splitlines()]
+    missing = {line.strip() for line in source.splitlines()} - set(lines)
+    assert missing == changed
+    assert {"count = frames // 10", "global frames, first", "if not first:"} <= set(lines)
+
+
 @pytest.mark.parametrize("path", HANDWRITTEN, ids=lambda p: p.name)
 def test_handwritten(path: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     program = read(path)
     result = write(program, tmp_path / "again.blocks.json")
-    assert meaning(result) == meaning(path.read_bytes())
+    if path.stem == "kept_code":
+        assert_every_line(path.read_text(encoding="utf-8"), result.decode())
+    else:
+        assert meaning(result) == meaning(path.read_bytes())
     again = tmp_path / "again.py"
     again.write_bytes(result)
     assert write(read(again), tmp_path / "third.blocks.json") == result

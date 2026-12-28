@@ -93,7 +93,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
-- Added: converter from Python files, exported or hand-written, to blocks, and a block for code at the top of the file.
+- Added: converter from Python files, exported or hand-written, to blocks. Code without a block stays Python and is listed.
 
 ### [0.2.0] - 2026-12-28
 

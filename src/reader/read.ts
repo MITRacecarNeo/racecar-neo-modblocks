@@ -1,11 +1,12 @@
 import { generate, ProgramError } from "../generator/generate";
-import { Block, BlockDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Program, Variable } from "../generator/types";
+import { dedent, tabsToSpaces } from "../generator/lines";
+import { Block, BlockDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Problem, Program, Variable } from "../generator/types";
 import { isWhole, RESERVED } from "../generator/validate";
 import { difference, isText } from "./compare";
 import { EMPTY_SLOT, literal, stringValue } from "./literal";
-import { Layout, mentions, splitModule } from "./module";
+import { isHeader, KeepPython, Layout, mentions, setsOutside, splitModule } from "./module";
 import { buildPatterns, keyOf, matches, Pattern, Patterns, Slots } from "./patterns";
-import { columnOf, Comment, dedent, lineOf, Node, parsePython, PythonError } from "./syntax";
+import { columnOf, Comment, lineOf, Module, Node, parsePython, PythonError } from "./syntax";
 
 /** Python code in a block costs more than any number of other blocks. */
 const CODE_COST = 1000;
@@ -20,6 +21,21 @@ function commentText(source: string): string {
   return source.slice(1).replace(/^ /, "").trimEnd();
 }
 
+/** Code that has no block. */
+export interface KeptCode {
+  line: number;
+  lastLine: number;
+  /** The first line of the code. */
+  text: string;
+}
+
+export interface Conversion {
+  program: Program;
+  kept: KeptCode[];
+  /** Advice about lines that a student may have meant in another way. */
+  advice: Problem[];
+}
+
 class Reader {
   private readonly patterns: Patterns;
   private readonly source: string;
@@ -28,10 +44,12 @@ class Reader {
   private readonly functions = new Set<string>();
   private readonly globals = new Set<string>();
   private readonly comments: Set<Comment>;
+  /** The statements or values in each block that holds code. */
+  private readonly places = new Map<Block, Node[]>();
   /** Names that the code being read can use. */
   private names = new Set<string>();
 
-  constructor(private readonly layout: Layout, private readonly definitions: Definitions, private readonly library: string) {
+  constructor(private readonly layout: Layout, private readonly definitions: Definitions, private readonly library: string, private readonly asPython: Set<string>) {
     this.patterns = buildPatterns(definitions);
     this.source = layout.source;
     this.helpers = layout.helpers;
@@ -59,12 +77,12 @@ class Reader {
     const variables: Variable[] = [];
     for (const { name, value } of this.layout.variables) {
       const found = this.value(value, { type: "any" });
-      if (!found) throw problem(this.source, value);
+      if (!found) throw new KeepPython(name, value);
       variables.push({ name, value: found.value });
       this.globals.add(name);
       this.names.add(name);
     }
-    const stacks = new Map(this.layout.functions.map(({ name, body, to, comments }) => [name, this.stack(body, to, comments)]));
+    const stacks = new Map(this.layout.functions.map(({ name, body, to, comments }) => [name, this.stack(this.asPython.has(name) ? this.whole(body) : body, to, comments)]));
     const slow = stacks.get("update_slow");
     const { python, events } = this.layout;
     const functions: FunctionStack[] = [...stacks].filter(([name]) => !events.includes(name)).map(([name, body]) => ({ name, body }));
@@ -83,11 +101,42 @@ class Reader {
     };
   }
 
+  /** The body as one statement of code. */
+  private whole(body: Node): Node {
+    const [first, last] = [body.children[0], body.children[body.children.length - 1]] as [Node, Node];
+    const code: Node = { kind: "code", text: "", children: [], from: first.from, to: last.to };
+    return { ...body, children: [code] };
+  }
+
+  /** The code that is left in a finished program. */
+  kept(program: Program): KeptCode[] {
+    const nodes = this.layout.code.filter((node) => !isHeader(this.text(node)));
+    const visit = (value: unknown): void => {
+      if (typeof value !== "object" || value === null) return;
+      nodes.push(...(this.places.get(value as Block) ?? []));
+      Object.values(value).forEach(visit);
+    };
+    visit(program);
+    return nodes
+      .sort((a, b) => a.from - b.from)
+      .map((node) => {
+        const [line, lastLine] = [lineOf(this.source, node.from), lineOf(this.source, this.source.slice(0, node.to).trimEnd().length)];
+        return { line, lastLine, text: (this.text(node).split("\n")[0] as string).trimEnd() };
+      });
+  }
+
+  private code(text: string, node: Node, block = "python.code"): Block {
+    const result = { block, inputs: { code: text } };
+    this.places.set(result, [node]);
+    return result;
+  }
+
   private stack(body: Node, to: number, comments: Comment[]): Block[] {
-    this.names = new Set(this.globals);
+    this.names = new Set([...this.globals, ...this.layout.names]);
     const add = (node: Node): void => {
       const [target] = node.children;
       if ((node.kind === "assign" || node.kind === "for") && target?.kind === "name") this.names.add(target.text);
+      if (node.kind === "code") node.sets?.forEach((name) => this.names.add(name));
       node.children.forEach(add);
     };
     add(body);
@@ -141,6 +190,7 @@ class Reader {
       const previous = result[result.length - 1];
       if (block.block === "python.code" && previous?.block === "python.code") {
         previous.inputs = { code: `${previous.inputs?.code as string}\n${block.inputs?.code as string}` };
+        this.places.get(previous)?.push(...(this.places.get(block) ?? []));
       } else result.push(block);
       open = false;
     });
@@ -159,7 +209,12 @@ class Reader {
 
   /** Null for a statement that needs no block. */
   private statement(statement: Node, to: number): Block | null {
-    if (["pass", "global"].includes(statement.kind) || isText(statement)) return null;
+    if (statement.kind === "pass" || isText(statement)) return null;
+    if (statement.kind === "global") {
+      // The generator writes this line for shared variables.
+      const names = statement.children.map((name) => name.text).filter((name) => !this.globals.has(name));
+      return names.length > 0 ? this.code(`global ${names.join(", ")}`, statement) : null;
+    }
     let best: { block: Block; cost: number; pattern: Pattern } | undefined;
     for (const pattern of this.candidates(this.patterns.statements, statement)) {
       const found = this.fill(pattern, statement);
@@ -168,7 +223,7 @@ class Reader {
     if (!best) {
       // The code keeps the comments inside it.
       for (const comment of this.comments) if (comment.from > statement.from && comment.from < statement.to) this.comments.delete(comment);
-      return { block: "python.code", inputs: { code: dedent(this.text(statement), columnOf(this.source, statement.from)).trimEnd() } };
+      return this.code(dedent(this.text(statement), columnOf(this.source, statement.from)).trimEnd(), statement);
     }
     const stacks = statement.children.filter((child) => child.kind === "body");
     if (stacks.length > 0) {
@@ -271,7 +326,7 @@ class Reader {
     const joins = !/#|"""|'''|\\\n/.test(lines);
     const text = joins ? lines.replace(/\s*\n\s*/g, " ") : lines;
     const cost = CODE_COST + text.length;
-    if (!text.includes("\n") && (!best || cost < best.cost)) return { value: { block: "python.expression", inputs: { code: text } }, cost };
+    if (!text.includes("\n") && (!best || cost < best.cost)) return { value: this.code(text, code, "python.expression"), cost };
     return best;
   }
 
@@ -300,39 +355,68 @@ function problem(source: string, node: { from: number }, code = "no_block", mess
 
 /** Throws at the first place where the two programs do not mean the same. */
 function compare(before: Layout, after: Layout): void {
-  const check = (mine: Node | undefined, other: Node | undefined): void => {
-    if (!mine && !other) return;
-    const found = mine ? difference(mine, other) : { from: 0 };
+  const find = (mine: Node | undefined, other: Node | undefined): { from: number } | null => {
+    if (!mine) return other ? { from: 0 } : null;
+    return difference(mine, other);
+  };
+  for (let i = 0; i < Math.max(before.code.length, after.code.length); i++) {
+    const found = find(before.code[i], after.code[i]);
     if (found) throw problem(before.source, found);
-  };
-  const each = (mine: Node[], others: Node[]): void => {
-    for (let i = 0; i < Math.max(mine.length, others.length); i++) check(mine[i], others[i]);
-  };
-  each(before.code, after.code);
-  each(before.variables.map((entry) => entry.node), after.variables.map((entry) => entry.node));
+  }
+  for (let i = 0; i < Math.max(before.variables.length, after.variables.length); i++) {
+    const [mine, other] = [before.variables[i], after.variables[i]];
+    const found = find(mine?.node, other?.node);
+    if (found) throw new KeepPython((mine ?? other)?.name ?? "", found);
+  }
   const names = new Set([...before.functions, ...after.functions].map((entry) => entry.name));
   for (const name of names) {
     const [mine, other] = [before, after].map((layout) => layout.functions.find((entry) => entry.name === name)?.body);
-    check(mine, other);
+    const found = find(mine, other);
+    if (found) throw new KeepPython(name, found);
+    if (mine && other && setsOutside(mine).join() !== setsOutside(other).join()) throw new KeepPython(name, mine);
   }
   if (before.events.join() !== after.events.join()) throw problem(before.source, { from: 0 });
 }
 
-/** Turns Python into a saved program. Throws PythonError when the blocks would not mean the same. */
-export function readPython(source: string, definitions: Definitions, library: string): Program {
-  const text = source
-    .replace(/^\uFEFF/, "")
-    .replace(/\r\n?/g, "\n")
-    .replace(/^\t+/gm, (tabs) => "    ".repeat(tabs.length));
-  const before = splitModule(parsePython(text), definitions);
-  const program = new Reader(before, definitions, library).program();
+/** The variable or function that a problem of a saved program is in. */
+function owner(program: Program, path: string): string | undefined {
+  const [, list, index] = /^(?:program\.)?(variables|functions)\[(\d+)\]/.exec(path) ?? [];
+  if (list === "variables") return program.variables[Number(index)]?.name;
+  if (list === "functions") return program.program.functions[Number(index)]?.name;
+  return /^program\.(start|update_slow|update)\b/.exec(path)?.[1];
+}
+
+function convert(module: Module, definitions: Definitions, library: string, asPython: Set<string>): Omit<Conversion, "advice"> {
+  const before = splitModule(module, definitions, asPython);
+  const reader = new Reader(before, definitions, library, asPython);
+  const program = reader.program();
   let result: string;
   try {
     result = generate(program, definitions, { allowEmpty: true });
   } catch (error) {
     if (!(error instanceof ProgramError)) throw error;
-    throw new PythonError(error.problems);
+    const name = owner(program, error.problems[0]?.path ?? "");
+    if (name === undefined || asPython.has(name)) throw new PythonError(error.problems);
+    throw new KeepPython(name, { from: 0 });
   }
-  compare(before, splitModule(parsePython(result), definitions));
-  return program;
+  compare(before, splitModule(parsePython(result), definitions, asPython));
+  return { program, kept: reader.kept(program) };
+}
+
+/** Turns Python into a saved program. Throws PythonError when the blocks would not mean the same. */
+export function readPython(source: string, definitions: Definitions, library: string): Conversion {
+  const text = tabsToSpaces(source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"));
+  const module = parsePython(text);
+  const asPython = new Set<string>();
+  const advice: Problem[] = [];
+  for (;;) {
+    try {
+      return { ...convert(module, definitions, library, asPython), advice };
+    } catch (error) {
+      if (!(error instanceof KeepPython)) throw error;
+      if (asPython.has(error.keep)) throw problem(text, error.place);
+      asPython.add(error.keep);
+      if (error.advice) advice.push(...problem(text, error.place, "local_name", error.advice).problems);
+    }
+  }
 }

@@ -29,6 +29,17 @@ function loadDefinitions(): Definitions {
   return buildDefinitions(blocks, readJson(join(folder, "helpers.json")) as HelperDefinition[]);
 }
 
+/** The list of kept code goes to the error stream, so that the program can go to a file. */
+function convertPython(input: string, definitions: Definitions): string {
+  const { program, kept, advice } = readPython(readFileSync(input, "utf8"), definitions, LIBRARY);
+  for (const { path, message, code } of advice) console.error(`${path}: ${message} [${code}]`);
+  if (kept.length > 0) console.error("Python code without a block:");
+  for (const { line, lastLine, text } of kept) {
+    console.error(`${lastLine > line ? `lines ${line}-${lastLine}` : `line ${line}`}: ${text}`);
+  }
+  return `${JSON.stringify(program, null, 2)}\n`;
+}
+
 /** Exit codes: 0 converted, 1 the program or a file has a problem, 2 wrong usage. */
 function main(args: string[]): number {
   let input: string | undefined;
@@ -54,9 +65,7 @@ function main(args: string[]): number {
   }
   try {
     const definitions = loadDefinitions();
-    const result = input.endsWith(".py")
-      ? `${JSON.stringify(readPython(readFileSync(input, "utf8"), definitions, LIBRARY), null, 2)}\n`
-      : generate(readJson(input), definitions, { allowEmpty });
+    const result = input.endsWith(".py") ? convertPython(input, definitions) : generate(readJson(input), definitions, { allowEmpty });
     if (output === undefined) process.stdout.write(result);
     else writeFileSync(output, result);
     return 0;

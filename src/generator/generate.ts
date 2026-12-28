@@ -1,7 +1,10 @@
+import { indent } from "./lines";
 import { Block, Definitions, InputDefinition, InputValue, Problem, Program } from "./types";
 import { isBlock, validate, ValidateOptions } from "./validate";
 
 const INDENT = "    ";
+const CORE = "import racecar_core";
+const CREATE = "rc = racecar_core.create_racecar()";
 const EMPTY_SLOT = "_____";
 /** Imports that a program gets when its code uses the name. */
 const OPTIONAL_IMPORTS = {
@@ -23,10 +26,6 @@ function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_match, name: string) => values[name] ?? "");
 }
 
-function indent(lines: string[]): string[] {
-  return lines.map((line) => (line.trim() === "" ? "" : INDENT + line));
-}
-
 function isExecutable(line: string): boolean {
   const text = line.trim();
   return text !== "" && !text.startsWith("#");
@@ -46,7 +45,10 @@ class Generator {
     stacks.push(this.stack("event.start", start), this.stack("event.update", update));
     if (updateSlow) stacks.push(this.stack("event.update_slow", updateSlow));
 
-    const sections: string[][] = [["rc = racecar_core.create_racecar()"]];
+    const top = this.file.python?.replace(/\r\n?/g, "\n").trimEnd();
+    const topLines = (top ?? "").split("\n").map((line) => line.replace(/\s+#.*$/, "").trimEnd().replace(/(\S)\s+/g, "$1 "));
+    const has = (line: string): boolean => topLines.includes(line);
+    const sections: string[][] = [has(CREATE) ? [] : [CREATE]];
     const helpers = [...this.definitions.helpers.values()].filter((helper) => this.helpers.has(helper.name));
     const isFunction = (lines: string[]): boolean => (lines[0] ?? "").startsWith("def ");
     const setup = sections[0] as string[];
@@ -54,6 +56,8 @@ class Generator {
     if (this.file.variables.length > 0) setup.push("");
     for (const variable of this.file.variables) setup.push(`${variable.name} = ${this.value(variable.value)}`);
     for (const helper of helpers.filter((entry) => isFunction(entry.python))) sections.push(helper.python);
+    if (setup[0] === "") setup.shift();
+    if (setup.length === 0) sections.shift();
     sections.push(...stacks);
     sections.push([
       'if __name__ == "__main__":',
@@ -61,13 +65,13 @@ class Generator {
       `${INDENT}rc.go()`,
     ]);
     const code = sections.map((lines) => lines.join("\n")).join("\n\n\n") + "\n";
-    const imports = ["import racecar_core"];
-    const top = this.file.python?.replace(/\r\n?/g, "\n").trimEnd();
+    const imports = has(CORE) ? [] : [CORE];
     const uses = (name: keyof typeof OPTIONAL_IMPORTS): boolean => new RegExp(`\\b${name}\\.`).test(`${top}\n${code}`);
-    const has = (line: string): boolean => (top ?? "").split("\n").includes(line);
     if (uses("rc_utils") && !has(OPTIONAL_IMPORTS.rc_utils)) imports.push(OPTIONAL_IMPORTS.rc_utils);
     if (uses("cv") && !has(OPTIONAL_IMPORTS.cv)) imports.unshift(OPTIONAL_IMPORTS.cv, "");
-    return `${top ? `${top}\n\n` : ""}${imports.join("\n")}\n\n${code}`;
+    const header = [top ?? "", imports.join("\n").trimEnd()].filter((part) => part !== "").join("\n\n");
+    // Without a setup section, a function comes first.
+    return `${header}${setup.length > 0 ? "\n\n" : "\n\n\n"}${code}`;
   }
 
   private stack(event: string, blocks: Block[], inputs: Record<string, string> = {}): string[] {
