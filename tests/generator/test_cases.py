@@ -49,5 +49,7 @@ def test_wrong_usage() -> None:
 def test_unreadable_file(tmp_path: Path) -> None:
     broken = tmp_path / "broken.blocks.json"
     broken.write_text("{", encoding="utf-8")
-    assert convert(str(broken)).returncode == 1
+    result = convert(str(broken))
+    assert result.returncode == 1
+    assert b"This is not a RACECAR Neo block program." in result.stderr
     assert convert(str(tmp_path / "missing.json")).returncode == 1

@@ -96,8 +96,8 @@ slot is then written as `_____`, as in the lab files.
 - A name uses ASCII letters, digits, and underscores.
 - Python keywords, `rc`, `start`, `update`, `update_slow`, and the Python functions
   that blocks call, such as `round`, are reserved.
-- A helper name such as `queue` is reserved only in a program with a block that uses
-  that helper.
+- A support code name such as `queue` is reserved only in a program with a block that uses
+  that code.
 - A variable belongs to its stack unless `variables` lists it.
 - A starting value can hold value blocks. It uses only variables listed above it, and no
   block that needs support code.

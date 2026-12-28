@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>modblocks overview</title>
+    <style>
+      @font-face { font-family: Barlow; font-weight: 400; src: url("../../node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2"); }
+      @font-face { font-family: Barlow; font-weight: 600; src: url("../../node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2"); }
+      @font-face { font-family: "Barlow Semi Condensed"; font-weight: 700; src: url("../../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2"); }
+      @font-face { font-family: "JetBrains Mono"; src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"); }
+      :root { --ink: #231f20; --charcoal: #2f2d38; --steel: #505166; --mist: #e3e3eb; --paper: #ffffff; --crimson: #a01936; --orange: #f49a4b; --teal: #19686c; }
+      * { box-sizing: border-box; margin: 0; }
+      body { width: 1120px; padding: 24px; background: var(--paper); color: var(--ink); font: 400 16px/26px Barlow, Arial, sans-serif; }
+      h1 { font: 700 49px/56px "Barlow Semi Condensed"; }
+      h2 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font: 600 25px/32px Barlow; }
+      h2 b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--crimson); color: var(--paper); font-size: 20px; }
+      h3 { font: 600 20px/28px Barlow; }
+      code, pre { font: 400 14px/22px "JetBrains Mono", Consolas, monospace; font-feature-settings: "liga" 0, "calt" 0; }
+      header { display: flex; align-items: center; justify-content: space-between; }
+      header img { width: 224px; }
+      .row { display: grid; gap: 24px; margin-top: 32px; }
+      .steps { grid-template-columns: 1fr 560px; }
+      .halves { grid-template-columns: 1fr 1fr; margin-top: 0; }
+      .panel { display: flex; flex-direction: column; }
+      .card { border: 1px solid var(--mist); border-radius: 16px; overflow: hidden; }
+      .blocks { flex: 1; display: grid; place-items: center; }
+      .blocks img { display: block; width: 486px; }
+      pre { flex: 1; padding: 24px; border-radius: 8px; background: var(--charcoal); color: var(--mist); }
+      mark { margin: 0 -2px; padding: 1px 2px; border-radius: 4px; }
+      .drive { background: var(--crimson); color: var(--paper); }
+      .gamepad { background: var(--orange); color: var(--ink); }
+      .sensor { background: var(--teal); color: var(--paper); }
+      .display { background: var(--steel); color: var(--paper); }
+      .halves img { display: block; width: 100%; aspect-ratio: 16 / 9; }
+      .halves .card > div { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; }
+      section { margin-top: 32px; }
+      .row section { margin-top: 0; }
+      .calls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .calls div { padding: 8px 16px; border-radius: 8px; }
+      .calls code { display: block; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>modblocks</h1>
+        <p>Connect blocks to program RACECAR Neo. Export the program as Python that calls the racecar API.</p>
+      </div>
+      <img src="logo.png" alt="RACECAR Neo" />
+    </header>
+
+    <div class="row steps">
+      <section class="panel">
+        <h2><b>1</b>Blocks</h2>
+        <div class="card blocks"><img src="{blocks}" alt="" /></div>
+      </section>
+      <section class="panel">
+        <h2><b>2</b>Exported Python</h2>
+        <pre>{code}</pre>
+      </section>
+    </div>
+
+    <section>
+      <h2><b>3</b>Same file in the simulator and on the car</h2>
+      <div class="row halves">
+        <div class="card">
+          <img src="simulator.webp" alt="" />
+          <div><h3>RACECAR Neo simulator</h3><code>racecar sim program.py</code></div>
+        </div>
+        <div class="card">
+          <img src="car.webp" alt="" />
+          <div><h3>RACECAR Neo</h3><code>python3 program.py</code></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Racecar API in blocks</h2>
+      <div class="calls">
+        <div class="drive"><code>rc.drive</code>Speed and steering</div>
+        <div class="drive"><code>rc.nav</code>Navigation (car only)</div>
+        <div class="gamepad"><code>rc.controller</code>Buttons, triggers, and joysticks</div>
+        <div class="sensor"><code>rc.camera</code>Color and depth images</div>
+        <div class="sensor"><code>rc.lidar</code>Distances around the car</div>
+        <div class="sensor"><code>rc.physics</code>Speed, motion, and battery</div>
+        <div class="sensor"><code>rc.slam</code>Map and position (car only)</div>
+        <div class="sensor"><code>rc.vision</code>Detected objects (car only)</div>
+        <div class="sensor"><code>rc_utils</code>Image and lidar processing</div>
+        <div class="display"><code>rc.display</code>Screen and dot matrix</div>
+        <div class="display"><code>rc.led</code>LED colors</div>
+        <div class="display"><code>rc.telemetry</code>Graphs of recorded values</div>
+      </div>
+    </section>
+  </body>
+</html>

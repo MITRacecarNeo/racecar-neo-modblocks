@@ -1,6 +1,6 @@
 # Block Standard
 
-Status: draft. Target library: racecar-neo-library `v0.9.3-bot`.
+Target library: racecar-neo-library `v0.9.3-bot`.
 
 ## Table of Contents
 
@@ -19,7 +19,8 @@ Status: draft. Target library: racecar-neo-library `v0.9.3-bot`.
 
 ## Block Model
 
-A block is a visual element and a Python function call at the same time. One
+A block is a visual element and a piece of Python at the same time. Blocks that use the
+car or its data call racecar-neo-library; the others are plain Python, such as `a + b`. One
 definition describes both sides. The editor, the generator, and the tests read
 that definition.
 
@@ -152,7 +153,7 @@ from the workspace in light and dark themes.
 | run (name)                     | `statement` | `<name>()`                                           |
 | if (condition)                 | `container` | `if <condition>:`                                    |
 | repeat (count)                 | `container` | `for _ in range(<count>):`                           |
-| button (A, B, X, Y) pressed    | `value`     | `rc.controller.was_pressed(rc.controller.Button.A)`  |
+| button (button) pressed        | `value`     | `rc.controller.was_pressed(rc.controller.Button.A)`  |
 | clear drive steps              | `statement` | `queue.clear()`                                      |
 | add drive step                 | `statement` | `add_step(<time>, <speed>, <angle>)`                 |
 | follow drive steps             | `statement` | `follow_steps()`                                     |
@@ -161,6 +162,10 @@ from the workspace in light and dark themes.
 | set (name) to (value)          | `statement` | `<name> = <value>`                                   |
 | (name)                         | `value`     | `<name>`                                             |
 | print (text)                   | `statement` | `print(<text>)`                                      |
+
+Library functions of this set: `Controller.was_pressed`, `Drive.stop`,
+`Drive.set_speed_angle`, and `Racecar.get_delta_time`. `follow drive steps` calls the last
+two from its support code.
 
 The set also has `on slow update`, `code`, and `comment` blocks. `if` has an
 optional `else` stack.
@@ -495,7 +500,8 @@ The queue code matches Lab D in racecar-neo-outreach-labs, with `speed` and
 ## Simulator and Car Support
 
 The same file runs in both places: `racecar sim <file>.py` for the simulator,
-`python3 <file>.py` on the car.
+`python3 <file>.py` on the car. [integration.md](integration.md) describes the launch, the
+library calls, and the differences between the two.
 
 Blocks for `rc.nav`, `rc.slam`, `rc.vision`, and
 `rc.physics.get_rc_channels()` list only `car` in `support`. The simulator

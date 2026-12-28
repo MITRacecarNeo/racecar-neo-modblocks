@@ -23,7 +23,11 @@ def main() -> int:
         clone = ["git", "-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1"]
         subprocess.run([*clone, "--branch", pin["tag"], pin["repository"], str(TARGET)], check=True)
     if not head().startswith(pin["commit"]):
-        print(f"{TARGET} is at {head()[:7]}, not {pin['commit']} ({pin['tag']}).", file=sys.stderr)
+        print(
+            f"{TARGET} is at {head()[:7]}, not {pin['commit']} ({pin['tag']}). "
+            "Delete this folder and run the script again.",
+            file=sys.stderr,
+        )
         return 1
     print(f"racecar-neo-library {pin['tag']} ({pin['commit']})")
     return 0

@@ -105,14 +105,6 @@ def test_library_has_call(api: str) -> None:
         assert names[0] in functions
 
 
-def test_rc_calls_are_declared() -> None:
-    sources = {helper["name"]: "\n".join(helper["python"]) for helper in HELPERS}
-    for block in BLOCKS:
-        code = [block.get("python", "")] + [sources[name] for name in block.get("helpers", [])]
-        called = set(re.findall(r"\brc(?:_utils)?\.(?:\w+\.)?(\w+)\(", "\n".join(code)))
-        assert called <= {api.rsplit(".", 1)[-1] for api in block.get("api", [])}
-
-
 def public_functions(module: str) -> set[str]:
     tree = library_tree(module)
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]

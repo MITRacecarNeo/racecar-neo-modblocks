@@ -1,39 +1,39 @@
 [
   {
     "api": "camera.Camera.get_color_image_async",
-    "reason": "Reads outside start and update; for Jupyter Notebook only."
+    "reason": "Reads outside start and update; for Jupyter Notebook only"
   },
   {
     "api": "camera.Camera.get_depth_image_async",
-    "reason": "Reads outside start and update; for Jupyter Notebook only."
+    "reason": "Reads outside start and update; for Jupyter Notebook only"
   },
   {
     "api": "lidar.Lidar.get_samples_async",
-    "reason": "Reads outside start and update; for Jupyter Notebook only."
+    "reason": "Reads outside start and update; for Jupyter Notebook only"
   },
   {
     "api": "vision.Vision.get_detections_async",
-    "reason": "Reads outside start and update; for Jupyter Notebook only."
+    "reason": "Reads outside start and update; for Jupyter Notebook only"
   },
   {
     "api": "slam.Slam.get_pose_async",
-    "reason": "Reads outside start and update; for Jupyter Notebook only."
+    "reason": "Reads outside start and update; for Jupyter Notebook only"
   },
   {
     "api": "camera.Camera.get_color_image_no_copy",
-    "reason": "Same picture as get_color_image, but drawing on it changes later reads."
+    "reason": "Same picture as get_color_image, but drawing on it changes later reads"
   },
   {
     "api": "slam.OccupancyMap.to_cell",
-    "reason": "Row and column of the map array; map blocks use meters."
+    "reason": "Row and column of the map array; map blocks use meters"
   },
   {
     "api": "slam.OccupancyMap.to_point",
-    "reason": "Row and column of the map array; map blocks use meters."
+    "reason": "Row and column of the map array; map blocks use meters"
   },
   {
     "api": "slam.heading_degrees",
-    "reason": "Conversion inside the library; get_pose already gives degrees."
+    "reason": "Conversion inside the library; get_pose already gives degrees"
   },
   {
     "api": "racecar_utils.ARMarker.get_corners_aruco_format",
