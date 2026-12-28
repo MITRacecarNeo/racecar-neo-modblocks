@@ -7,10 +7,15 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from fake_car import load
+from fake_car import Button, load
 from modblocks import CASES, convert
 
-PROGRAMS = sorted(CASES.rglob("*.py"))
+PROGRAMS = [
+    path
+    for path in sorted(CASES.rglob("*.py"))
+    if path.with_name(f"{path.stem}.blocks.json").exists()
+]
+HANDWRITTEN = sorted((CASES / "handwritten").glob("*.py"))
 MINIMAL = (CASES / "valid" / "minimal.py").read_text(encoding="utf-8")
 
 
@@ -123,24 +128,30 @@ def test_operator_order(tmp_path: Path) -> None:
 def test_code_at_the_top_runs(capsys: pytest.CaptureFixture[str]) -> None:
     car, _ = load((CASES / "valid" / "top_code.py").read_text(encoding="utf-8"))
     car.frames(1)
-    assert capsys.readouterr().out == "3.183098861837907\n0\n"
+    assert capsys.readouterr().out == "3.183098861837907\nFalse\n0\n"
 
 
 @pytest.mark.parametrize(
     ("source", "line", "code"),
     [
         (with_update("rc.drive.stop("), 11, "bad_python"),
-        (with_update("rc.drive.stop()  # stop"), 11, "no_block"),
-        (with_update("rc.drive.set_speed_angle(0.50, 0)"), 11, "no_block"),
-        (with_update("rc.drive.set_speed_angle( 1, 0)"), 11, "no_block"),
         (with_update("speeds = [1, 2", "print(3)"), 11, "bad_python"),
         (with_update("if True"), 11, "bad_python"),
-        (with_update("", "rc.drive.stop()"), 11, "no_block"),
-        (MINIMAL.replace("def start():\n    pass\n\n\n", ""), 6, "no_block"),
-        (MINIMAL.replace("rc.go()", "rc.go()\n    print(1)"), 17, "no_block"),
-        (MINIMAL.replace("rc.go()", "pass"), 16, "no_block"),
-        ("print(1)\n", 2, "no_block"),
-        ("", 1, "no_block"),
+        ("print(1)\n", 1, "missing_line"),
+        ("", 1, "missing_line"),
+        (MINIMAL.replace("rc.go()", "pass"), 14, "no_block"),
+        (MINIMAL.replace("rc.go()", "rc.go()\n    print(1)"), 14, "no_block"),
+        (MINIMAL.replace("start, update", "update, start"), 14, "no_block"),
+        (MINIMAL.replace("def start():\n    pass\n\n\n", ""), 10, "unknown_function"),
+        (MINIMAL.replace("def start", "count = 1\n\n\ndef start") + "count = 2\n", 20, "no_block"),
+        (MINIMAL.replace("def start", "rc.drive.stop()\n\n\ndef start"), 6, "no_block"),
+        (MINIMAL.replace("def start", "count = start()\n\n\ndef start"), 6, "no_block"),
+        (
+            with_update("count = 1").replace("def start", "count = 0\n\n\ndef start"),
+            14,
+            "local_name",
+        ),
+        (with_update("global count", "count = 1"), 12, "unknown_variable"),
     ],
 )
 def test_refused(source: str, line: int, code: str, tmp_path: Path) -> None:
@@ -166,11 +177,10 @@ def test_refused(source: str, line: int, code: str, tmp_path: Path) -> None:
         "rc.drive.set_speed_angle(2, 0)",
         "rc.drive.set_speed_angle(angle=0, speed=1)",
         "print(missing)",
-        "a = b = 1",
-        "a: int = 1",
+        "a = b = missing",
+        "a, b = b, a",
         "while True: break",
         "del rc",
-        "rc.drive.stop(); rc.drive.stop()",
         'print("\\a")',
         "print(2**3)",
     ],
@@ -182,3 +192,180 @@ def test_code_without_a_block_stays_python(line: str, tmp_path: Path) -> None:
     text = json.dumps(program)
     assert "python.code" in text or "python.expression" in text
     assert write(program, tmp_path / "again.blocks.json") == path.read_bytes()
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("rc.drive.set_speed_angle( 1,0 )", "rc.drive.set_speed_angle(1, 0)"),
+        (
+            "rc.drive.set_speed_angle(\n        1,\n        0,\n    )",
+            "rc.drive.set_speed_angle(1, 0)",
+        ),
+        ("rc.drive.set_speed_angle(.50, 1.0)", "rc.drive.set_speed_angle(0.5, 1)"),
+        ("rc.drive.stop()  # Stop", "# Stop\n    rc.drive.stop()"),
+        ("rc.drive.stop(); rc.drive.stop()", "rc.drive.stop()\n    rc.drive.stop()"),
+        ("print('it\\'s')", 'print("it\'s")'),
+        ("print('a' \"b\")", 'print("ab")'),
+        ("x = y = 0", "x = 0\n    y = 0"),
+        ("x, y = 1, 'a'", 'x = 1\n    y = "a"'),
+        ("x: float = 1.5", "x = 1.5"),
+        ("if (1 < 2): rc.drive.stop()", "if 1 < 2:\n        rc.drive.stop()"),
+        ("for i in [1, 2]:\n        print(i)", "for i in list([1, 2]):\n        print(i)"),
+        ("for i in range(3):\n        print(i)", "for i in list(range(3)):\n        print(i)"),
+        ('"""Text."""\n    rc.drive.stop()', "# Text.\n    rc.drive.stop()"),
+        (
+            "if True:\n        pass\n    elif False:\n        rc.drive.stop()",
+            "if True:\n        pass\n    else:\n        if False:\n            rc.drive.stop()",
+        ),
+    ],
+)
+def test_other_ways_to_write(source: str, expected: str, tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    path.write_bytes(with_update(source).encode())
+    program = read(path)
+    result = write(program, tmp_path / "again.blocks.json").decode()
+    assert f"def update():\n    {expected}\n\n\nif" in result
+    code = json.dumps(program["program"])
+    assert "python.code" not in code
+    assert "python.expression" not in code or "range(3)" in source
+
+
+def with_start(*lines: str) -> str:
+    body = "\n".join(f"    {line}" for line in lines)
+    source = with_update("global speed", "speed += 1", "print(speed)")
+    return source.replace("def start():\n    pass", f"global speed\n\n\ndef start():\n{body}")
+
+
+def test_global_outside_functions(tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    source = with_update("print(1)").replace("def start", "global count\ncount = 1\n\n\ndef start")
+    path.write_bytes(source.encode())
+    program = read(path)
+    assert program["variables"] == [{"name": "count", "value": 1}]
+    assert "python" not in program
+
+
+def test_variable_first_set_in_start(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    path = tmp_path / "program.py"
+    lines = ["global speed", "global angle", "rc.drive.stop()", "speed = 0.5", "angle = speed"]
+    path.write_bytes(with_start(*lines).encode())
+    program = read(path)
+    nothing = {"block": "variables.nothing"}
+    assert program["variables"] == [{"name": n, "value": nothing} for n in ("speed", "angle")]
+    result = write(program, tmp_path / "again.blocks.json")
+    outputs = []
+    for source in (path.read_bytes(), result):
+        car, _ = load(source.decode())
+        car.frames(2)
+        outputs.append(capsys.readouterr().out)
+    assert outputs == ["1.5\n2.5\n"] * 2
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        ["global speed", "print(speed)", "speed = 1"],
+        ["global speed", "speed = speed"],
+        ["global speed", "update()", "speed = 1"],
+        ["global speed", "if rc.controller.was_pressed(rc.controller.Button.A):", "    speed = 1"],
+        ["speed = 1"],
+    ],
+)
+def test_variable_without_a_first_value(lines: list[str], tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    path.write_bytes(with_start(*lines).encode())
+    result = convert(str(path))
+    assert result.returncode == 1
+    assert b"[unknown_variable]" in result.stderr
+
+
+def test_loop_that_changes_its_list_stays_code(tmp_path: Path) -> None:
+    path = tmp_path / "program.py"
+    lines = ["items = [1]", "for item in items:", "    items.append(item)"]
+    path.write_bytes(with_update(*lines).encode())
+    program = read(path)
+    assert program["program"]["update"][1]["block"] == "python.code"
+    assert write(program, tmp_path / "again.blocks.json") == path.read_bytes()
+
+
+class Meaning(ast.NodeTransformer):
+    """Python without the differences that the reader allows."""
+
+    def visit_Constant(self, node: ast.Constant) -> ast.AST:
+        if isinstance(node.value, float) and node.value.is_integer():
+            return ast.Constant(int(node.value))
+        return node
+
+    def visit_For(self, node: ast.For) -> ast.AST:
+        self.generic_visit(node)
+        if isinstance(node.iter, ast.Call) and ast.dump(node.iter.func) == ast.dump(
+            ast.parse("list", mode="eval").body
+        ):
+            node.iter = node.iter.args[0]
+        return node
+
+    def generic_visit(self, node: ast.AST) -> ast.AST:
+        super().generic_visit(node)
+        for field in ("body", "orelse"):
+            lines = getattr(node, field, None)
+            if isinstance(lines, list):
+                setattr(node, field, [x for line in lines for x in self.simple(line)])
+        return node
+
+    def simple(self, line: ast.AST) -> list[ast.AST]:
+        if isinstance(line, (ast.Pass, ast.Global)):
+            return []
+        if isinstance(line, ast.Expr) and isinstance(line.value, ast.Constant):
+            return []
+        if isinstance(line, ast.Assign):
+            target = line.targets[0]
+            if isinstance(target, ast.Tuple) and isinstance(line.value, ast.Tuple):
+                pairs = zip(target.elts, line.value.elts)
+                return [ast.Assign([name], value) for name, value in pairs]
+            return [ast.Assign([name], line.value) for name in line.targets]
+        return [line]
+
+
+def meaning(source: bytes) -> dict[str, str]:
+    """Each function, class, variable, and other line at the top level."""
+    result = {}
+    body = Meaning().visit(ast.parse(source)).body
+    for i, line in enumerate(body):
+        name = getattr(line, "name", "")
+        if isinstance(line, ast.FunctionDef):
+            line.returns = None
+        if isinstance(line, ast.Assign):
+            name = ast.dump(line.targets[0])
+        result[name or ast.dump(line)] = ast.dump(line)
+        assert len(result) == i + 1
+    return result
+
+
+@pytest.mark.parametrize("path", HANDWRITTEN, ids=lambda p: p.name)
+def test_handwritten(path: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    program = read(path)
+    result = write(program, tmp_path / "again.blocks.json")
+    assert meaning(result) == meaning(path.read_bytes())
+    again = tmp_path / "again.py"
+    again.write_bytes(result)
+    assert write(read(again), tmp_path / "third.blocks.json") == result
+
+    runs = []
+    for source in (path.read_bytes(), result):
+        capsys.readouterr()
+        car, _ = load(source.decode())
+        for button in (Button.A, Button.B, Button.A, None):
+            car.frames(50, press=button)
+        runs.append((car.log, capsys.readouterr().out))
+    assert runs[0] == runs[1]
+    assert len(set(runs[0][0])) > 2
+
+
+@pytest.mark.parametrize("path", PROGRAMS, ids=lambda p: p.name)
+def test_reformatted_case(path: Path, tmp_path: Path) -> None:
+    """Python's own formatter drops comments and changes quotes, blank lines, and elif."""
+    source = tmp_path / path.name
+    source.write_text(ast.unparse(ast.parse(path.read_bytes())), encoding="utf-8")
+    result = write(read(source), tmp_path / "again.blocks.json")
+    assert meaning(result) == meaning(path.read_bytes())

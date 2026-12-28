@@ -254,12 +254,15 @@
     "bodies": [
       {
         "name": "do",
-        "python": "for {name} in {list}:"
+        "python": "for {name} in list({list}):"
       }
     ],
     "support": [
       "sim",
       "car"
+    ],
+    "also": [
+      "for {name} in {list}:"
     ]
   }
 ]

@@ -82,6 +82,7 @@ One JSON object per block, in `src/definitions/`:
 | `group`    | Heading above the block in the toolbox                           |
 | `inputs`   | Type, limits, default, and unit of each input                    |
 | `python`   | Code template                                                    |
+| `also`     | Other Python with the same meaning, accepted when Python becomes blocks |
 | `bodies`   | Stacks inside a container, each with its own code template       |
 | `returns`  | Value type of a value block                                      |
 | `order`    | How tightly the code of a value block holds together             |
@@ -239,6 +240,7 @@ These work in the simulator and on the car.
 | (a) and (b), (a) or (b), not (a)         | `value`     | `<a> and <b>`                     |
 | text (a) is (b), also is not             | `value`     | `<a> == <b>`                      |
 | (a) + (b), also -, *, /                  | `value`     | `<a> + <b>`                       |
+| nothing                                  | `value`     | `None`                            |
 | remainder of (a) / (b)                   | `value`     | `<a> % <b>`                       |
 | round (a)                                | `value`     | `round(<a>)`                      |
 | round (a) to (digits) decimals           | `value`     | `round(<a>, <digits>)`            |
@@ -257,8 +259,10 @@ These work in the simulator and on the car.
 | item (index) of (list)                   | `value`     | `<list>[<index>]`                 |
 | length of (list)                         | `value`     | `len(<list>)`                     |
 | (list) contains (item)                   | `value`     | `<item> in <list>`                |
-| for each (name) in (list)                | `container` | `for <name> in <list>:`           |
+| for each (name) in (list)                | `container` | `for <name> in list(<list>):`     |
 
+- `for each` goes through a copy of the list, so a stack that adds items to the list
+  still ends.
 - Items are counted from 0, and -1 is the last item. A list can hold lists, such as
   drive steps in a queue.
 - An item position and a repeat count need a whole number. A division or a sensor

@@ -326,3 +326,39 @@ Windows 11, Node.js 22, Python 3.9, `@lezer/python` 1.1.22, racecar-neo-library
 
 Python that the generator wrote converts to blocks without a change. Python with other
 spacing, comments at the end of a line, or a different file layout is refused.
+
+---
+
+## Hand-Written Python to Blocks - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, `@lezer/python` 1.1.22, racecar-neo-library
+`v0.9.3-bot` (29770be). No simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest, with the browser tests in one process.
+- A hand-written program is converted to blocks and back. Both versions run on the fake car
+  with the same buttons.
+- Each shared Python file is rewritten by Python's own formatter, then converted.
+- Eleven files of the outreach labs are converted twice. The results for seven labs are
+  compared with the originals through Python's own syntax tree.
+
+### Observations
+
+- pytest: 497 passed, 0 failed, 0 skipped (456 without a browser, 41 in the browser).
+- The hand-written program drove and printed the same in both versions.
+- Labs A, B, C, D, F, G, and I, the template, the demo, and the grand prix file converted.
+  The second conversion gave the same blocks.
+- The seven labs kept their meaning. The only new lines give `None` to a variable that
+  `start` sets before any other line reads it.
+- Lines with Python code left: 4 in lab B, 4 in lab C, 3 in lab D, 14 in lab F, 10 in
+  lab G, and 0 in the other files.
+- The lab E template has empty `if` bodies, so it is not valid Python. It was refused with
+  lines 129 and 138.
+
+### Conclusion
+
+Hand-written programs in the lab file structure convert to blocks with the same behavior.
+Labs F and G have the most Python code without a block.

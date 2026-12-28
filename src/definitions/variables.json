@@ -68,5 +68,18 @@
       "sim",
       "car"
     ]
+  },
+  {
+    "id": "variables.nothing",
+    "kind": "value",
+    "category": "variable",
+    "label": "nothing",
+    "inputs": {},
+    "python": "None",
+    "returns": "any",
+    "support": [
+      "sim",
+      "car"
+    ]
   }
 ]

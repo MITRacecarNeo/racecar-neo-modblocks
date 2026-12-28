@@ -1,9 +1,10 @@
 /** Block definitions as syntax trees that Python code can match. */
 
 import { BlockDefinition, Definitions } from "../generator/types";
+import { difference } from "./compare";
+import { EMPTY_SLOT } from "./literal";
 import { Node, parsePython, PythonError } from "./syntax";
 
-const EMPTY_SLOT = "_____";
 const SLOT = "slot_";
 /** Blocks that hold code or text, which no pattern describes. */
 const WITHOUT_PATTERN = ["python.code", "python.expression", "python.comment"];
@@ -31,17 +32,18 @@ export function keyOf(node: Node): string {
 
 function sources(definition: BlockDefinition): { text: string; choices: Pattern["choices"] }[] {
   const bodies = definition.bodies?.map((body) => `${body.python}\n    pass`).join("\n");
-  let result: { text: string; choices: Pattern["choices"] }[] = [{ text: definition.python ?? bodies ?? "", choices: {} }];
+  const also = (definition.also ?? []).map((text) => (bodies === undefined ? text : `${text}\n    pass`));
+  let result = [definition.python ?? bodies ?? "", ...also].map((text) => ({ text, choices: {} as Pattern["choices"] }));
   for (const [name, input] of Object.entries(definition.inputs)) {
     const slot = `{${name}}`;
     if (input.type !== "choice") {
-      for (const entry of result) entry.text = entry.text.replace(slot, SLOT + name);
+      for (const entry of result) entry.text = entry.text.split(slot).join(SLOT + name);
       continue;
     }
     result = [...(input.options ?? []), null].flatMap((option) =>
       result.map(({ text, choices }) => {
         const code = option === null ? EMPTY_SLOT : (input.python?.[option] ?? option);
-        return { text: text.replace(slot, code), choices: { ...choices, [name]: option } };
+        return { text: text.split(slot).join(code), choices: { ...choices, [name]: option } };
       })
     );
   }
@@ -74,8 +76,10 @@ export function buildPatterns(definitions: Definitions): Patterns {
 /** Fills slots and returns true when code has the shape of a pattern. Stacks are not compared. */
 export function matches(pattern: Node, code: Node, definition: BlockDefinition, slots: Slots): boolean {
   if (pattern.kind === "name" && pattern.text.startsWith(SLOT)) {
-    slots.set(pattern.text.slice(SLOT.length), code);
-    return true;
+    const name = pattern.text.slice(SLOT.length);
+    const other = slots.get(name);
+    slots.set(name, code);
+    return other === undefined || (!Array.isArray(other) && !difference(other, code));
   }
   if (pattern.kind !== code.kind || pattern.text !== code.text) return false;
   if (pattern.kind === "body") return true;

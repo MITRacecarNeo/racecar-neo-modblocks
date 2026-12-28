@@ -217,8 +217,19 @@ PROBLEMS: list[tuple[str, Callable[[dict[str, Any]], None], str, str]] = [
         "duplicate_name",
     ),
     (
-        "block as starting value",
-        lambda f: f.update(variables=[{"name": "a", "value": PRESSED}]),
+        "starting value from a later variable",
+        lambda f: f.update(
+            variables=[
+                {"name": "a", "value": block("variables.get", name="b")},
+                {"name": "b", "value": 1},
+            ]
+        ),
+        "variables[0].value.inputs.name",
+        "unknown_variable",
+    ),
+    (
+        "starting value with support code",
+        lambda f: f.update(variables=[{"name": "a", "value": block("slam.position", part="x")}]),
         "variables[0].value",
         "bad_value",
     ),

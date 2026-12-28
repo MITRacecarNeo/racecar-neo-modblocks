@@ -43,6 +43,8 @@ export interface BlockDefinition {
   inputs: Record<string, InputDefinition>;
   python?: string;
   bodies?: BodyDefinition[];
+  /** Other Python with the same meaning, accepted when Python is turned into blocks. */
+  also?: string[];
   returns?: ValueType;
   /** How tightly the code holds together: 1 for any expression up to 9 for a call or a name. */
   order?: number;
