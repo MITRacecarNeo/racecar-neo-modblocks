@@ -154,6 +154,84 @@ class Slam:
         return "saved" if self.map else ""
 
 
+class Display:
+    """Keeps what a program shows; accepts only what the car accepts."""
+
+    def __init__(self) -> None:
+        self.screen: list[tuple[str, float]] = []
+        self.matrix = np.zeros((8, 24), np.uint8)
+        self.text = ""
+
+    def show_color_image(self, image: Any) -> None:
+        assert image.shape == (sensors.HEIGHT, sensors.WIDTH, 3)
+        self.screen.append(("color", 0))
+
+    def show_depth_image(self, image: Any, max_depth: int = 1000, points: Any = ()) -> None:
+        assert image.shape == (sensors.HEIGHT, sensors.WIDTH)
+        self.screen.append(("depth", max_depth))
+
+    def show_lidar(
+        self, samples: Any, radius: int = 128, max_range: int = 1000, highlighted_samples: Any = ()
+    ) -> None:
+        assert len(samples) == sensors.SAMPLES
+        self.screen.append(("lidar", max_range))
+
+    def set_matrix(self, matrix: Any) -> None:
+        self.matrix = np.array(matrix, np.uint8)
+        assert self.matrix.shape == (8, 24)
+
+    def get_matrix(self) -> Any:
+        return self.matrix
+
+    def new_matrix(self) -> Any:
+        return np.zeros((8, 24), np.uint8)
+
+    def show_text(self, text: str, scroll_speed: float = 2.0) -> None:
+        # The car's text message takes no other type.
+        assert isinstance(text, str)
+        self.text = text
+
+
+class Led:
+    def __init__(self) -> None:
+        self.pixels: list[tuple[int, int, int]] = [(9, 9, 9)] * sensors.LEDS
+
+    def get_num_pixels(self) -> int:
+        return sensors.LEDS
+
+    def set_pixel(self, index: int, color: tuple[int, int, int]) -> None:
+        self.pixels[index] = color
+
+    def set_color(self, color: tuple[int, int, int]) -> None:
+        self.pixels = [color] * sensors.LEDS
+
+    def set_pixels(self, colors: list[tuple[int, int, int]]) -> None:
+        self.pixels[: len(colors)] = colors
+
+    def clear(self) -> None:
+        self.set_color((0, 0, 0))
+
+    def get_pixels(self) -> list[tuple[int, int, int]]:
+        return list(self.pixels)
+
+
+class Telemetry:
+    def __init__(self) -> None:
+        self.names: tuple[str, ...] = ()
+        self.rows: list[tuple[Any, ...]] = []
+        self.graphs = 0
+
+    def declare_variables(self, *names: str) -> None:
+        self.names = self.names or names
+
+    def record(self, *values: Any) -> None:
+        assert len(values) == len(self.names)
+        self.rows.append(values)
+
+    def visualize(self) -> None:
+        self.graphs += 1
+
+
 class Drive:
     def __init__(self) -> None:
         self.command: tuple[float, float] = (0, 0)
@@ -176,6 +254,9 @@ class FakeCar:
         self.physics = Physics()
         self.vision = Vision()
         self.slam = Slam()
+        self.display = Display()
+        self.led = Led()
+        self.telemetry = Telemetry()
         self.log: list[tuple[float, float]] = []
         self.start: Callable[[], None] = lambda: None
         self.update: Callable[[], None] = lambda: None

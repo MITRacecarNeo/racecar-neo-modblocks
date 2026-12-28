@@ -92,6 +92,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: display blocks for the screen, dot matrix, LEDs, and telemetry.
 - Added: data processing blocks for images, contours, depth, AR markers, and lidar.
 - Added: comparison, math, variable, and list blocks.
 - Added: gamepad and sensor blocks.

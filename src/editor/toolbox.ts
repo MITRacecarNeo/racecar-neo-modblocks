@@ -1,6 +1,6 @@
 import * as Blockly from "blockly/core";
 
-import { BlockDefinition } from "../generator/types";
+import { BlockDefinition, InputValue } from "../generator/types";
 import { blockType, BOOLEAN, isField, NUMBER, SHARED, TEXT } from "./blocks";
 import { defaultShadow, listState } from "./convert";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
@@ -10,6 +10,7 @@ function entry(definition: BlockDefinition, showOptional: boolean): object {
   for (const [name, input] of Object.entries(definition.inputs)) {
     const shadow = isField(input) ? undefined : defaultShadow(input);
     if (shadow) inputs[name] = { shadow };
+    else if (Array.isArray(input.default)) inputs[name] = { block: listState(input.default as InputValue[]) };
   }
   return { kind: "block", type: blockType(definition.id, showOptional), inputs };
 }

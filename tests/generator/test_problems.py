@@ -183,6 +183,12 @@ PROBLEMS: list[tuple[str, Callable[[dict[str, Any]], None], str, str]] = [
         f"{AT}.inputs.name",
         "reserved_name",
     ),
+    (
+        "LED past the end",
+        in_update(block("leds.set_one", index=84, color=[0, 0, 0])),
+        f"{AT}.inputs.index",
+        "out_of_range",
+    ),
     ("empty code", in_update(block("python.code", code=" ")), f"{AT}.inputs.code", "bad_value"),
     (
         "two-line expression",

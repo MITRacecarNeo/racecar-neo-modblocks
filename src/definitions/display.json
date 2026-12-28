@@ -1,0 +1,495 @@
+[
+  {
+    "id": "display.show_image",
+    "kind": "statement",
+    "category": "display",
+    "group": "Screen",
+    "label": "show image {image}",
+    "inputs": {
+      "image": {
+        "type": "image"
+      }
+    },
+    "python": "rc.display.show_color_image({image})",
+    "api": [
+      "display.Display.show_color_image"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "display.show_depth",
+    "kind": "statement",
+    "category": "display",
+    "group": "Screen",
+    "label": "show depth image {depth} up to {range} (cm)",
+    "inputs": {
+      "depth": {
+        "type": "image"
+      },
+      "range": {
+        "type": "number",
+        "min": 1,
+        "default": 1000
+      }
+    },
+    "python": "rc.display.show_depth_image({depth}, {range})",
+    "api": [
+      "display.Display.show_depth_image"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "display.show_lidar",
+    "kind": "statement",
+    "category": "display",
+    "group": "Screen",
+    "label": "show lidar scan {scan} up to {range} (cm)",
+    "inputs": {
+      "scan": {
+        "type": "list"
+      },
+      "range": {
+        "type": "number",
+        "min": 1,
+        "default": 1000
+      }
+    },
+    "python": "rc.display.show_lidar({scan}, max_range={range})",
+    "api": [
+      "display.Display.show_lidar"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "matrix.show_text",
+    "kind": "statement",
+    "category": "display",
+    "group": "Dot matrix",
+    "label": "show text {text} on dot matrix",
+    "inputs": {
+      "text": {
+        "type": "any",
+        "default": "Hello"
+      }
+    },
+    "python": "rc.display.show_text(str({text}))",
+    "api": [
+      "display.Display.show_text"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "matrix.show",
+    "kind": "statement",
+    "category": "display",
+    "group": "Dot matrix",
+    "label": "show pattern {matrix} on dot matrix",
+    "inputs": {
+      "matrix": {
+        "type": "matrix"
+      }
+    },
+    "python": "rc.display.set_matrix({matrix})",
+    "api": [
+      "display.Display.set_matrix"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "matrix.new",
+    "kind": "value",
+    "category": "display",
+    "group": "Dot matrix",
+    "label": "empty pattern",
+    "inputs": {},
+    "python": "rc.display.new_matrix()",
+    "returns": "matrix",
+    "api": [
+      "display.Display.new_matrix"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "matrix.current",
+    "kind": "value",
+    "category": "display",
+    "group": "Dot matrix",
+    "label": "pattern on dot matrix",
+    "inputs": {},
+    "python": "rc.display.get_matrix()",
+    "returns": "matrix",
+    "api": [
+      "display.Display.get_matrix"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "matrix.set_dot",
+    "kind": "statement",
+    "category": "display",
+    "group": "Dot matrix",
+    "label": "turn {state} dot at row {row} column {column} of {matrix}",
+    "inputs": {
+      "state": {
+        "type": "choice",
+        "options": [
+          "on",
+          "off"
+        ],
+        "python": {
+          "on": "1",
+          "off": "0"
+        },
+        "default": "on"
+      },
+      "row": {
+        "type": "number",
+        "min": 0,
+        "max": 7,
+        "integer": true,
+        "default": 0
+      },
+      "column": {
+        "type": "number",
+        "min": 0,
+        "max": 23,
+        "integer": true,
+        "default": 0
+      },
+      "matrix": {
+        "type": "matrix",
+        "order": 9
+      }
+    },
+    "python": "{matrix}[{row}, {column}] = {state}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "matrix.from_image",
+    "kind": "value",
+    "category": "display",
+    "group": "Dot matrix",
+    "label": "pattern of {image} where brighter than {level}",
+    "inputs": {
+      "image": {
+        "type": "image"
+      },
+      "level": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 128
+      }
+    },
+    "python": "rc_utils.pixelate_image(cv.cvtColor({image}, cv.COLOR_BGR2GRAY)) > {level}",
+    "returns": "matrix",
+    "order": 5,
+    "api": [
+      "racecar_utils.pixelate_image"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "leds.set_all",
+    "kind": "statement",
+    "category": "display",
+    "group": "LEDs",
+    "label": "set all LEDs to {color}",
+    "inputs": {
+      "color": {
+        "type": "color",
+        "default": {
+          "block": "leds.color_name",
+          "inputs": {
+            "name": "red"
+          }
+        }
+      }
+    },
+    "python": "rc.led.set_color({color})",
+    "api": [
+      "led.Led.set_color"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "leds.set_one",
+    "kind": "statement",
+    "category": "display",
+    "group": "LEDs",
+    "label": "set LED {index} to {color}",
+    "inputs": {
+      "index": {
+        "type": "number",
+        "min": 0,
+        "max": 83,
+        "integer": true,
+        "default": 0
+      },
+      "color": {
+        "type": "color",
+        "default": {
+          "block": "leds.color_name",
+          "inputs": {
+            "name": "red"
+          }
+        }
+      }
+    },
+    "python": "rc.led.set_pixel({index}, {color})",
+    "api": [
+      "led.Led.set_pixel"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "leds.set_list",
+    "kind": "statement",
+    "category": "display",
+    "group": "LEDs",
+    "label": "set LEDs to colors {colors}",
+    "inputs": {
+      "colors": {
+        "type": "list"
+      }
+    },
+    "python": "rc.led.set_pixels({colors})",
+    "api": [
+      "led.Led.set_pixels"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "leds.clear",
+    "kind": "statement",
+    "category": "display",
+    "group": "LEDs",
+    "label": "turn off all LEDs",
+    "inputs": {},
+    "python": "rc.led.clear()",
+    "api": [
+      "led.Led.clear"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "leds.color_name",
+    "kind": "value",
+    "category": "display",
+    "group": "LEDs",
+    "label": "{name}",
+    "inputs": {
+      "name": {
+        "type": "choice",
+        "options": [
+          "red",
+          "orange",
+          "yellow",
+          "green",
+          "cyan",
+          "blue",
+          "purple",
+          "pink",
+          "white",
+          "off"
+        ],
+        "python": {
+          "red": "(255, 0, 0)",
+          "orange": "(255, 80, 0)",
+          "yellow": "(255, 200, 0)",
+          "green": "(0, 255, 0)",
+          "cyan": "(0, 255, 255)",
+          "blue": "(0, 0, 255)",
+          "purple": "(128, 0, 255)",
+          "pink": "(255, 0, 128)",
+          "white": "(255, 255, 255)",
+          "off": "(0, 0, 0)"
+        },
+        "default": "red"
+      }
+    },
+    "python": "{name}",
+    "returns": "color",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "leds.color",
+    "kind": "value",
+    "category": "display",
+    "group": "LEDs",
+    "label": "color: red {red} green {green} blue {blue}",
+    "inputs": {
+      "red": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 255
+      },
+      "green": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 0
+      },
+      "blue": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 0
+      }
+    },
+    "python": "({red}, {green}, {blue})",
+    "returns": "color",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "leds.colors",
+    "kind": "value",
+    "category": "display",
+    "group": "LEDs",
+    "label": "LED colors",
+    "inputs": {},
+    "python": "rc.led.get_pixels()",
+    "returns": "list",
+    "api": [
+      "led.Led.get_pixels"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "leds.count",
+    "kind": "value",
+    "category": "display",
+    "group": "LEDs",
+    "label": "number of LEDs",
+    "inputs": {},
+    "python": "rc.led.get_num_pixels()",
+    "returns": "number",
+    "whole": true,
+    "api": [
+      "led.Led.get_num_pixels"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "telemetry.declare",
+    "kind": "statement",
+    "category": "display",
+    "group": "Telemetry",
+    "label": "name telemetry values {names}",
+    "inputs": {
+      "names": {
+        "type": "list",
+        "spread": true,
+        "default": [
+          "speed",
+          "angle"
+        ]
+      }
+    },
+    "python": "rc.telemetry.declare_variables({names})",
+    "api": [
+      "telemetry.Telemetry.declare_variables"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "telemetry.record",
+    "kind": "statement",
+    "category": "display",
+    "group": "Telemetry",
+    "label": "record telemetry values {values}",
+    "inputs": {
+      "values": {
+        "type": "list",
+        "spread": true,
+        "default": [
+          0,
+          0
+        ]
+      }
+    },
+    "python": "rc.telemetry.record({values})",
+    "api": [
+      "telemetry.Telemetry.record"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "telemetry.save_graph",
+    "kind": "statement",
+    "category": "display",
+    "group": "Telemetry",
+    "label": "save telemetry graph",
+    "inputs": {},
+    "python": "rc.telemetry.visualize()",
+    "api": [
+      "telemetry.Telemetry.visualize"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

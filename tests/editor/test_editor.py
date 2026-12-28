@@ -20,6 +20,7 @@ from editor.actions import (
     python,
     save,
     set_field,
+    settle,
 )
 
 VALID = sorted((CASES / "valid").glob("*.blocks.json"))
@@ -110,6 +111,17 @@ def test_found_starts_empty(page: Page) -> None:
     assert len(problems(page)) == 1
 
 
+def test_new_block_has_a_list_and_a_color(page: Page) -> None:
+    last = add_below(page, "Display", "telemetry.declare", block(page, "event.start"))
+    last = add_below(page, "Display", "telemetry.record", last)
+    add_below(page, "Display", "leds.set_all", last)
+    assert problems(page) == []
+    source = python(page)
+    assert '    rc.telemetry.declare_variables("speed", "angle")\n' in source
+    assert "    rc.telemetry.record(0, 0)\n" in source
+    assert "    rc.led.set_color((255, 0, 0))\n" in source
+
+
 def test_list_size(page: Page) -> None:
     show = add_below(page, "Text", "text.print", block(page, "event.start"))
     slot = box(show.locator(".literal\\.text"))
@@ -190,7 +202,14 @@ def test_new_asks_before_clearing(page: Page) -> None:
 
 @pytest.mark.parametrize(
     "case",
-    ["valid/lab_d", "valid/sensors", "valid/operations", "valid/images", "empty_slots/lab_blank"],
+    [
+        "valid/lab_d",
+        "valid/sensors",
+        "valid/operations",
+        "valid/images",
+        "valid/show",
+        "empty_slots/lab_blank",
+    ],
 )
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_accessibility(browser: Browser, address: str, scheme: str, case: str) -> None:
@@ -205,6 +224,27 @@ def test_accessibility(browser: Browser, address: str, scheme: str, case: str) -
     assert found == {}
 
 
+BLOCK_TEXT_CONTRAST = """() => {
+  const level = (color) => {
+    const [r, g, b] = color.match(/[0-9.]+/g).slice(0, 3).map((part) => {
+      const c = part / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const texts = document.querySelectorAll(".blocklyBlockCanvas text.blocklyText");
+  return [...texts].filter((text) => text.textContent.trim()).map((text) => {
+    const rect = text.closest(".blocklyField")?.querySelector(":scope > rect");
+    const path = text.closest(".blocklyBlock").querySelector(":scope > path");
+    // A dropdown's own shape is transparent, so its block is behind the text.
+    const clear = !rect || getComputedStyle(rect).fill === "rgba(0, 0, 0, 0)";
+    const fills = [text, clear ? path : rect].map((e) => getComputedStyle(e).fill);
+    const [low, high] = fills.map(level).sort((a, b) => a - b);
+    return [text.textContent, (high + 0.05) / (low + 0.05)];
+  });
+}"""
+
+
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_block_text_contrast(browser: Browser, address: str, scheme: str) -> None:
     """axe-core skips SVG text, so measure each text against the shape behind it."""
@@ -212,27 +252,14 @@ def test_block_text_contrast(browser: Browser, address: str, scheme: str) -> Non
     page.goto(address)
     for path in VALID:
         open_file(page, path)
-        found = page.evaluate(
-            """() => {
-              const level = (color) => {
-                const [r, g, b] = color.match(/[0-9.]+/g).slice(0, 3).map((part) => {
-                  const c = part / 255;
-                  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-                });
-                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-              };
-              const texts = document.querySelectorAll(".blocklyBlockCanvas text.blocklyText");
-              return [...texts].filter((text) => text.textContent.trim()).map((text) => {
-                const rect = text.closest(".blocklyField")?.querySelector(":scope > rect");
-                const path = text.closest(".blocklyBlock").querySelector(":scope > path");
-                // A dropdown's own shape is transparent, so its block is behind the text.
-                const clear = !rect || getComputedStyle(rect).fill === "rgba(0, 0, 0, 0)";
-                const fills = [text, clear ? path : rect].map((e) => getComputedStyle(e).fill);
-                const [low, high] = fills.map(level).sort((a, b) => a - b);
-                return [text.textContent, (high + 0.05) / (low + 0.05)];
-              });
-            }"""
-        )
+        found = page.evaluate(BLOCK_TEXT_CONTRAST)
         assert [entry for entry in found if entry[1] < 4.5] == []
         assert found or path.name == "minimal.blocks.json"
+    page.reload()
+    for category in page.locator(".blocklyToolboxCategory").all():
+        category.click()
+        settle(page)
+        found = page.evaluate(BLOCK_TEXT_CONTRAST)
+        assert [entry for entry in found if entry[1] < 4.5] == []
+        assert len(found) > 1
     page.close()

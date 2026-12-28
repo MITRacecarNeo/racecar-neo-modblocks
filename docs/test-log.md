@@ -197,3 +197,32 @@ RacecarSim v2.9.6. No car.
 A queue built from list blocks completes Lab D in RacecarSim. The contour, depth, and
 lidar blocks work on simulator images. AR marker and detected object blocks have run
 only on made-up data.
+
+---
+
+## Display Blocks - 2026-12-27
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, racecar-neo-library `v0.9.3-bot` (29770be).
+No simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest, with the browser tests in one process.
+- `show` uses the screen, dot matrix, LED, and telemetry blocks. It runs on the fake
+  car, and on the real library with a fake simulator.
+- The text contrast test opens every toolbox category, in light and dark.
+- 24 blocks dropped in the editor, with the position read at the drop and 400 ms later.
+
+### Observations
+
+- pytest: 370 passed, 0 failed, 0 skipped (333 without a browser, 37 in the browser).
+- The default color in the LED blocks was white on white (contrast 1.0). It now passes
+  the 4.5 limit.
+- 0 of 24 blocks moved after the drop helper returned.
+
+### Conclusion
+
+The display blocks generate the expected Python and run on both fakes. They have not
+run in RacecarSim or on a car.

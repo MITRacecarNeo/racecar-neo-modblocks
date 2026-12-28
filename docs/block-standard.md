@@ -12,6 +12,7 @@ Status: draft. Target library: racecar-neo-library `v0.9.3-bot`.
 - [Gamepad and Sensor Blocks](#gamepad-and-sensor-blocks)
 - [Operation Blocks](#operation-blocks)
 - [Data Processing Blocks](#data-processing-blocks)
+- [Display Blocks](#display-blocks)
 - [Generated Program](#generated-program)
 - [Simulator and Car Support](#simulator-and-car-support)
 
@@ -29,7 +30,8 @@ that definition.
 | `value`     | Plugs into an input             | Expression                 |
 
 Value types are `number`, `boolean`, `text`, `color`, `list`, `image`,
-`contour`, `range` (a color range), `marker`, `object`, and `any`. A value block connects only to an input of its own type;
+`contour`, `range` (a color range), `marker`, `object`, `matrix` (a dot matrix
+pattern), and `any`. A value block connects only to an input of its own type;
 `any` connects to every type. Other inputs are typed or picked in the block:
 `choice`, `variable`, `function`, `code`, and `comment`.
 
@@ -90,6 +92,8 @@ One JSON object per block, in `src/definitions/`:
 A `choice` input lists its `options`. Its `python` map gives the code for each
 option when that is not the option itself, such as `forward` for `0`.
 
+A `list` input with `spread` gives each item to the function as its own argument.
+
 A `variable` input can have an `access`: `set` when the block creates the variable,
 `change` when the variable must exist already. Without it, the block only reads.
 
@@ -120,6 +124,7 @@ A released `id` is never renamed or reused.
 | Gamepad          | `gamepad`  | `#F49A4B` | `#231F20` | 7.43:1 |
 | Sensors          | `sensor`   | `#19686C` | `#FFFFFF` | 6.49:1 |
 | Images           | `image`    | `#19686C` | `#FFFFFF` | 6.49:1 |
+| Display          | `display`  | `#505166` | `#FFFFFF` | 7.75:1 |
 | Logic            | `logic`    | `#E3E3EB` | `#231F20` | 12.77:1 |
 | Math             | `math`     | `#E3E3EB` | `#231F20` | 12.77:1 |
 | Variables        | `variable` | `#E3E3EB` | `#231F20` | 12.77:1 |
@@ -215,6 +220,8 @@ the reason:
 | `heading_degrees`                | Conversion inside the library; get_pose already gives degrees          |
 | `ARMarker.get_corners_aruco_format` | Format of the ArUco library; the corner block gives rows and columns |
 | `get_data_dir`                   | Folder for saved files; no block saves a file                          |
+| `Display.create_window`          | The show blocks open the window themselves                             |
+| `Display.set_matrix_intensity`   | No effect on the car or in the simulator                               |
 
 ## Operation Blocks
 
@@ -309,6 +316,43 @@ exist only on the car; the other blocks work in both places.
 - Lidar angles start at 0 in front of the car and increase clockwise.
 
 `tests/cases/valid/line_follow.blocks.json` steers toward a blue line.
+
+## Display Blocks
+
+These work in the simulator and on the car.
+
+| Block                                            | Kind        | Library Function               |
+| ------------------------------------------------ | ----------- | ------------------------------ |
+| show image (image)                               | `statement` | `Display.show_color_image`     |
+| show depth image (depth) up to (range) (cm)      | `statement` | `Display.show_depth_image`     |
+| show lidar scan (scan) up to (range) (cm)        | `statement` | `Display.show_lidar`           |
+| show text (text) on dot matrix                   | `statement` | `Display.show_text`            |
+| show pattern (pattern) on dot matrix             | `statement` | `Display.set_matrix`           |
+| empty pattern                                    | `value`     | `Display.new_matrix`           |
+| pattern on dot matrix                            | `value`     | `Display.get_matrix`           |
+| turn on dot at row and column, also off          | `statement` | `<pattern>[<row>, <column>] = 1` |
+| pattern of (image) where brighter than (level)   | `value`     | `pixelate_image`               |
+| set all LEDs to (color)                          | `statement` | `Led.set_color`                |
+| set LED (number) to (color)                      | `statement` | `Led.set_pixel`                |
+| set LEDs to colors (list)                        | `statement` | `Led.set_pixels`               |
+| turn off all LEDs                                | `statement` | `Led.clear`                    |
+| (color name)                                     | `value`     | `(<red>, <green>, <blue>)`     |
+| color: red, green, blue                          | `value`     | `(<red>, <green>, <blue>)`     |
+| LED colors                                       | `value`     | `Led.get_pixels`               |
+| number of LEDs                                   | `value`     | `Led.get_num_pixels`           |
+| name telemetry values (names)                    | `statement` | `Telemetry.declare_variables`  |
+| record telemetry values (values)                 | `statement` | `Telemetry.record`             |
+| save telemetry graph                             | `statement` | `Telemetry.visualize`          |
+
+- The dot matrix has 8 rows and 24 columns. Row 0 is the top and column 0 the left.
+- Changing a dot changes the pattern in the variable. Show the pattern to see it.
+- `show text` turns numbers into text, because the car accepts only text.
+- LED 0 is at the front left of the car. The numbers run back along the left side,
+  around the rear, and forward to LED 83 at the front right.
+- Name the telemetry values once, in `on start`. Record the same number of values
+  each time, in the same order. A different number stops the program with an error.
+- The simulator saves the telemetry graph when the program ends. On the car, use
+  `save telemetry graph`. Saving takes longer than a frame, so stop the car first.
 
 ## Generated Program
 

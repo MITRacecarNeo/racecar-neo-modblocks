@@ -1,5 +1,6 @@
 import categories from "../definitions/categories.json";
 import controller from "../definitions/controller.json";
+import display from "../definitions/display.json";
 import drive from "../definitions/drive.json";
 import events from "../definitions/events.json";
 import helpers from "../definitions/helpers.json";
@@ -15,6 +16,6 @@ import { BlockDefinition, CategoryDefinition } from "../generator/types";
 
 export const CATEGORIES: CategoryDefinition[] = categories;
 export const DEFINITIONS = buildDefinitions(
-  [events, controller, drive, sensors, images, logic, math, variables, lists, text].flat() as BlockDefinition[],
+  [events, controller, drive, sensors, images, display, logic, math, variables, lists, text].flat() as BlockDefinition[],
   helpers
 );

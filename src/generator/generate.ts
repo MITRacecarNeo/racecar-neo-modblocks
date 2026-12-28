@@ -8,6 +8,7 @@ const OPTIONAL_IMPORTS = {
   cv: "import cv2 as cv",
   rc_utils: "import racecar_utils as rc_utils",
 };
+const SPREAD_ORDER = 6;
 const NEGATIVE_NUMBER_ORDER = 8;
 const HIGHEST_ORDER = 9;
 
@@ -117,6 +118,9 @@ class Generator {
 
   private input(value: InputValue, input: InputDefinition): string {
     if (value === null) return EMPTY_SLOT;
+    if (input.spread) {
+      return Array.isArray(value) ? value.map((item) => this.value(item)).join(", ") : `*${this.value(value, SPREAD_ORDER)}`;
+    }
     switch (input.type) {
       case "choice":
         return input.python?.[String(value)] ?? String(value);

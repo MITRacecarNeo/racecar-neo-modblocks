@@ -62,18 +62,35 @@ def box(locator: Locator) -> FloatRect:
     return result
 
 
+def scroll_to(page: Page, target: Locator) -> FloatRect:
+    """Scroll the open flyout until a block is inside the window."""
+    height = page.evaluate("() => innerHeight")
+    for _ in range(20):
+        settle(page)
+        place = box(target)
+        bottom = place["y"] + place["height"]
+        if bottom < height - 20:
+            return place
+        flyout = box(page.locator(FLYOUT))
+        page.mouse.move(flyout["x"] + 5, height / 2)
+        page.mouse.wheel(0, bottom - height + 60)
+    raise AssertionError("The block is below the window")
+
+
 def drag(page: Page, category: str, kind: str, x: float, y: float, index: int = 0) -> None:
     """Drag a new block from the toolbox so its top left corner lands at x, y."""
     page.locator(".blocklyToolboxCategory", has_text=category).click()
     source = page.locator(f'{FLYOUT} [class~="{kind}"]').nth(index)
     source.wait_for(state="visible")
-    start = box(source.locator(PATH))
+    start = scroll_to(page, source.locator(PATH))
     grip = (6, start["height"] - 14 if start["height"] > 45 else start["height"] / 2)
     page.mouse.move(start["x"] + grip[0], start["y"] + grip[1])
     page.mouse.down()
     page.mouse.move(x + grip[0] + 30, y + grip[1] + 30, steps=4)
     page.mouse.move(x + grip[0], y + grip[1], steps=4)
     page.mouse.up()
+    # The dropped block moves to its connection in a later frame.
+    settle(page)
 
 
 def add_below(page: Page, category: str, kind: str, above: Locator) -> Locator:
