@@ -25,6 +25,7 @@ All notable changes to this project. Format: Keep a Changelog
 - `modblocks` converts in both directions. A `.py` file gives a saved program.
 - `contours of` a color in a variable gives `BLUE[0], BLUE[1]`, so a color with a name works.
 - `int` is a reserved name.
+- The shared Lab D cases use placeholder step times that do not complete the course.
 - Code in the `python` field can use `rc` and the library.
 - Test editor: stacks of a file without positions no longer overlap.
 - Lines inside a triple-quoted string keep their indent in generated Python.
@@ -44,7 +45,6 @@ All notable changes to this project. Format: Keep a Changelog
 - Block categories with colors and icons: `src/definitions/categories.json`.
 - Tests of generated programs on the real library, against a fake simulator.
 - `scripts/run_simulator.py`: grades a saved Lab D program in RacecarSim.
-- Lab D step times in the shared case that complete all four obstacles in RacecarSim v2.9.6.
 - Gamepad and sensor blocks: camera, lidar, motion, power, and map readings.
 - Comparison, math, variable, and list blocks, and a block that sets speed and angle.
 - Lab D zigzag with a queue built from list blocks: `tests/cases/valid/lab_d_queue.blocks.json`.

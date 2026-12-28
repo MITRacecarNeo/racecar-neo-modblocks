@@ -253,14 +253,14 @@
             "block": "variables.set",
             "inputs": {
               "name": "STRAIGHT_TIME",
-              "value": 4.12
+              "value": 3.5
             }
           },
           {
             "block": "variables.set",
             "inputs": {
               "name": "TURN_TIME",
-              "value": 1.47
+              "value": 1.2
             }
           },
           {
@@ -309,7 +309,7 @@
             "block": "lists.append",
             "inputs": {
               "item": [
-                2.17,
+                1.8,
                 0.5,
                 0
               ],
@@ -346,7 +346,7 @@
             "block": "lists.append",
             "inputs": {
               "item": [
-                3,
+                2.5,
                 0.5,
                 0
               ],

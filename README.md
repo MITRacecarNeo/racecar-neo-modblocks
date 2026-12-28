@@ -104,7 +104,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 - Added: data processing blocks for images, contours, depth, AR markers, and lidar.
 - Added: comparison, math, variable, and list blocks.
 - Added: gamepad and sensor blocks.
-- Added: Lab D scoring in RacecarSim, with step times that complete all four obstacles.
+- Added: Lab D scoring in RacecarSim.
 - Added: initial scaffold.
 - Added: draft block standard.
 - Added: test editor.

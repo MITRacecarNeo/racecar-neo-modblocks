@@ -501,6 +501,8 @@ RacecarSim v2.9.6. No car.
 - Lab I lost points in 3 of 5 runs, in both forms. The program turned into a wall during a gap in the
   lidar scan, and was too fast in one corner. After a change to the program, 5 of 5 runs had
   full points, 3 in the block form and 2 in the Python form.
+- The shared Lab D case with its placeholder step times got 2, 0, 0, and 0 of 5 points, and used
+  up the time limit in all four scenes.
 
 ### Conclusion
 

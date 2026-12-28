@@ -7,13 +7,13 @@ queue = []
 
 def drive_zigzag():
     queue.clear()
-    STRAIGHT_TIME = 4.12
-    TURN_TIME = 1.47
+    STRAIGHT_TIME = 3.5
+    TURN_TIME = 1.2
     queue.append([STRAIGHT_TIME, 0.5, 0])
     queue.append([TURN_TIME, 0.5, 1])
-    queue.append([2.17, 0.5, 0])
+    queue.append([1.8, 0.5, 0])
     queue.append([TURN_TIME, 0.5, -1])
-    queue.append([3, 0.5, 0])
+    queue.append([2.5, 0.5, 0])
 
 
 def start():
