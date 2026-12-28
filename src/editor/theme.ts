@@ -44,12 +44,13 @@ function makeTheme(mode: "light" | "dark"): Blockly.Theme {
   });
 }
 
-const THEMES = { light: makeTheme("light"), dark: makeTheme("dark") };
+export const LIGHT = makeTheme("light");
+const DARK = makeTheme("dark");
 
 export function currentTheme(): Blockly.Theme {
   const setting = document.documentElement.dataset.theme;
   const dark = setting ? setting === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  return dark ? THEMES.dark : THEMES.light;
+  return dark ? DARK : LIGHT;
 }
 
 /** Text colors and toolbox icons per category, from the category definitions. */

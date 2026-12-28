@@ -17,6 +17,7 @@ import { PythonError } from "../reader/syntax";
 import { defineBlocks, definitionId } from "./blocks";
 import { blockAt, emptyProgram, loadProgram, MARGIN, readWorkspace, Snapshot } from "./convert";
 import { DEFINITIONS } from "./definitions";
+import { picture } from "./picture";
 import { addCategoryStyles, currentTheme } from "./theme";
 import { MAX_INSTANCES, toolbox } from "./toolbox";
 
@@ -30,6 +31,7 @@ function element<T extends HTMLElement>(id: string): T {
 const nameInput = element<HTMLInputElement>("name");
 const fileInput = element<HTMLInputElement>("file");
 const exportButton = element<HTMLButtonElement>("export");
+const pictureButton = element<HTMLButtonElement>("picture");
 const pythonView = element("python");
 const statusLine = element("status");
 const problemList = element("problems");
@@ -143,9 +145,9 @@ function show(program: Program, conversion?: Conversion): void {
   refresh();
 }
 
-function download(name: string, text: string, type: string): void {
+function download(name: string, content: Blob): void {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.href = URL.createObjectURL(content);
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -207,9 +209,24 @@ fileInput.addEventListener("change", () => {
   if (file) void open(file);
 });
 element("save").addEventListener("click", () => {
-  download(`${fileName()}.blocks.json`, `${JSON.stringify(snapshot.program, null, 2)}\n`, "application/json");
+  const text = `${JSON.stringify(snapshot.program, null, 2)}\n`;
+  download(`${fileName()}.blocks.json`, new Blob([text], { type: "application/json" }));
 });
-exportButton.addEventListener("click", () => download(`${fileName()}.py`, python, "text/x-python"));
+exportButton.addEventListener("click", () => {
+  download(`${fileName()}.py`, new Blob([python], { type: "text/x-python" }));
+});
+pictureButton.addEventListener("click", async () => {
+  const name = fileName();
+  pictureButton.disabled = true;
+  try {
+    download(`${name}.png`, await picture(workspace));
+  } catch (error) {
+    console.error(error);
+    setStatus("error", "The picture could not be made.");
+  } finally {
+    pictureButton.disabled = false;
+  }
+});
 
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => workspace.setTheme(currentTheme()));
 workspace.addChangeListener((event) => {

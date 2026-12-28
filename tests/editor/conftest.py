@@ -1,32 +1,16 @@
 """A browser page with the built test editor."""
 
-import functools
-import threading
 from collections.abc import Iterator
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-from modblocks import ROOT
+from export_pictures import serve_editor
 from playwright.sync_api import Browser, Page, sync_playwright
-
-
-class Handler(SimpleHTTPRequestHandler):
-    # Windows can map .js to text/plain, which browsers refuse for modules.
-    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}
-
-    def log_message(self, format: str, *args: object) -> None:
-        pass
 
 
 @pytest.fixture(scope="session")
 def address() -> Iterator[str]:
-    folder = ROOT / "build" / "editor"
-    assert (folder / "index.html").exists(), "Run: npm run build:editor"
-    handler = functools.partial(Handler, directory=str(folder))
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}/"
-    server.shutdown()
+    with serve_editor() as address:
+        yield address
 
 
 @pytest.fixture(scope="session")
