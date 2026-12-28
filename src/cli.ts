@@ -71,7 +71,7 @@ function main(args: string[]): number {
     if (error instanceof ProgramError || error instanceof PythonError) {
       for (const problem of error.problems) console.error(`${problem.path}: ${problem.message} [${problem.code}]`);
     } else {
-      console.error(`${input}: ${(error as Error).message}`);
+      console.error(`${input}: ${error instanceof SyntaxError ? "This is not a RACECAR Neo block program." : (error as Error).message}`);
     }
     return 1;
   }

@@ -90,7 +90,7 @@ def main() -> int:
         return 2
     simulator, source = Path(sys.argv[1]), Path(sys.argv[2])
     if not ports_free():
-        print("Another simulator is using UDP port 5064 or 5065.", file=sys.stderr)
+        print("UDP port 5064 or 5065 is in use. Close the program that uses it.", file=sys.stderr)
         return 1
     folder = ROOT / "build" / "simulator" / datetime.now().strftime("%Y%m%d-%H%M%S")
     (folder / "data").mkdir(parents=True)
@@ -100,9 +100,8 @@ def main() -> int:
     trials = grade(simulator, program, folder)
     print(f"Results: {folder}")
     for name, (points, seconds) in zip(OBSTACLES, trials):
-        print(
-            f"[{'PASS' if points >= POINTS else 'FAIL'}] {name}: {points:g} points, {seconds:g} s"
-        )
+        mark = "PASS" if points >= POINTS else "FAIL"
+        print(f"[{mark}] {name}: {points:g} of {POINTS} points, {seconds:g} s")
     if len(trials) < len(OBSTACLES):
         print(f"Only {len(trials)} of {len(OBSTACLES)} obstacles ran.")
         return 1

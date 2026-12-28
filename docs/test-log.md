@@ -530,3 +530,31 @@ Windows 11, Node.js 22, Python 3.9, Blockly 13.5.1, Chromium from Playwright 1.6
 ### Conclusion
 
 A picture shows every block of a program, also in a small window.
+
+---
+
+## Library Calls in Both Versions - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, racecar-neo-library `v0.9.3-bot` (29770be). No
+simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest.
+- The Python of every block, with its support code, is compared with the library's shared
+  classes, `simulation/`, and `real/`: function names, arguments, and `support`.
+- Four blocks with a mistake are given to the same tests.
+
+### Observations
+
+- pytest: 1009 passed, 0 failed, 0 skipped (928 without a browser, 81 in the browser).
+- Every library call of the 157 blocks exists in both versions and fits its arguments.
+- One difference between the versions: `set_update_slow_time` names its argument `time` on
+  the car and `update_slow_time` in the simulator. Blocks pass it by position.
+- The tests refused all four blocks with a mistake.
+
+### Conclusion
+
+Blocks reach the simulator and the car only through library calls that both versions have.

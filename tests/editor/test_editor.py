@@ -327,7 +327,7 @@ def test_failed_picture_gives_a_message(browser: Browser, address: str) -> None:
     page.goto(address)
     page.evaluate("() => { window.fetch = () => Promise.reject(new Error('offline')); }")
     page.get_by_role("button", name="Export picture").click()
-    expect(page.locator("#status")).to_contain_text("The picture could not be made.")
+    expect(page.locator("#status")).to_contain_text("The picture was not saved. Try again.")
     expect(page.get_by_role("button", name="Export picture")).to_be_enabled()
     page.close()
 

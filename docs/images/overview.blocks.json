@@ -1,0 +1,106 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [],
+  "program": {
+    "start": [
+      {
+        "block": "drive.stop"
+      }
+    ],
+    "update": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "scan",
+          "value": {
+            "block": "lidar.samples"
+          }
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "distance",
+          "value": {
+            "block": "lidar.distance",
+            "inputs": {
+              "angle": 0,
+              "scan": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "scan"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.is_down",
+            "inputs": {
+              "button": "A"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "drive.set",
+              "inputs": {
+                "speed": 0.5,
+                "angle": 0
+              }
+            }
+          ],
+          "else": [
+            {
+              "block": "drive.stop"
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "logic.compare",
+            "inputs": {
+              "a": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "distance"
+                }
+              },
+              "operator": "<",
+              "b": 50
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "drive.stop"
+            },
+            {
+              "block": "leds.set_all",
+              "inputs": {
+                "color": {
+                  "block": "leds.color_name",
+                  "inputs": {
+                    "name": "red"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": []
+  }
+}

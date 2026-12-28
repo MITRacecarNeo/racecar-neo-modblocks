@@ -32,8 +32,8 @@ def report(results: list[tuple[str, int, str]]) -> bool:
 def main() -> int:
     npm = shutil.which("npm") or "npm"
     node = run(["node", "--version"])[2].strip()
-    if not node.startswith("v") or int(node[1:].split(".")[0]) < 22:
-        print(f"Node.js 22 or later is needed. Found {node or 'none'}.", file=sys.stderr)
+    if not node.startswith("v") or tuple(map(int, node[1:].split(".")[:2])) < (22, 12):
+        print(f"Install Node.js 22.12 or later. Found {node or 'none'}.", file=sys.stderr)
         return 1
     python = [sys.executable, "-m"]
     # The tests need both builds and the pinned library.

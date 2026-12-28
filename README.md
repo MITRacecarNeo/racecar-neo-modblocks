@@ -1,7 +1,9 @@
 # racecar-neo-modblocks
 
-Modular block-programming standard and abstraction layer for RACECAR Neo, built
-on the racecar-neo-library standard.
+Block programming for RACECAR Neo. Connected blocks become a Python program that uses
+racecar-neo-library.
+
+![Overview of modblocks. Step 1, blocks: a program drives while button A is held, and stops with red LEDs when the lidar measures less than 50 cm. Step 2, exported Python: each racecar API call has the color of its block, such as rc.drive.set_speed_angle. Step 3, the same file in the simulator and on the car: "racecar sim program.py" next to a snapshot of the car between cones in the RACECAR Neo simulator, and "python3 program.py" next to a render of the RACECAR Neo car. Blocks cover rc.drive, rc.nav, rc.controller, rc.camera, rc.lidar, rc.physics, rc.slam, rc.vision, rc_utils, rc.display, rc.led, and rc.telemetry.](docs/images/overview.png)
 
 ## Table of Contents
 
@@ -11,22 +13,24 @@ on the racecar-neo-library standard.
 - [Tests](#tests)
 - [Repository Layout](#repository-layout)
 - [Architecture](#architecture)
+- [License](#license)
 - [Changelog](#changelog)
 
 ## Overview
 
-Students connect visual blocks, and each block maps to a Python function call.
-The result is a Python program for the simulator or the car. The repository
+Students connect visual blocks, and each block becomes Python. The result is a
+Python program for the simulator or the car. The repository
 holds the blocks, the converter to Python, and a test editor.
 
 - Block rules: [docs/block-standard.md](docs/block-standard.md)
 - Saved file format: [docs/program-format.md](docs/program-format.md)
+- Simulator and car: [docs/integration.md](docs/integration.md)
 
 Dependency: [racecar-neo-library](https://github.com/MITRacecarNeo/racecar-neo-library).
 
 ## Setup
 
-Needs Node.js 22, Python 3.9 or later, and git. With the fnm version manager,
+Install Node.js 22.12 or later, Python 3.9 or later, and git. With the fnm version manager,
 `fnm use` picks the version in `.node-version`.
 
 ```bash
@@ -66,7 +70,7 @@ python scripts/export_pictures.py program.blocks.json other.py
 **Export picture** in the test editor saves the same picture. Long comments and texts end
 in `...`, as in the editor.
 
-Lab D score of a saved program in RacecarSim on Windows, about two minutes:
+Lab D score of a saved program in the RACECAR Neo simulator (RacecarSim) on Windows, about two minutes:
 
 ```bash
 python scripts/run_simulator.py path/to/RacecarSim.exe program.blocks.json
@@ -86,19 +90,29 @@ run downloads the pinned library to `.deps/`.
 | Path       | Contents                                   |
 | ---------- | ------------------------------------------ |
 | `src/`     | Source                                     |
-| `config/`  | Configuration; no secrets                  |
+| `config/`  | Library, simulator, and driver versions    |
 | `tests/`   | Test suite; mirrors `src/`                 |
-| `scripts/` | Setup, deploy, and one-off tooling         |
-| `data/`    | Fixtures; raw data in `data/raw/` is ignored |
-| `docs/`    | Architecture and changelog                 |
+| `scripts/` | Checks, library download, pictures, and simulator scoring |
+| `docs/`    | Block standard, file format, integration, architecture, changelog, test log, and pictures |
 
 ## Architecture
 
 See [docs/architecture.md](docs/architecture.md).
 
+## License
+
+GNU General Public License v3.0. See [LICENSE](LICENSE). The RACECAR Neo logo and car render
+are not covered by this license.
+
 ## Changelog
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
+
+### [Unreleased]
+
+- Added: overview picture.
+- Added: GPL-3.0 license.
+- Added: integration guide for the simulator, the car, and host apps.
 
 ### [0.3.0] - 2026-12-28
 

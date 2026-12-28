@@ -11,12 +11,13 @@ block definitions ------------+
 editor -> saved program -> generator -> .py -> racecar-neo-library -> simulator or car
 ```
 
-The editor in this repository is for testing only. The simulator and the driver
-each show students their own version of the editor, built in their own framework.
-The shared parts are therefore independent of any host: block definitions, saved
-program format, and generated Python. Block rules:
-[block-standard.md](block-standard.md). File format:
-[program-format.md](program-format.md).
+The editor in this repository is for testing only. A simulator or car app that shows
+blocks to students builds its own editor. The shared parts are therefore independent of
+any host: block definitions, saved program format, and generated Python.
+
+- Block rules: [block-standard.md](block-standard.md)
+- File format: [program-format.md](program-format.md)
+- Simulator, car, and host requirements: [integration.md](integration.md)
 
 ## Toolchain
 
@@ -50,7 +51,7 @@ values, not these blocks.
 
 | Module (path)              | Responsibility                            | Depends on       |
 | -------------------------- | ----------------------------------------- | ---------------- |
-| `src/definitions/`         | Blocks and helper code, as JSON           |                  |
+| `src/definitions/`         | Blocks and support code, as JSON          |                  |
 | `src/generator/validate.ts` | Problems in a saved program              | Definitions      |
 | `src/generator/generate.ts` | Python from a valid program              | `validate.ts`    |
 | `src/generator/lines.ts`   | Indent of Python text, without changes inside strings | |
@@ -62,6 +63,7 @@ values, not these blocks.
 | `src/reader/read.ts`       | Saved program from Python, and the list of code without a block; compares the result | `module.ts`, `patterns.ts`, generator |
 | `src/editor/`              | Test editor; blocks built from definitions | Generator, reader, Blockly |
 | `scripts/export_pictures.py` | Pictures of programs, saved from the test editor | `src/editor/`, Playwright |
+| `scripts/build_overview.py` | README picture, from `docs/images/overview.html`, its images, and its example program | `export_pictures.py`, `src/cli.ts` |
 | `src/cli.ts`               | `modblocks` converter command             | Generator        |
 | `tests/cases/`             | Saved programs with their expected Python |                  |
 | `tests/fake_car.py`        | Stand-in for `racecar_core` in tests      |                  |

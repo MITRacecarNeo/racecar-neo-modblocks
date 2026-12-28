@@ -24,14 +24,6 @@ secrets/
 id_rsa*
 id_ed25519*
 
-# Data (commit fixtures explicitly; ignore bulk/raw)
-data/raw/
-data/*.bag
-data/*.db3
-*.npy
-*.npz
-*.h5
-
 # OS / editor
 .DS_Store
 *.swp
@@ -42,7 +34,7 @@ data/*.db3
 *.log
 logs/
 
-# Claude Code project config (deployed by claude-rules)
+# Local tool settings
 .claude/
 
 # Node
@@ -51,5 +43,5 @@ node_modules/
 # Pinned dependencies fetched by scripts/fetch_library.py
 .deps/
 
-# Lab solutions stay on this machine
+# Local lab solutions
 /solutions/

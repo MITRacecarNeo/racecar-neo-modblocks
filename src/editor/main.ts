@@ -222,7 +222,7 @@ pictureButton.addEventListener("click", async () => {
     download(`${name}.png`, await picture(workspace));
   } catch (error) {
     console.error(error);
-    setStatus("error", "The picture could not be made.");
+    setStatus("error", "The picture was not saved. Try again.");
   } finally {
     pictureButton.disabled = false;
   }

@@ -122,7 +122,7 @@ class Validator {
     }
     this.checkKeys(file, ["format", "version", "library", "python", "variables", "program", "layout"], "");
     if (typeof file.library !== "string" || !/^v[0-9A-Za-z.-]+$/.test(file.library)) {
-      this.report("library", "bad_library", "The library tag is missing or malformed.");
+      this.report("library", "bad_library", "Enter a library tag, such as v0.9.3-bot.");
     }
     if (has(file, "python") && (typeof file.python !== "string" || file.python.trim() === "")) {
       this.report("python", "bad_value", "Enter code.");
@@ -168,7 +168,7 @@ class Validator {
       this.checkKeys(variable, ["name", "value"], path);
       if (this.checkNewName(variable.name, `${path}.name`)) {
         if (this.globals.has(variable.name)) {
-          this.report(`${path}.name`, "duplicate_name", `"${variable.name}" is used twice.`);
+          this.report(`${path}.name`, "duplicate_name", `"${variable.name}" is used twice. Choose another name.`);
         }
         this.globals.add(variable.name);
       }
@@ -195,7 +195,7 @@ class Validator {
       this.checkKeys(entry, ["name", "body"], path);
       if (this.checkNewName(entry.name, `${path}.name`)) {
         if (this.functions.has(entry.name) || this.globals.has(entry.name)) {
-          this.report(`${path}.name`, "duplicate_name", `"${entry.name}" is used twice.`);
+          this.report(`${path}.name`, "duplicate_name", `"${entry.name}" is used twice. Choose another name.`);
         }
         this.functions.add(entry.name);
       }

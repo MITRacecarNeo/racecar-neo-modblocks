@@ -26,7 +26,8 @@ class Handler(SimpleHTTPRequestHandler):
 @contextmanager
 def serve_editor() -> Iterator[str]:
     """The address of the built test editor on this computer."""
-    assert (EDITOR / "index.html").exists(), "Run: npm run build:editor"
+    if not (EDITOR / "index.html").exists():
+        sys.exit("Run npm run build:editor first.")
     handler = functools.partial(Handler, directory=str(EDITOR))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()

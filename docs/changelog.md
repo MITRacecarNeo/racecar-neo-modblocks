@@ -5,6 +5,25 @@ All notable changes to this project. Format: Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- GPL-3.0 license: `LICENSE`.
+- Overview picture in the README with a simulator snapshot and a car render, drawn by
+  `scripts/build_overview.py`.
+- Integration guide: `docs/integration.md`.
+- Tests that compare the Python of every block with both versions of the library:
+  `tests/definitions/test_library_calls.py`.
+
+### Changed
+
+- Messages name the action to take, and `modblocks` reports a file that is not JSON in the same
+  words as the test editor.
+- `scripts/check.py` needs Node.js 22.12, as `package.json` does.
+
+### Removed
+
+- Empty `data/` folder, and Git LFS rules for file types that the repository does not have.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
