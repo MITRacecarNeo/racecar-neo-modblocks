@@ -8,3 +8,4 @@ All notable changes to this project. Format: Keep a Changelog
 ### Added
 
 - Initial scaffold: `src/`, `config/`, `tests/`, `scripts/`, `data/`, `docs/`.
+- Draft block standard: `docs/block-standard.md`.

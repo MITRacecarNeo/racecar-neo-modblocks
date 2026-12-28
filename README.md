@@ -12,8 +12,9 @@ on the racecar-neo-library standard.
 
 ## Overview
 
-The repository holds the project scaffold only. The block standard, language,
-and toolchain are not defined yet.
+Students connect visual blocks, and each block maps to a Python function call.
+The result is a Python program that runs in the simulator or on the car. No code
+is implemented yet. Draft rules: [docs/block-standard.md](docs/block-standard.md).
 
 Dependency: [racecar-neo-library](https://github.com/MITRacecarNeo/racecar-neo-library).
 
@@ -39,3 +40,4 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 ### [Unreleased]
 
 - Added: initial scaffold.
+- Added: draft block standard.
