@@ -27,6 +27,13 @@ export interface KeptCode {
   lastLine: number;
   /** The first line of the code. */
   text: string;
+  /** Location in the saved program: "python", or a block. */
+  path: string;
+}
+
+/** "line 6: import math", with the lines of the Python file. */
+export function describe({ line, lastLine, text }: KeptCode): string {
+  return `${lastLine > line ? `lines ${line}-${lastLine}` : `line ${line}`}: ${text}`;
 }
 
 export interface Conversion {
@@ -110,18 +117,18 @@ class Reader {
 
   /** The code that is left in a finished program. */
   kept(program: Program): KeptCode[] {
-    const nodes = this.layout.code.filter((node) => !isHeader(this.text(node)));
-    const visit = (value: unknown): void => {
+    const found = this.layout.code.filter((node) => !isHeader(this.text(node))).map((node) => ({ node, path: "python" }));
+    const visit = (value: unknown, path: string): void => {
       if (typeof value !== "object" || value === null) return;
-      nodes.push(...(this.places.get(value as Block) ?? []));
-      Object.values(value).forEach(visit);
+      for (const node of this.places.get(value as Block) ?? []) found.push({ node, path });
+      for (const [key, item] of Object.entries(value)) visit(item, Array.isArray(value) ? `${path}[${key}]` : `${path}${path && "."}${key}`);
     };
-    visit(program);
-    return nodes
-      .sort((a, b) => a.from - b.from)
-      .map((node) => {
+    visit(program, "");
+    return found
+      .sort((a, b) => a.node.from - b.node.from)
+      .map(({ node, path }) => {
         const [line, lastLine] = [lineOf(this.source, node.from), lineOf(this.source, this.source.slice(0, node.to).trimEnd().length)];
-        return { line, lastLine, text: (this.text(node).split("\n")[0] as string).trimEnd() };
+        return { line, lastLine, text: (this.text(node).split("\n")[0] as string).trimEnd(), path };
       });
   }
 

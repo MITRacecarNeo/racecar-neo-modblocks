@@ -18,7 +18,7 @@
         <button id="save" type="button">Save</button>
         <button id="export" type="button" class="primary">Export Python</button>
       </div>
-      <input id="file" type="file" accept=".json" hidden />
+      <input id="file" type="file" accept=".json,.py" hidden />
     </header>
     <main>
       <section id="workspace" aria-label="Blocks"></section>
@@ -27,6 +27,11 @@
         <pre id="python" tabindex="0" role="region" aria-labelledby="python-title"></pre>
         <p id="status" role="status"></p>
         <ul id="problems"></ul>
+        <section id="kept" aria-labelledby="kept-title" hidden>
+          <h2 id="kept-title">Python code without a block</h2>
+          <ul id="advice"></ul>
+          <ul id="kept-code"></ul>
+        </section>
       </section>
     </main>
     <script type="module" src="./main.ts"></script>

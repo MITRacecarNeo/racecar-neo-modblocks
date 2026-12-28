@@ -33,6 +33,11 @@ program format, and generated Python. Block rules:
 `src/editor/convert.ts` turns the workspace into a saved program and back. After
 every edit, the page runs the same validation and generator as the converter.
 
+**Open** takes saved programs and Python files. A Python file goes through `src/reader/`
+in the page. The page then lists the code without a block, and each entry goes to the
+block that holds the code. Stacks without a saved position are placed in columns: shared
+variables and events, functions, and code at the top of the file.
+
 Some blocks exist only in the editor: number, text, true/false, and list values, and
 `shared`, which holds an entry of `variables`. The saved program stores their
 values, not these blocks.
@@ -51,7 +56,7 @@ values, not these blocks.
 | `src/reader/patterns.ts`   | Block definitions as syntax trees         | `syntax.ts`      |
 | `src/reader/module.ts`     | Parts of a file: imports, variables, functions, and code at the top | `syntax.ts` |
 | `src/reader/read.ts`       | Saved program from Python, and the list of code without a block; compares the result | `module.ts`, `patterns.ts`, generator |
-| `src/editor/`              | Test editor; blocks built from definitions | Generator, Blockly |
+| `src/editor/`              | Test editor; blocks built from definitions | Generator, reader, Blockly |
 | `src/cli.ts`               | `modblocks` converter command             | Generator        |
 | `tests/cases/`             | Saved programs with their expected Python |                  |
 | `tests/fake_car.py`        | Stand-in for `racecar_core` in tests      |                  |

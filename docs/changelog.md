@@ -10,6 +10,7 @@ All notable changes to this project. Format: Keep a Changelog
 - Converter from Python files, exported or hand-written, to saved programs: `src/reader/`.
 - Saved program field `python`, and an editor block for it: code at the top of the file.
 - List of the code that has no block, when a Python file becomes blocks.
+- Test editor: **Open** for Python files, with a list of the code that has no block.
 - Block `nothing` for Python `None`.
 - Value blocks in the starting value of a shared variable.
 
@@ -17,6 +18,7 @@ All notable changes to this project. Format: Keep a Changelog
 
 - `modblocks` converts in both directions. A `.py` file gives a saved program.
 - Code in the `python` field can use `rc` and the library.
+- Test editor: stacks of a file without positions no longer overlap.
 - Lines inside a triple-quoted string keep their indent in generated Python.
 - `for each` goes through a copy of the list. A stack that adds items to the list ends.
 

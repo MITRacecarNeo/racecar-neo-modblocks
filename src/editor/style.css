@@ -186,15 +186,33 @@ main {
   color: var(--error);
 }
 
+#kept {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 35%;
+}
+
 #problems {
   max-height: 30%;
+}
+
+#kept ul:empty {
+  display: none;
+}
+
+#advice {
+  flex-shrink: 0;
+}
+
+.output ul {
   margin: 0;
   padding: 0;
   overflow: auto;
   list-style: none;
 }
 
-#problems button {
+.output li button {
   width: 100%;
   padding: 4px 8px;
   border: 0;
@@ -203,12 +221,24 @@ main {
   text-align: left;
 }
 
-#problems button:hover {
+.output li button:hover {
   background: var(--surface);
 }
 
-#problems button:focus-visible {
+.output li button:focus-visible {
   outline-offset: -2px;
+}
+
+.output #kept-code button {
+  overflow: hidden;
+  font: 400 14px/22px "JetBrains Mono", Consolas, monospace;
+  font-feature-settings: "liga" 0, "calt" 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#advice li {
+  padding: 4px 8px;
 }
 
 @media (max-width: 960px) {

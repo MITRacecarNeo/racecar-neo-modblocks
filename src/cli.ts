@@ -5,7 +5,7 @@ import { join } from "path";
 import { buildDefinitions, LIBRARY } from "./generator/definitions";
 import { generate, ProgramError } from "./generator/generate";
 import { BlockDefinition, Definitions, HelperDefinition } from "./generator/types";
-import { readPython } from "./reader/read";
+import { describe, readPython } from "./reader/read";
 import { PythonError } from "./reader/syntax";
 
 const USAGE = `Usage: modblocks <program.blocks.json | program.py> [-o <file>] [--allow-empty]
@@ -34,9 +34,7 @@ function convertPython(input: string, definitions: Definitions): string {
   const { program, kept, advice } = readPython(readFileSync(input, "utf8"), definitions, LIBRARY);
   for (const { path, message, code } of advice) console.error(`${path}: ${message} [${code}]`);
   if (kept.length > 0) console.error("Python code without a block:");
-  for (const { line, lastLine, text } of kept) {
-    console.error(`${lastLine > line ? `lines ${line}-${lastLine}` : `line ${line}`}: ${text}`);
-  }
+  for (const code of kept) console.error(describe(code));
   return `${JSON.stringify(program, null, 2)}\n`;
 }
 
