@@ -50,5 +50,21 @@
   {
     "api": "display.Display.set_matrix_intensity",
     "reason": "No effect on the car or in the simulator"
+  },
+  {
+    "api": "nav.Nav.wait",
+    "reason": "Stops update until the goal ends; for Jupyter Notebook only"
+  },
+  {
+    "api": "racecar_core.create_racecar",
+    "reason": "Every generated program calls it"
+  },
+  {
+    "api": "racecar_core.Racecar.set_start_update",
+    "reason": "Every generated program calls it"
+  },
+  {
+    "api": "racecar_core.Racecar.go",
+    "reason": "Every generated program calls it"
   }
 ]

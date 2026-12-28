@@ -24,5 +24,6 @@ All notable changes to this project. Format: Keep a Changelog
 - Editor categories Logic, Math, Variables, Lists, and Text and code, in place of Logic and values.
 - Data processing blocks: image, contour, depth, AR marker, and lidar functions of `racecar_utils`.
 - Display blocks: screen, dot matrix, LEDs, and telemetry.
+- Control blocks: max speed, slow update time, navigation, and map saving.
 - `src/definitions/no_blocks.json`: library functions without a block, with reasons.
 - CI on Python 3.9 and 3.12, running `scripts/check.py`.

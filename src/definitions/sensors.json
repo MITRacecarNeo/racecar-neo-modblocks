@@ -536,6 +536,21 @@
     ]
   },
   {
+    "id": "slam.save_map",
+    "kind": "statement",
+    "category": "sensor",
+    "group": "Map",
+    "label": "save map",
+    "inputs": {},
+    "python": "rc.slam.save_map()",
+    "api": [
+      "slam.Slam.save_map"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
     "id": "slam.save_status",
     "kind": "value",
     "category": "sensor",

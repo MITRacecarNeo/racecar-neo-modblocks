@@ -103,11 +103,14 @@ def test_language_case(capsys: pytest.CaptureFixture[str]) -> None:
     source = (CASES / "valid" / "language.py").read_text(encoding="utf-8")
     car, names = load(source)
     assert capsys.readouterr().out == 'quote " backslash \\ newline \n {count} caf\u00e9\n0\n0\n'
+    # The slow update runs in the first frame, then once per second.
+    car.frames(1)
+    assert len(capsys.readouterr().out.splitlines()) == 1
     for expected in (1, 2, 3, 0):
         car.frames(1, press=Button.LB)
         assert names["count"] == expected
     assert capsys.readouterr().out == "3\n"
     car.frames(1, press=Button.LB)
-    assert car.update_slow is not None
-    car.update_slow()
+    assert names["count"] == 1
+    car.frames(round(1 / FRAME))
     assert names["count"] == 0

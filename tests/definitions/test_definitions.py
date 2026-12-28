@@ -16,6 +16,7 @@ from fake_car import (
     FakeCar,
     Led,
     Lidar,
+    Nav,
     Physics,
     Side,
     Slam,
@@ -30,11 +31,9 @@ CATEGORIES = json.loads((DEFINITIONS / "categories.json").read_text(encoding="ut
 NO_BLOCKS = json.loads((DEFINITIONS / "no_blocks.json").read_text(encoding="utf-8"))
 # Library modules with a block, or a reason for none, for every function.
 COVERED_MODULES = [
-    *("camera", "controller", "display", "led", "lidar", "physics"),
-    *("racecar_utils", "slam", "telemetry", "vision"),
+    *("camera", "controller", "display", "drive", "led", "lidar", "nav", "physics"),
+    *("racecar_core", "racecar_utils", "slam", "telemetry", "vision"),
 ]
-# The block for this does not exist yet.
-PENDING = {"slam.Slam.save_map"}
 KINDS = {"event", "statement", "container", "value"}
 
 
@@ -131,7 +130,7 @@ def test_every_function_has_a_block_or_a_reason() -> None:
     assert all(entry["reason"] for entry in NO_BLOCKS)
     assert not with_block & without
     functions = set().union(*(public_functions(module) for module in COVERED_MODULES))
-    assert functions - PENDING == {
+    assert functions == {
         api for api in with_block | without if api.split(".")[0] in COVERED_MODULES
     }
 
@@ -158,6 +157,16 @@ def test_colors_match_library() -> None:
             name = "TerminalColor" if "TerminalColor" in block["python"] else "ColorBGR"
             colors = block["inputs"]["color"]["python"].values()
             assert set(colors) == enum_names("racecar_utils", name)
+
+
+def test_navigation_status_words_match_library() -> None:
+    choice = next(b for b in BLOCKS if b["id"] == "nav.status_is")["inputs"]["status"]
+    words = {code: word for word, code in choice["python"].items()}
+    assigned = [n for n in library_class("nav", "Nav").body if isinstance(n, ast.Assign)]
+    assert words == {
+        f"rc.nav.{ast.unparse(n.targets[0])}": ast.literal_eval(n.value) for n in assigned
+    }
+    assert words == {f"rc.nav.{name}": word for name, word in vars(Nav).items() if name.isupper()}
 
 
 def test_choice_code_covers_every_option() -> None:
@@ -199,6 +208,7 @@ def test_controller_names_match_library(name: str, field: str, fake: type[IntEnu
         (Telemetry, "telemetry", "Telemetry"),
         (Camera, "camera", "Camera"),
         (Lidar, "lidar", "Lidar"),
+        (Nav, "nav", "Nav"),
         (Physics, "physics", "Physics"),
         (Slam, "slam", "Slam"),
         (Vision, "vision", "Vision"),
