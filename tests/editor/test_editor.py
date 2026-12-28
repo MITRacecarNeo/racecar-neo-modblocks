@@ -3,7 +3,9 @@
 import json
 from pathlib import Path
 
+import cv2
 import pytest
+from export_pictures import save_picture
 from fake_car import Button, load
 from modblocks import CASES, ROOT, convert
 from playwright.sync_api import Browser, Page, expect
@@ -287,6 +289,47 @@ def test_bad_python_file_changes_nothing(page: Page, tmp_path: Path) -> None:
     page.set_input_files("#file", str(bad))
     expect(page.locator("#status")).to_contain_text("bad.py, line 2: This is not valid Python.")
     assert python(page) == before
+
+
+def test_picture_has_every_block_and_changes_nothing(
+    browser: Browser, address: str, tmp_path: Path
+) -> None:
+    program = CASES / "valid" / "labs.blocks.json"
+    for scheme in ("light", "dark"):
+        page = browser.new_page(viewport={"width": 700, "height": 500}, color_scheme=scheme)
+        page.goto(address)
+        assert save_picture(page, program, tmp_path / f"{scheme}.png") == ""
+        assert page.get_by_role("button", name="Export picture").is_enabled()
+        before = json.loads(program.read_text(encoding="utf-8"))
+        assert {**save(page, tmp_path / "after.json"), "layout": None} == {**before, "layout": None}
+        page.close()
+    assert (tmp_path / "light.png").read_bytes() == (tmp_path / "dark.png").read_bytes()
+
+    image = cv2.imread(str(tmp_path / "light.png"))
+    drawn = (image != 255).any(axis=2)
+    rows, columns = drawn.any(axis=1).nonzero()[0], drawn.any(axis=0).nonzero()[0]
+    height, width = drawn.shape
+    # The same margin on every side: no block is cut off.
+    margins = [rows[0], columns[0], height - 1 - rows[-1], width - 1 - columns[-1]]
+    assert min(margins) > 40 and max(margins) - min(margins) < 40
+
+
+def test_picture_of_a_bad_file(page: Page, tmp_path: Path) -> None:
+    program = tmp_path / "bad.blocks.json"
+    program.write_text("{", encoding="utf-8")
+    message = save_picture(page, program, tmp_path / "bad.png")
+    assert message == "bad.blocks.json: This is not a RACECAR Neo block program."
+    assert not (tmp_path / "bad.png").exists()
+
+
+def test_failed_picture_gives_a_message(browser: Browser, address: str) -> None:
+    page = browser.new_page()
+    page.goto(address)
+    page.evaluate("() => { window.fetch = () => Promise.reject(new Error('offline')); }")
+    page.get_by_role("button", name="Export picture").click()
+    expect(page.locator("#status")).to_contain_text("The picture could not be made.")
+    expect(page.get_by_role("button", name="Export picture")).to_be_enabled()
+    page.close()
 
 
 def test_new_asks_before_clearing(page: Page) -> None:

@@ -507,3 +507,26 @@ RacecarSim v2.9.6. No car.
 ### Conclusion
 
 Every lab program converts to blocks, with one piece of code left in lab F.
+
+---
+
+## Block Pictures - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, Blockly 13.5.1, Chromium from Playwright 1.60.0.
+
+### Method
+
+- ruff, black, mypy, and pytest.
+- `scripts/export_pictures.py` saves pictures of nine lab programs with 23 to 272 blocks.
+
+### Observations
+
+- pytest: 631 passed, 0 failed, 0 skipped (550 without a browser, 81 in the browser).
+- The nine pictures took 26 s. The largest is 10002 by 12796 pixels and 5.7 MB.
+- The light and dark themes gave the same file. The program was unchanged after the export.
+
+### Conclusion
+
+A picture shows every block of a program, also in a small window.

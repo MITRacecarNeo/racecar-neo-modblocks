@@ -1,6 +1,6 @@
 {
   "name": "racecar-neo-modblocks",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Block-programming standard, Python generator, and test editor for RACECAR Neo",
   "bin": {

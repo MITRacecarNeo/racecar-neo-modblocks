@@ -38,6 +38,10 @@ in the page. The page then lists the code without a block, and each entry goes t
 block that holds the code. Stacks without a saved position are placed in columns: shared
 variables and events, functions, and code at the top of the file.
 
+**Export picture** copies the blocks into an SVG with the page's styles and fonts inside
+(`src/editor/picture.ts`), and draws it as a PNG with 2 pixels per workspace unit. Very
+large programs get fewer, because browsers limit the size of a canvas.
+
 Some blocks exist only in the editor: number, text, true/false, and list values, and
 `shared`, which holds an entry of `variables`. The saved program stores their
 values, not these blocks.
@@ -57,6 +61,7 @@ values, not these blocks.
 | `src/reader/module.ts`     | Parts of a file: imports, variables, functions, and code at the top | `syntax.ts` |
 | `src/reader/read.ts`       | Saved program from Python, and the list of code without a block; compares the result | `module.ts`, `patterns.ts`, generator |
 | `src/editor/`              | Test editor; blocks built from definitions | Generator, reader, Blockly |
+| `scripts/export_pictures.py` | Pictures of programs, saved from the test editor | `src/editor/`, Playwright |
 | `src/cli.ts`               | `modblocks` converter command             | Generator        |
 | `tests/cases/`             | Saved programs with their expected Python |                  |
 | `tests/fake_car.py`        | Stand-in for `racecar_core` in tests      |                  |

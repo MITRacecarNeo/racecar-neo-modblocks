@@ -57,6 +57,15 @@ node build/cli.js program.blocks.json -o program.py
 node build/cli.js program.py -o program.blocks.json
 ```
 
+Pictures of the blocks, each saved as a PNG next to its program:
+
+```bash
+python scripts/export_pictures.py program.blocks.json other.py
+```
+
+**Export picture** in the test editor saves the same picture. Long comments and texts end
+in `...`, as in the editor.
+
 Lab D score of a saved program in RacecarSim on Windows, about two minutes:
 
 ```bash
@@ -91,8 +100,9 @@ See [docs/architecture.md](docs/architecture.md).
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
-### [Unreleased]
+### [0.3.0] - 2026-12-28
 
+- Added: **Export picture** in the test editor, and a command that saves pictures of many programs.
 - Added: 18 blocks for code in the lab files, such as text with values, negative, and is not found.
 - Added: **Open** for Python files in the test editor.
 - Added: converter from Python files, exported or hand-written, to blocks. Code without a block stays Python and is listed.
