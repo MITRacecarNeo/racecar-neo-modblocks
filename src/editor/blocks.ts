@@ -75,6 +75,7 @@ function toBlockly(definition: BlockDefinition, showOptional: boolean): object {
     style: definition.category,
     extensions: [`category_${definition.category}`],
   };
+  if (!definition.support.includes("sim")) json.tooltip = "Car only";
   let line = 1;
   for (const body of definition.bodies ?? []) {
     if (body.optional && !showOptional) continue;

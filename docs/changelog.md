@@ -18,4 +18,6 @@ All notable changes to this project. Format: Keep a Changelog
 - Tests of generated programs on the real library, against a fake simulator.
 - `scripts/run_simulator.py`: grades a saved Lab D program in RacecarSim.
 - Lab D step times in the shared case that complete all four obstacles in RacecarSim v2.9.6.
+- Gamepad and sensor blocks: camera, lidar, motion, power, and map readings.
+- `src/definitions/no_blocks.json`: library functions without a block, with reasons.
 - CI on Python 3.9 and 3.12, running `scripts/check.py`.

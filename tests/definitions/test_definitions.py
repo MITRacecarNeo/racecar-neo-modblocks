@@ -3,15 +3,32 @@
 import ast
 import json
 import re
+from enum import IntEnum
 from typing import Any
 
 import pytest
-from fake_car import Button, Controller, Drive, FakeCar
+from fake_car import (
+    Button,
+    Camera,
+    Controller,
+    Drive,
+    FakeCar,
+    Lidar,
+    Physics,
+    Side,
+    Slam,
+    Vision,
+)
 from modblocks import CASES, DEFINITIONS, LIBRARY, load_blocks, load_helpers
 
 BLOCKS = load_blocks()
 HELPERS = load_helpers()
 CATEGORIES = json.loads((DEFINITIONS / "categories.json").read_text(encoding="utf-8"))
+NO_BLOCKS = json.loads((DEFINITIONS / "no_blocks.json").read_text(encoding="utf-8"))
+# Library modules with a block, or a reason for none, for every function.
+COVERED_MODULES = ["camera", "controller", "lidar", "physics", "slam", "vision"]
+# Functions of these modules that control the car; their blocks do not exist yet.
+PENDING = {"slam.Slam.save_map"}
 KINDS = {"event", "statement", "container", "value"}
 
 
@@ -69,20 +86,55 @@ def test_helper(helper: dict[str, Any]) -> None:
     assert set(helper["requires"]) <= {other["name"] for other in HELPERS}
 
 
-@pytest.mark.parametrize("api", sorted({b["api"] for b in BLOCKS if "api" in b}))
+@pytest.mark.parametrize("api", sorted({api for b in BLOCKS for api in b.get("api", [])}))
 def test_library_has_call(api: str) -> None:
     parameters(*api.split("."))
 
 
 def test_rc_calls_are_declared() -> None:
-    declared = {block.get("api", "").rsplit(".", 1)[-1] for block in BLOCKS}
+    sources = {helper["name"]: "\n".join(helper["python"]) for helper in HELPERS}
     for block in BLOCKS:
-        for method in re.findall(r"rc\.\w+\.(\w+)\(", block.get("python", "")):
-            assert method in declared
+        code = [block.get("python", "")] + [sources[name] for name in block.get("helpers", [])]
+        called = set(re.findall(r"\brc\.(?:\w+\.)?(\w+)\(", "\n".join(code)))
+        assert called <= {api.rsplit(".", 1)[-1] for api in block.get("api", [])}
 
 
-def test_buttons_match_library() -> None:
-    enum = library_class("controller", "Button")
+def public_functions(module: str) -> set[str]:
+    tree = ast.parse((LIBRARY / f"{module}.py").read_text(encoding="utf-8"))
+    functions = {f"{module}.{n.name}" for n in tree.body if isinstance(n, ast.FunctionDef)}
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef):
+            methods = [n.name for n in node.body if isinstance(n, ast.FunctionDef)]
+            functions |= {f"{module}.{node.name}.{name}" for name in methods if name[0] != "_"}
+    return functions
+
+
+def test_every_function_has_a_block_or_a_reason() -> None:
+    with_block = {api for block in BLOCKS for api in block.get("api", [])}
+    without = {entry["api"] for entry in NO_BLOCKS}
+    assert all(entry["reason"] for entry in NO_BLOCKS)
+    assert not with_block & without
+    functions = set().union(*(public_functions(module) for module in COVERED_MODULES))
+    assert functions - PENDING == {
+        api for api in with_block | without if api.split(".")[0] in COVERED_MODULES
+    }
+
+
+def test_choice_code_covers_every_option() -> None:
+    for block in BLOCKS:
+        for choice in block["inputs"].values():
+            if "python" in choice:
+                assert list(choice["python"]) == choice["options"]
+            if "default" in choice and choice["type"] == "choice":
+                assert choice["default"] == choice["options"][0]
+
+
+@pytest.mark.parametrize(
+    ("name", "field", "fake"),
+    [("Button", "button", Button), ("Trigger", "trigger", Side), ("Joystick", "joystick", Side)],
+)
+def test_controller_names_match_library(name: str, field: str, fake: type[IntEnum]) -> None:
+    enum = library_class("controller", name)
     names = [
         t.id
         for n in enum.body
@@ -90,8 +142,10 @@ def test_buttons_match_library() -> None:
         for t in n.targets
         if isinstance(t, ast.Name)
     ]
-    options = next(b for b in BLOCKS if b["id"] == "controller.was_pressed")["inputs"]["button"]
-    assert options["options"] == names == [button.name for button in Button]
+    choices = [b["inputs"][field] for b in BLOCKS if field in b["inputs"]]
+    assert choices
+    for choice in choices:
+        assert choice["options"] == names == [member.name for member in fake]
 
 
 @pytest.mark.parametrize(
@@ -99,11 +153,16 @@ def test_buttons_match_library() -> None:
     [
         (Controller, "controller", "Controller"),
         (Drive, "drive", "Drive"),
+        (Camera, "camera", "Camera"),
+        (Lidar, "lidar", "Lidar"),
+        (Physics, "physics", "Physics"),
+        (Slam, "slam", "Slam"),
+        (Vision, "vision", "Vision"),
         (FakeCar, "racecar_core", "Racecar"),
     ],
 )
 def test_fake_car_matches_library(fake: type, module: str, name: str) -> None:
-    own = {"frames", "steps"}
+    own = {"frames", "steps", "turn_off"}
     for method, function in vars(fake).items():
         if (
             callable(function)

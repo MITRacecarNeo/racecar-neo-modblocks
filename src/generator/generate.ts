@@ -106,6 +106,7 @@ class Generator {
     if (value === null) return EMPTY_SLOT;
     switch (input.type) {
       case "choice":
+        return input.python?.[String(value)] ?? String(value);
       case "variable":
       case "function":
         return String(value);

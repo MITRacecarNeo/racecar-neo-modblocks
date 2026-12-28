@@ -34,5 +34,27 @@
       "            queue.pop(0)",
       "    rc.drive.set_speed_angle(speed, angle)"
     ]
+  },
+  {
+    "name": "map_position",
+    "requires": [],
+    "python": [
+      "def map_position(part):",
+      "    pose = rc.slam.get_pose()",
+      "    if pose is None:",
+      "        return 0",
+      "    return pose[part]"
+    ]
+  },
+  {
+    "name": "map_is",
+    "requires": [],
+    "python": [
+      "def map_is(x, y, state):",
+      "    grid = rc.slam.get_map()",
+      "    if grid is None:",
+      "        return state == -1",
+      "    return grid.value_at(x, y) == state"
+    ]
   }
 ]

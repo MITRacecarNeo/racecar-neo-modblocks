@@ -21,7 +21,7 @@ def convert(*args: str) -> "subprocess.CompletedProcess[bytes]":
 def load_blocks() -> list[dict[str, Any]]:
     blocks: list[dict[str, Any]] = []
     for path in sorted(DEFINITIONS.glob("*.json")):
-        if path.name not in ("categories.json", "helpers.json"):
+        if path.name not in ("categories.json", "helpers.json", "no_blocks.json"):
             blocks += json.loads(path.read_text(encoding="utf-8"))
     return blocks
 

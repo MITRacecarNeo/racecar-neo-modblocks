@@ -7,11 +7,31 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+import fake_sensors as sensors
+import numpy as np
 from fake_car import FRAME, Button
 from modblocks import LIBRARY, ROOT
 
 CONNECT, START, UPDATE, EXIT, FINISHED = 1, 2, 3, 4, 5
-GET_DELTA_TIME, WAS_PRESSED, SET_SPEED_ANGLE = 10, 17, 22
+SEND_NEXT, GET_DELTA_TIME, SET_SPEED_ANGLE = 6, 10, 22
+GET_COLOR_IMAGE, GET_DEPTH_IMAGE, GET_LIDAR_SAMPLES = 12, 13, 26
+IS_DOWN, WAS_PRESSED, WAS_RELEASED, GET_TRIGGER, GET_JOYSTICK = range(16, 21)
+# The simulator sends the color image as red, green, blue, and alpha in 32 packets.
+COLOR_IMAGE = bytes((*sensors.COLOR[::-1], 255)) * (sensors.WIDTH * sensors.HEIGHT)
+PACKETS = 32
+# The depth image has an eighth of the width and height.
+DEPTH_SIZE = sensors.WIDTH * sensors.HEIGHT // 64
+READINGS = {
+    GET_DELTA_TIME: struct.pack("f", FRAME),
+    GET_DEPTH_IMAGE: np.full(DEPTH_SIZE, sensors.DEPTH, np.float32).tobytes(),
+    GET_LIDAR_SAMPLES: sensors.SCAN.tobytes(),
+    27: struct.pack("fff", *sensors.ACCELERATION),
+    28: struct.pack("fff", *sensors.ANGULAR_VELOCITY),
+    29: struct.pack("fff", *sensors.MAGNETIC_FIELD),
+    30: struct.pack("f", sensors.SPEED),
+    31: struct.pack("f", sensors.VOLTAGE),
+    32: struct.pack("f", sensors.CURRENT),
+}
 VERSION = 2
 TIMEOUT = 20
 
@@ -22,7 +42,8 @@ class FakeSimulator:
     def __init__(self, program: Path) -> None:
         self.log: list[tuple[float, float]] = []
         self.command: tuple[float, float] = (0, 0)
-        self.pressed: Optional[Button] = None
+        self.held: Optional[Button] = None
+        self.last_held: Optional[Button] = None
         self.sync, self.connect = (self.bind() for _ in range(2))
         ports = [str(s.getsockname()[1]) for s in (self.sync, self.connect)]
         runner = str(ROOT / "scripts" / "run_program.py")
@@ -79,10 +100,22 @@ class FakeSimulator:
             data = self.sync.recv(64)
             if data[0] == FINISHED:
                 return
-            if data[0] == GET_DELTA_TIME:
-                self.sync.sendto(struct.pack("f", FRAME), self.client)
-            elif data[0] == WAS_PRESSED:
-                self.sync.sendto(bytes([data[1] == self.pressed]), self.client)
+            if data[0] in READINGS:
+                self.sync.sendto(READINGS[data[0]], self.client)
+            elif data[0] == GET_COLOR_IMAGE:
+                size = len(COLOR_IMAGE) // PACKETS
+                for start in range(0, len(COLOR_IMAGE), size):
+                    self.sync.sendto(COLOR_IMAGE[start : start + size], self.client)
+                    assert self.sync.recv(64) == bytes([SEND_NEXT])
+            elif data[0] in (IS_DOWN, WAS_PRESSED, WAS_RELEASED):
+                held, last_held = data[1] == self.held, data[1] == self.last_held
+                pressed, released = held and not last_held, last_held and not held
+                answer = {IS_DOWN: held, WAS_PRESSED: pressed, WAS_RELEASED: released}
+                self.sync.sendto(bytes([answer[data[0]]]), self.client)
+            elif data[0] == GET_TRIGGER:
+                self.sync.sendto(struct.pack("f", sensors.TRIGGERS[data[1]]), self.client)
+            elif data[0] == GET_JOYSTICK:
+                self.sync.sendto(struct.pack("ff", *sensors.JOYSTICKS[data[1]]), self.client)
             elif data[0] == SET_SPEED_ANGLE:
                 _, speed, angle = struct.unpack("Bff", data)
                 self.command = (round(speed, 6), round(angle, 6))
@@ -90,9 +123,11 @@ class FakeSimulator:
                 raise AssertionError(f"Unexpected message {data[0]}")
 
     def frames(self, count: int, press: Optional[Button] = None) -> None:
+        self.last_held = None
         for i in range(count):
-            self.pressed = press if i == 0 else None
+            self.held = press if i == 0 else None
             self.call(UPDATE)
+            self.last_held = self.held
             self.log.append(self.command)
 
     def exit(self) -> str:

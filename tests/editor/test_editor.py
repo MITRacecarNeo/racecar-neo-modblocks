@@ -95,6 +95,13 @@ def test_keyboard_only(page: Page) -> None:
     assert "add_step(1, 0.5, 0)" in python(page)
 
 
+def test_choices_become_code(page: Page) -> None:
+    show = add_below(page, "Logic", "text.print", block(page, "event.update"))
+    slot = box(show.locator(".literal\\.text"))
+    drag(page, "Sensors", "physics.acceleration", slot["x"], slot["y"])
+    assert "    print(rc.physics.get_linear_acceleration()[0])\n" in python(page)
+
+
 def test_problem_is_listed_and_marked(page: Page) -> None:
     step = add_below(page, "Driving", "steps.add", block(page, "event.start"))
     set_field(page, step, "2", 1)
@@ -135,7 +142,7 @@ def test_new_asks_before_clearing(page: Page) -> None:
     assert "rc.drive.stop()" not in python(page)
 
 
-@pytest.mark.parametrize("case", ["valid/lab_d", "empty_slots/lab_blank"])
+@pytest.mark.parametrize("case", ["valid/lab_d", "valid/sensors", "empty_slots/lab_blank"])
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_accessibility(browser: Browser, address: str, scheme: str, case: str) -> None:
     page = browser.new_page(color_scheme="dark" if scheme == "dark" else "light")

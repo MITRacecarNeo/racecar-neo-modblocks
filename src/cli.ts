@@ -21,7 +21,7 @@ function readJson(path: string): unknown {
 function loadDefinitions(): Definitions {
   const folder = join(__dirname, "..", "src", "definitions");
   const blocks = readdirSync(folder)
-    .filter((name) => name.endsWith(".json") && !["categories.json", "helpers.json"].includes(name))
+    .filter((name) => name.endsWith(".json") && !["categories.json", "helpers.json", "no_blocks.json"].includes(name))
     .sort()
     .flatMap((name) => readJson(join(folder, name)) as BlockDefinition[]);
   return buildDefinitions(blocks, readJson(join(folder, "helpers.json")) as HelperDefinition[]);

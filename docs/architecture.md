@@ -48,6 +48,7 @@ values, not these blocks.
 | `src/cli.ts`               | `modblocks` converter command             | Generator        |
 | `tests/cases/`             | Saved programs with their expected Python |                  |
 | `tests/fake_car.py`        | Stand-in for `racecar_core` in tests      |                  |
+| `tests/fake_sensors.py`    | Sensor readings that both fakes give      |                  |
 | `tests/fake_simulator.py`  | Stand-in for RacecarSim, over UDP         | racecar-neo-library |
 | `scripts/run_simulator.py` | Lab D score of a saved program in RacecarSim | `src/cli.ts`, `run_program.py` |
 | `scripts/run_program.py`   | Program start on chosen simulator ports   | racecar-neo-library |
