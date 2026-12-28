@@ -4,9 +4,9 @@ import { categoryIcon } from "./blocks";
 import { CATEGORIES } from "./definitions";
 
 /** A block's outline shows against both the workspace and a block of the same category. */
-function outline(category: string, mode: "light" | "dark"): string {
+function outline(fill: string, mode: "light" | "dark"): string {
   if (mode === "light") return "#231F20";
-  return category === "logic" ? "#505166" : "#E3E3EB";
+  return fill === "#E3E3EB" ? "#505166" : "#E3E3EB";
 }
 
 const COMPONENTS = {
@@ -23,7 +23,7 @@ function makeTheme(mode: "light" | "dark"): Blockly.Theme {
     blockStyles: Object.fromEntries(
       CATEGORIES.map((category) => [
         category.id,
-        { colourPrimary: category.fill, colourSecondary: "#FFFFFF", colourTertiary: outline(category.id, mode), hat: category.id === "event" ? "cap" : "" },
+        { colourPrimary: category.fill, colourSecondary: "#FFFFFF", colourTertiary: outline(category.fill, mode), hat: category.id === "event" ? "cap" : "" },
       ])
     ),
     categoryStyles: Object.fromEntries(CATEGORIES.map((category) => [category.id, { colour: category.fill }])),

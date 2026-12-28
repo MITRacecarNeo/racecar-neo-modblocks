@@ -15,6 +15,34 @@
     ]
   },
   {
+    "id": "drive.set",
+    "kind": "statement",
+    "category": "drive",
+    "label": "drive: speed {speed} angle {angle}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": -1,
+        "max": 1,
+        "default": 0.5
+      },
+      "angle": {
+        "type": "number",
+        "min": -1,
+        "max": 1,
+        "default": 0
+      }
+    },
+    "python": "rc.drive.set_speed_angle({speed}, {angle})",
+    "api": [
+      "drive.Drive.set_speed_angle"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "steps.clear",
     "kind": "statement",
     "category": "drive",

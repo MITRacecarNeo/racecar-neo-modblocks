@@ -1,0 +1,365 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [
+    {
+      "name": "queue",
+      "value": []
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "drive.stop"
+      },
+      {
+        "block": "lists.clear",
+        "inputs": {
+          "list": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "queue"
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": "Lab D: A zigzag"
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "A"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "functions.run",
+              "inputs": {
+                "name": "drive_zigzag"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "speed",
+          "value": 0
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "angle",
+          "value": 0
+        }
+      },
+      {
+        "block": "python.comment",
+        "inputs": {
+          "text": "Follow the first step until its time is used up"
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "logic.compare",
+            "inputs": {
+              "a": {
+                "block": "lists.length",
+                "inputs": {
+                  "list": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "queue"
+                    }
+                  }
+                }
+              },
+              "operator": ">",
+              "b": 0
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "speed",
+                "value": {
+                  "block": "lists.item",
+                  "inputs": {
+                    "index": 1,
+                    "list": {
+                      "block": "lists.item",
+                      "inputs": {
+                        "index": 0,
+                        "list": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "queue"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "angle",
+                "value": {
+                  "block": "lists.item",
+                  "inputs": {
+                    "index": 2,
+                    "list": {
+                      "block": "lists.item",
+                      "inputs": {
+                        "index": 0,
+                        "list": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "queue"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "block": "lists.change_item",
+              "inputs": {
+                "change": "decrease",
+                "index": 0,
+                "list": {
+                  "block": "lists.item",
+                  "inputs": {
+                    "index": 0,
+                    "list": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "queue"
+                      }
+                    }
+                  }
+                },
+                "amount": {
+                  "block": "racecar.delta_time"
+                }
+              }
+            },
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "logic.compare",
+                  "inputs": {
+                    "a": {
+                      "block": "lists.item",
+                      "inputs": {
+                        "index": 0,
+                        "list": {
+                          "block": "lists.item",
+                          "inputs": {
+                            "index": 0,
+                            "list": {
+                              "block": "variables.get",
+                              "inputs": {
+                                "name": "queue"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "operator": "<=",
+                    "b": 0
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "lists.remove",
+                    "inputs": {
+                      "index": 0,
+                      "list": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "queue"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "drive.set",
+        "inputs": {
+          "speed": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "speed"
+            }
+          },
+          "angle": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "angle"
+            }
+          }
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "drive_zigzag",
+        "body": [
+          {
+            "block": "lists.clear",
+            "inputs": {
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "queue"
+                }
+              }
+            }
+          },
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "STRAIGHT_TIME",
+              "value": 4.12
+            }
+          },
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "TURN_TIME",
+              "value": 1.47
+            }
+          },
+          {
+            "block": "lists.append",
+            "inputs": {
+              "item": [
+                {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "STRAIGHT_TIME"
+                  }
+                },
+                0.5,
+                0
+              ],
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "queue"
+                }
+              }
+            }
+          },
+          {
+            "block": "lists.append",
+            "inputs": {
+              "item": [
+                {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "TURN_TIME"
+                  }
+                },
+                0.5,
+                1
+              ],
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "queue"
+                }
+              }
+            }
+          },
+          {
+            "block": "lists.append",
+            "inputs": {
+              "item": [
+                2.17,
+                0.5,
+                0
+              ],
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "queue"
+                }
+              }
+            }
+          },
+          {
+            "block": "lists.append",
+            "inputs": {
+              "item": [
+                {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "TURN_TIME"
+                  }
+                },
+                0.5,
+                -1
+              ],
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "queue"
+                }
+              }
+            }
+          },
+          {
+            "block": "lists.append",
+            "inputs": {
+              "item": [
+                3,
+                0.5,
+                0
+              ],
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "queue"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

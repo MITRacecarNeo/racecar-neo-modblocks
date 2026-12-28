@@ -1,0 +1,239 @@
+[
+  {
+    "id": "math.add",
+    "kind": "value",
+    "category": "math",
+    "label": "{a} + {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "order": 6,
+        "default": 0
+      },
+      "b": {
+        "type": "number",
+        "order": 7,
+        "default": 0
+      }
+    },
+    "python": "{a} + {b}",
+    "returns": "number",
+    "order": 6,
+    "whole": "inputs",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.subtract",
+    "kind": "value",
+    "category": "math",
+    "label": "{a} - {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "order": 6,
+        "default": 0
+      },
+      "b": {
+        "type": "number",
+        "order": 7,
+        "default": 0
+      }
+    },
+    "python": "{a} - {b}",
+    "returns": "number",
+    "order": 6,
+    "whole": "inputs",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.multiply",
+    "kind": "value",
+    "category": "math",
+    "label": "{a} * {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "order": 7,
+        "default": 0
+      },
+      "b": {
+        "type": "number",
+        "order": 8,
+        "default": 0
+      }
+    },
+    "python": "{a} * {b}",
+    "returns": "number",
+    "order": 7,
+    "whole": "inputs",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.divide",
+    "kind": "value",
+    "category": "math",
+    "label": "{a} / {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "order": 7,
+        "default": 0
+      },
+      "b": {
+        "type": "number",
+        "order": 8,
+        "default": 1
+      }
+    },
+    "python": "{a} / {b}",
+    "returns": "number",
+    "order": 7,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.remainder",
+    "kind": "value",
+    "category": "math",
+    "label": "remainder of {a} / {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "order": 7,
+        "default": 0
+      },
+      "b": {
+        "type": "number",
+        "order": 8,
+        "default": 1
+      }
+    },
+    "python": "{a} % {b}",
+    "returns": "number",
+    "order": 7,
+    "whole": "inputs",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.round",
+    "kind": "value",
+    "category": "math",
+    "label": "round {a}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "python": "round({a})",
+    "returns": "number",
+    "whole": true,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.round_to",
+    "kind": "value",
+    "category": "math",
+    "label": "round {a} to {digits} decimals",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "default": 0
+      },
+      "digits": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 2
+      }
+    },
+    "python": "round({a}, {digits})",
+    "returns": "number",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.absolute",
+    "kind": "value",
+    "category": "math",
+    "label": "absolute value of {a}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "python": "abs({a})",
+    "returns": "number",
+    "whole": "inputs",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.smaller",
+    "kind": "value",
+    "category": "math",
+    "label": "smaller of {a} and {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "default": 0
+      },
+      "b": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "python": "min({a}, {b})",
+    "returns": "number",
+    "whole": "inputs",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.larger",
+    "kind": "value",
+    "category": "math",
+    "label": "larger of {a} and {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "default": 0
+      },
+      "b": {
+        "type": "number",
+        "default": 0
+      }
+    },
+    "python": "max({a}, {b})",
+    "returns": "number",
+    "whole": "inputs",
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

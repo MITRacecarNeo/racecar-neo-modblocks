@@ -120,6 +120,16 @@ def test_every_function_has_a_block_or_a_reason() -> None:
     }
 
 
+def test_code_with_an_operator_has_an_order() -> None:
+    for block in BLOCKS:
+        if block["kind"] == "value":
+            code = re.sub(r"\{\w+\}", "x", block["python"]).replace("x x x", "x < x")
+            loose = isinstance(
+                ast.parse(code, mode="eval").body, (ast.BinOp, ast.BoolOp, ast.Compare, ast.UnaryOp)
+            )
+            assert ("order" in block) == (loose or block["id"] == "python.expression")
+
+
 def test_choice_code_covers_every_option() -> None:
     for block in BLOCKS:
         for choice in block["inputs"].values():

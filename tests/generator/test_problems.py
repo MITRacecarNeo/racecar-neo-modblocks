@@ -34,6 +34,14 @@ def step(time: Any = 1, speed: Any = 0, angle: Any = 0) -> dict[str, Any]:
     return block("steps.add", time=time, speed=speed, angle=angle)
 
 
+def divide(a: Any, b: Any) -> dict[str, Any]:
+    return block("math.divide", a=a, b=b)
+
+
+def item(index: Any) -> dict[str, Any]:
+    return block("lists.item", index=index, list=[1, 2, 3])
+
+
 def run(name: str) -> dict[str, Any]:
     return block("functions.run", name=name)
 
@@ -106,7 +114,7 @@ PROBLEMS: list[tuple[str, Callable[[dict[str, Any]], None], str, str]] = [
     ),
     (
         "helper name",
-        in_update(block("variables.set", name="queue", value=1)),
+        in_update(block("variables.set", name="queue", value=1), block("steps.follow")),
         f"{AT}.inputs.name",
         "reserved_name",
     ),
@@ -115,6 +123,42 @@ PROBLEMS: list[tuple[str, Callable[[dict[str, Any]], None], str, str]] = [
         in_update(block("text.print", text=block("variables.get", name="speed"))),
         f"{AT}.inputs.text.inputs.name",
         "unknown_variable",
+    ),
+    (
+        "change before set",
+        in_update(block("variables.change", change="increase", name="n", amount=1)),
+        f"{AT}.inputs.name",
+        "unknown_variable",
+    ),
+    (
+        "count with a fraction",
+        in_update({**block("logic.repeat", count=divide(4, 2)), "bodies": {"do": []}}),
+        f"{AT}.inputs.count",
+        "bad_value",
+    ),
+    (
+        "position with a fraction inside",
+        in_update(block("text.print", text=item(block("math.add", a=1, b=divide(4, 2))))),
+        f"{AT}.inputs.text.inputs.index",
+        "bad_value",
+    ),
+    (
+        "text in math",
+        in_update(block("text.print", text=divide("a", 2))),
+        f"{AT}.inputs.text.inputs.a",
+        "bad_value",
+    ),
+    (
+        "number as list",
+        in_update(block("lists.clear", list=divide(4, 2))),
+        f"{AT}.inputs.list",
+        "bad_connection",
+    ),
+    (
+        "empty item",
+        in_update(block("text.print", text=[1, None])),
+        f"{AT}.inputs.text[1]",
+        "empty_slot",
     ),
     ("empty code", in_update(block("python.code", code=" ")), f"{AT}.inputs.code", "bad_value"),
     (
@@ -168,6 +212,26 @@ def test_problem(
     assert result.stdout == b""
     lines = result.stderr.decode().splitlines()
     assert any(line.startswith(f"{path}: ") and line.endswith(f"[{code}]") for line in lines), lines
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        in_update(block("variables.set", name="queue", value=[])),
+        in_update(
+            {**block("logic.repeat", count=block("math.round", a=1.5)), "bodies": {"do": []}}
+        ),
+        in_update(block("text.print", text=item(block("math.add", a=1, b=-1)))),
+    ],
+    ids=["own queue", "rounded count", "whole sum as position"],
+)
+def test_accepted(tmp_path: Path, change: Callable[[dict[str, Any]], None]) -> None:
+    program = copy.deepcopy(BASE)
+    change(program)
+    file = tmp_path / "program.blocks.json"
+    file.write_text(json.dumps(program), encoding="utf-8")
+    result = convert(str(file))
+    assert result.returncode == 0, result.stderr.decode()
 
 
 def test_base_program_converts(tmp_path: Path) -> None:

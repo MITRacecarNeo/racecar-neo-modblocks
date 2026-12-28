@@ -92,6 +92,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: comparison, math, variable, and list blocks.
 - Added: gamepad and sensor blocks.
 - Added: Lab D scoring in RacecarSim, with step times that complete all four obstacles.
 - Added: initial scaffold.

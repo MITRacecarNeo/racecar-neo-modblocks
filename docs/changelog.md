@@ -19,5 +19,8 @@ All notable changes to this project. Format: Keep a Changelog
 - `scripts/run_simulator.py`: grades a saved Lab D program in RacecarSim.
 - Lab D step times in the shared case that complete all four obstacles in RacecarSim v2.9.6.
 - Gamepad and sensor blocks: camera, lidar, motion, power, and map readings.
+- Comparison, math, variable, and list blocks, and a block that sets speed and angle.
+- Lab D zigzag with a queue built from list blocks: `tests/cases/valid/lab_d_queue.blocks.json`.
+- Editor categories Logic, Math, Variables, Lists, and Text and code, in place of Logic and values.
 - `src/definitions/no_blocks.json`: library functions without a block, with reasons.
 - CI on Python 3.9 and 3.12, running `scripts/check.py`.

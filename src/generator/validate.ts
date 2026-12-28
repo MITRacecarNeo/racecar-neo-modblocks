@@ -9,7 +9,7 @@ const RESERVED = new Set(
   (
     "False None True and as assert async await break class continue def del elif else except finally for from " +
     "global if import in is lambda nonlocal not or pass raise return try while with yield " +
-    "rc racecar_core start update update_slow print range len _ _____ __name__"
+    "rc racecar_core start update update_slow print range len abs min max round _ _____ __name__"
   ).split(" ")
 );
 
@@ -35,6 +35,8 @@ class Validator {
   readonly problems: Problem[] = [];
   private readonly globals = new Set<string>();
   private readonly functions = new Set<string>();
+  /** Names that support code of this program defines. */
+  private readonly helpers = new Set<string>();
 
   constructor(private readonly definitions: Definitions, private readonly allowEmpty: boolean) {}
 
@@ -53,11 +55,37 @@ class Validator {
       this.report(path, "bad_name", "A name uses letters, digits, and underscores, and does not start with a digit.");
       return false;
     }
-    if (RESERVED.has(name) || this.definitions.helpers.has(name)) {
+    if (this.helpers.has(name)) {
+      this.report(path, "reserved_name", `Other blocks in this program use "${name}". Choose another name.`);
+      return false;
+    }
+    if (RESERVED.has(name)) {
       this.report(path, "reserved_name", `"${name}" is reserved. Choose another name.`);
       return false;
     }
     return true;
+  }
+
+  private findHelpers(value: unknown): void {
+    if (Array.isArray(value)) value.forEach((item) => this.findHelpers(item));
+    if (!isObject(value)) return;
+    const names = typeof value.block === "string" ? (this.definitions.blocks.get(value.block)?.helpers ?? []) : [];
+    const add = (name: string): void => {
+      this.helpers.add(name);
+      this.definitions.helpers.get(name)?.requires.forEach(add);
+    };
+    names.forEach(add);
+    Object.values(value).forEach((item) => this.findHelpers(item));
+  }
+
+  /** False only for a number that can have a fraction; a variable's value is not known here. */
+  private isWhole(value: unknown): boolean {
+    if (typeof value === "number") return Number.isInteger(value);
+    const definition = isObject(value) ? this.definitions.blocks.get(String(value.block)) : undefined;
+    if (!isObject(value) || definition?.returns !== "number" || definition.whole === true) return true;
+    const inputs = value.inputs;
+    if (definition.whole !== "inputs" || !isObject(inputs)) return false;
+    return Object.keys(definition.inputs).every((name) => this.isWhole(inputs[name]));
   }
 
   check(file: unknown): void {
@@ -79,6 +107,7 @@ class Validator {
       return;
     }
     this.checkKeys(program, ["start", "update", "update_slow", "functions"], "program");
+    this.findHelpers(program);
     this.checkVariables(file.variables);
     const functions = this.checkFunctionNames(program.functions);
 
@@ -187,9 +216,11 @@ class Validator {
         if (!has(inputs, name)) this.report(at, "missing_input", `Input "${name}" is missing.`);
         else this.checkValue(inputs[name], input, at, stack);
       }
-      if (definition.id === "variables.set" && typeof inputs.name === "string") stack.sets.add(inputs.name);
-      if (definition.id === "variables.get" && typeof inputs.name === "string") {
-        stack.gets.push({ name: inputs.name, path: `${path}.inputs.name` });
+      for (const [key, input] of Object.entries(definition.inputs)) {
+        const name = inputs[key];
+        if (input.type !== "variable" || typeof name !== "string") continue;
+        if (input.access === "set") stack.sets.add(name);
+        else stack.gets.push({ name, path: `${path}.inputs.${key}` });
       }
       if (definition.id === "functions.run" && typeof inputs.name === "string") {
         stack.runs.push({ name: inputs.name, path: `${path}.inputs.name` });
@@ -255,6 +286,8 @@ class Validator {
       const fits = input.type === "any" || definition.returns === "any" || definition.returns === input.type;
       if (definition.kind !== "value" || !fits) {
         this.report(path, "bad_connection", `Block "${definition.id}" does not fit a ${input.type} input.`);
+      } else if (input.integer && !this.isWhole(value)) {
+        this.report(path, "bad_value", "This input needs a whole number. Round this value.");
       }
       return;
     }

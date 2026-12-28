@@ -1,0 +1,505 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [
+    {
+      "name": "count",
+      "value": 0
+    },
+    {
+      "name": "numbers",
+      "value": []
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "numbers",
+          "value": [
+            3,
+            {
+              "block": "math.add",
+              "inputs": {
+                "a": 1,
+                "b": 1
+              }
+            },
+            -4
+          ]
+        }
+      },
+      {
+        "block": "lists.append",
+        "inputs": {
+          "item": "end",
+          "list": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "numbers"
+            }
+          }
+        }
+      },
+      {
+        "block": "lists.insert",
+        "inputs": {
+          "item": [
+            0,
+            [
+              1.5
+            ]
+          ],
+          "index": 0,
+          "list": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "numbers"
+            }
+          }
+        }
+      },
+      {
+        "block": "lists.set_item",
+        "inputs": {
+          "index": 1,
+          "list": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "numbers"
+            }
+          },
+          "value": {
+            "block": "math.multiply",
+            "inputs": {
+              "a": {
+                "block": "math.subtract",
+                "inputs": {
+                  "a": 7,
+                  "b": 2
+                }
+              },
+              "b": 2
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "numbers"
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "lists.take",
+            "inputs": {
+              "index": -1,
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "numbers"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "lists.contains",
+            "inputs": {
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "numbers"
+                }
+              },
+              "item": -4
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "lists.length",
+            "inputs": {
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "numbers"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "lists.for_each",
+        "inputs": {
+          "name": "number",
+          "list": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "numbers"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "number"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "variables.change",
+        "inputs": {
+          "change": "increase",
+          "name": "count",
+          "amount": 1
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "total",
+          "value": {
+            "block": "math.add",
+            "inputs": {
+              "a": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "count"
+                }
+              },
+              "b": {
+                "block": "math.add",
+                "inputs": {
+                  "a": 2,
+                  "b": 3
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "math.divide",
+            "inputs": {
+              "a": {
+                "block": "math.subtract",
+                "inputs": {
+                  "a": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "total"
+                    }
+                  },
+                  "b": {
+                    "block": "math.subtract",
+                    "inputs": {
+                      "a": 1,
+                      "b": -1
+                    }
+                  }
+                }
+              },
+              "b": 2
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "math.remainder",
+            "inputs": {
+              "a": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "count"
+                }
+              },
+              "b": 3
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "math.round",
+            "inputs": {
+              "a": {
+                "block": "math.divide",
+                "inputs": {
+                  "a": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "total"
+                    }
+                  },
+                  "b": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "math.round_to",
+            "inputs": {
+              "a": {
+                "block": "math.divide",
+                "inputs": {
+                  "a": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "count"
+                    }
+                  },
+                  "b": 3
+                }
+              },
+              "digits": 2
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "math.absolute",
+            "inputs": {
+              "a": {
+                "block": "math.subtract",
+                "inputs": {
+                  "a": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "count"
+                    }
+                  },
+                  "b": 5
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": [
+            {
+              "block": "math.smaller",
+              "inputs": {
+                "a": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "count"
+                  }
+                },
+                "b": 2
+              }
+            },
+            {
+              "block": "math.larger",
+              "inputs": {
+                "a": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "count"
+                  }
+                },
+                "b": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.repeat",
+        "inputs": {
+          "count": {
+            "block": "math.round",
+            "inputs": {
+              "a": {
+                "block": "math.divide",
+                "inputs": {
+                  "a": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "total"
+                    }
+                  },
+                  "b": 2
+                }
+              }
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "variables.change",
+              "inputs": {
+                "change": "decrease",
+                "name": "total",
+                "amount": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "total"
+            }
+          }
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "logic.and",
+            "inputs": {
+              "a": {
+                "block": "logic.or",
+                "inputs": {
+                  "a": {
+                    "block": "logic.compare",
+                    "inputs": {
+                      "a": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "count"
+                        }
+                      },
+                      "operator": "==",
+                      "b": 1
+                    }
+                  },
+                  "b": {
+                    "block": "logic.compare",
+                    "inputs": {
+                      "a": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "count"
+                        }
+                      },
+                      "operator": ">=",
+                      "b": 3
+                    }
+                  }
+                }
+              },
+              "b": {
+                "block": "logic.not",
+                "inputs": {
+                  "a": {
+                    "block": "logic.compare",
+                    "inputs": {
+                      "a": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "count"
+                        }
+                      },
+                      "operator": "!=",
+                      "b": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": "first frame"
+              }
+            }
+          ],
+          "else": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": "later frame"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "text.equals",
+            "inputs": {
+              "a": {
+                "block": "slam.mode"
+              },
+              "state": "is not",
+              "b": "off"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": "map is on"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": []
+  }
+}

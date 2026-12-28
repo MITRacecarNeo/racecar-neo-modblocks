@@ -1,0 +1,72 @@
+[
+  {
+    "id": "variables.set",
+    "kind": "statement",
+    "category": "variable",
+    "label": "set {name} to {value}",
+    "inputs": {
+      "name": {
+        "type": "variable",
+        "access": "set"
+      },
+      "value": {
+        "type": "any"
+      }
+    },
+    "python": "{name} = {value}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "variables.change",
+    "kind": "statement",
+    "category": "variable",
+    "label": "{change} {name} by {amount}",
+    "inputs": {
+      "change": {
+        "type": "choice",
+        "options": [
+          "increase",
+          "decrease"
+        ],
+        "python": {
+          "increase": "+=",
+          "decrease": "-="
+        },
+        "default": "increase"
+      },
+      "name": {
+        "type": "variable",
+        "access": "change"
+      },
+      "amount": {
+        "type": "number",
+        "default": 1
+      }
+    },
+    "python": "{name} {change} {amount}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "variables.get",
+    "kind": "value",
+    "category": "variable",
+    "label": "{name}",
+    "inputs": {
+      "name": {
+        "type": "variable"
+      }
+    },
+    "python": "{name}",
+    "returns": "any",
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

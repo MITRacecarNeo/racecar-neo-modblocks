@@ -2,7 +2,7 @@ import * as Blockly from "blockly/core";
 
 import { BlockDefinition } from "../generator/types";
 import { blockType, BOOLEAN, isField, NUMBER, SHARED, TEXT } from "./blocks";
-import { defaultShadow } from "./convert";
+import { defaultShadow, listState } from "./convert";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
 
 function entry(definition: BlockDefinition, showOptional: boolean): object {
@@ -13,6 +13,15 @@ function entry(definition: BlockDefinition, showOptional: boolean): object {
   }
   return { kind: "block", type: blockType(definition.id, showOptional), inputs };
 }
+
+/** Blocks without a definition, at the top of their category. */
+const EDITOR_BLOCKS: Record<string, object[]> = {
+  logic: [{ kind: "block", type: BOOLEAN }],
+  math: [{ kind: "block", type: NUMBER }],
+  variable: [{ kind: "block", type: SHARED, inputs: { value: { shadow: { type: NUMBER } } } }],
+  list: [listState([]), listState([0, 0, 0])].map((state) => ({ kind: "block", ...state })),
+  text: [{ kind: "block", type: TEXT }],
+};
 
 export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
   const contents = CATEGORIES.map((category) => {
@@ -27,10 +36,7 @@ export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
       blocks.push(entry(definition, false));
       if (definition.bodies?.some((body) => body.optional)) blocks.push(entry(definition, true));
     }
-    if (category.id === "logic") {
-      for (const type of [NUMBER, TEXT, BOOLEAN]) blocks.push({ kind: "block", type });
-      blocks.push({ kind: "block", type: SHARED, inputs: { value: { shadow: { type: NUMBER } } } });
-    }
+    blocks.unshift(...(EDITOR_BLOCKS[category.id] ?? []));
     return {
       kind: "category",
       name: category.label,

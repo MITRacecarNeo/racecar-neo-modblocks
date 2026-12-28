@@ -78,7 +78,7 @@ triple-quoted string is indented with the rest of the block.
 | --------------------- | ------------------------------------------ |
 | Number, true or false, text | Literal value                        |
 | `[r, g, b]`           | Color, for a `color` input                 |
-| List                  | List of values, for a `list` or `any` input |
+| List                  | List of values or value blocks, for a `list` or `any` input |
 | Object with `block`   | Value block                                |
 | `null`                | Empty slot                                 |
 
@@ -88,8 +88,10 @@ slot is then written as `_____`, as in the lab files.
 ## Names
 
 - A name uses ASCII letters, digits, and underscores.
-- Python keywords, `rc`, `start`, `update`, `update_slow`, and helper names such as
-  `queue` are reserved.
+- Python keywords, `rc`, `start`, `update`, `update_slow`, and the Python functions
+  that blocks call, such as `round`, are reserved.
+- A helper name such as `queue` is reserved only in a program with a block that uses
+  that helper.
 - A variable belongs to its stack unless `variables` lists it.
 - A function cannot run itself, directly or through other functions.
 

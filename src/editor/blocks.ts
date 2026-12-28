@@ -8,6 +8,7 @@ import { CATEGORIES, DEFINITIONS } from "./definitions";
 export const NUMBER = "literal.number";
 export const TEXT = "literal.text";
 export const BOOLEAN = "literal.boolean";
+export const LIST = "literal.list";
 export const JSON_VALUE = "literal.json";
 export const SHARED = "editor.shared";
 
@@ -15,6 +16,7 @@ export const SHARED = "editor.shared";
 export const NO_CHOICE = "";
 
 const ELSE = "+else";
+const LONGEST_LIST = 10;
 const FIELD_TYPES: InputType[] = ["choice", "variable", "function", "code", "comment"];
 
 export function isField(input: InputDefinition): boolean {
@@ -89,9 +91,53 @@ function toBlockly(definition: BlockDefinition, showOptional: boolean): object {
   return json;
 }
 
-function literal(type: string, output: string | null, args0: object): object {
-  return { type, message0: "%1", args0: [args0], output, style: "logic", extensions: ["category_logic"] };
+function literal(type: string, category: string, output: string | null, args0: object): object {
+  return { type, message0: "%1", args0: [args0], output, style: category, extensions: [`category_${category}`] };
 }
+
+export function itemInput(index: number): string {
+  return `item${index}`;
+}
+
+type ListBlock = Blockly.Block & { items: number; resize(items: number, filled: boolean): void };
+
+/** A list value. Its dropdown sets the number of items. */
+const LIST_BLOCK = {
+  items: 0,
+
+  init(this: ListBlock): void {
+    // A file can hold a longer list than the menu offers.
+    const sizes = (): [string, string][] =>
+      Array.from({ length: Math.max(LONGEST_LIST, this.items) + 1 }, (_, size) => [String(size), String(size)]);
+    const size = new Blockly.FieldDropdown(sizes, (value: string) => {
+      this.resize(Number(value), true);
+      return undefined;
+    });
+    this.appendDummyInput().appendField("list with").appendField(size, "size").appendField("items");
+    this.setOutput(true, "list");
+    this.setInputsInline(true);
+    this.setStyle("list");
+    Blockly.Extensions.apply("category_list", this, false);
+  },
+
+  resize(this: ListBlock, items: number, filled: boolean): void {
+    while (this.items > items) this.removeInput(itemInput(--this.items));
+    while (this.items < items) {
+      const input = this.appendValueInput(itemInput(this.items++));
+      if (filled) input.connection?.setShadowState({ type: NUMBER, fields: { value: 0 } });
+    }
+  },
+
+  saveExtraState(this: ListBlock): object {
+    return { items: this.items };
+  },
+
+  loadExtraState(this: ListBlock, state: { items: number }): void {
+    this.resize(state.items, false);
+    (this.getField("size") as Blockly.FieldDropdown).getOptions(false);
+    this.setFieldValue(String(state.items), "size");
+  },
+};
 
 export function defineBlocks(): void {
   registerFieldMultilineInput();
@@ -106,10 +152,10 @@ export function defineBlocks(): void {
     if (definition.bodies?.some((body) => body.optional)) blocks.push(toBlockly(definition, true));
   }
   blocks.push(
-    literal(NUMBER, "number", { type: "field_number", name: "value", value: 0 }),
-    literal(TEXT, "text", { type: "field_input", name: "value", text: "" }),
-    literal(BOOLEAN, "boolean", { type: "field_dropdown", name: "value", options: [["true", "true"], ["false", "false"]] }),
-    literal(JSON_VALUE, null, { type: "field_label_serializable", name: "value", text: "" }),
+    literal(NUMBER, "math", "number", { type: "field_number", name: "value", value: 0 }),
+    literal(TEXT, "text", "text", { type: "field_input", name: "value", text: "" }),
+    literal(BOOLEAN, "logic", "boolean", { type: "field_dropdown", name: "value", options: [["true", "true"], ["false", "false"]] }),
+    literal(JSON_VALUE, "list", null, { type: "field_label_serializable", name: "value", text: "" }),
     {
       type: SHARED,
       message0: "shared %1 starts at %2",
@@ -118,9 +164,10 @@ export function defineBlocks(): void {
         { type: "input_value", name: "value" },
       ],
       inputsInline: true,
-      style: "logic",
-      extensions: ["category_logic"],
+      style: "variable",
+      extensions: ["category_variable"],
     }
   );
   Blockly.defineBlocksWithJsonArray(blocks);
+  Blockly.Blocks[LIST] = LIST_BLOCK;
 }

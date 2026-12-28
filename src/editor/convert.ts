@@ -7,7 +7,9 @@ import {
   bodyInput,
   definitionId,
   isField,
+  itemInput,
   JSON_VALUE,
+  LIST,
   NO_CHOICE,
   NUMBER,
   SHARED,
@@ -58,8 +60,14 @@ export function defaultShadow(input: InputDefinition): State | undefined {
   return undefined;
 }
 
+export function listState(items: InputValue[]): State {
+  const inputs = Object.fromEntries(items.map((item, i) => [itemInput(i), valueState(item, { type: "any" }) ?? {}]));
+  return { type: LIST, extraState: { items: items.length }, inputs };
+}
+
 function valueState(value: InputValue, input: InputDefinition): { shadow?: State; block?: State } | undefined {
   if (value === null) return undefined;
+  if (Array.isArray(value) && input.type !== "color") return { shadow: defaultShadow(input), block: listState(value) };
   if (isLiteral(value)) return { shadow: literalState(value) };
   return { shadow: defaultShadow(input), block: blockState(value as Block) };
 }
@@ -181,6 +189,11 @@ class Reader {
     if (block.type === TEXT) return String(value);
     if (block.type === BOOLEAN) return value === "true";
     if (block.type === JSON_VALUE) return JSON.parse(String(value)) as InputValue;
+    if (block.type === LIST) {
+      this.blocks.set(path, block.id);
+      const items = block.inputList.filter((input) => input.connection);
+      return items.map((input, i) => this.value(input.connection?.targetBlock() ?? null, `${path}[${i}]`));
+    }
     return this.block(block, path);
   }
 

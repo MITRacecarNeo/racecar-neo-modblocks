@@ -18,6 +18,7 @@ import { addCategoryStyles, currentTheme } from "./theme";
 import { MAX_INSTANCES, toolbox } from "./toolbox";
 
 const LOOSE = "This block is not in a stack.";
+const NAME_LENGTH = 30;
 
 function element<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
@@ -53,11 +54,11 @@ function setStatus(state: "ready" | "error", text: string): void {
   statusLine.textContent = `${state === "ready" ? "\u2713" : "\u2715"} ${text}`;
 }
 
-/** The words of a block before its first input. */
+/** The words of a block before its first input, or the start of its text. */
 function blockName(blockId: string | undefined): string {
   const block = blockId ? workspace.getBlockById(blockId) : null;
   const label = block ? (DEFINITIONS.blocks.get(definitionId(block.type))?.label ?? "") : "";
-  return (label.split(/[{:]/)[0] as string).trim() || "value";
+  return (label.split(/[{:]/)[0] as string).trim() || block?.toString(NAME_LENGTH) || "value";
 }
 
 function showProblem(problem: Problem, blockId: string | undefined): HTMLLIElement {
