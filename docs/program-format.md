@@ -10,6 +10,7 @@ does not depend on any editor. Format version: 1.
 - [Input Values](#input-values)
 - [Names](#names)
 - [Problems](#problems)
+- [Python to Blocks](#python-to-blocks)
 - [Shared Test Cases](#shared-test-cases)
 
 ## File Fields
@@ -19,6 +20,7 @@ does not depend on any editor. Format version: 1.
   "format": "racecar-neo-modblocks",
   "version": 1,
   "library": "v0.9.3-bot",
+  "python": "import math",
   "variables": [{"name": "count", "value": 0}],
   "program": {
     "start": [],
@@ -34,6 +36,7 @@ does not depend on any editor. Format version: 1.
 | --------------------- | -------- | -------------------------------------------------- |
 | `format`, `version`   | Yes      | Identify the format; other versions are refused    |
 | `library`             | Yes      | racecar-neo-library tag the program was made for   |
+| `python`              | No       | Code written at the top of the file, for code that has no block |
 | `variables`           | Yes      | Variables shared by every stack, with start values |
 | `program.start`       | Yes      | Stack for `start()`                                |
 | `program.update`      | Yes      | Stack for `update()`                               |
@@ -43,7 +46,7 @@ does not depend on any editor. Format version: 1.
 
 Unknown fields are refused.
 
-`layout` keys are `start`, `update`, `update_slow`, `functions.<name>`, and
+`layout` keys are `python`, `start`, `update`, `update_slow`, `functions.<name>`, and
 `variables.<name>`.
 
 ## Blocks
@@ -111,6 +114,28 @@ Codes: `bad_choice`, `bad_connection`, `bad_format`, `bad_library`, `bad_name`,
 
 Limits apply to literal numbers only. A variable's value is not known until the
 program runs.
+
+## Python to Blocks
+
+The converter also turns a Python file into a saved program:
+
+```bash
+node build/cli.js program.py -o program.blocks.json
+```
+
+It accepts files that the generator wrote. It then generates Python from the new
+program and compares every line. When a line differs, the file is refused:
+
+```
+line 11: Blocks cannot show this line. [no_block]
+```
+
+- Code inside a stack that has no block goes into a `python.code` or
+  `python.expression` block.
+- Code before the imports of the library goes into `python`.
+- The file does not hold `layout`, so the editor places the stacks.
+- A file that is not Python is refused with the code `bad_python`. For a bracket that
+  never closes, the line is the one with the bracket.
 
 ## Shared Test Cases
 

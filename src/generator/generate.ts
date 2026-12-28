@@ -49,10 +49,10 @@ class Generator {
     const sections: string[][] = [["rc = racecar_core.create_racecar()"]];
     const helpers = [...this.definitions.helpers.values()].filter((helper) => this.helpers.has(helper.name));
     const isFunction = (lines: string[]): boolean => (lines[0] ?? "").startsWith("def ");
-    const top = sections[0] as string[];
-    for (const helper of helpers.filter((entry) => !isFunction(entry.python))) top.push("", ...helper.python);
-    if (this.file.variables.length > 0) top.push("");
-    for (const variable of this.file.variables) top.push(`${variable.name} = ${this.value(variable.value)}`);
+    const setup = sections[0] as string[];
+    for (const helper of helpers.filter((entry) => !isFunction(entry.python))) setup.push("", ...helper.python);
+    if (this.file.variables.length > 0) setup.push("");
+    for (const variable of this.file.variables) setup.push(`${variable.name} = ${this.value(variable.value)}`);
     for (const helper of helpers.filter((entry) => isFunction(entry.python))) sections.push(helper.python);
     sections.push(...stacks);
     sections.push([
@@ -62,9 +62,11 @@ class Generator {
     ]);
     const code = sections.map((lines) => lines.join("\n")).join("\n\n\n") + "\n";
     const imports = ["import racecar_core"];
-    if (/\brc_utils\./.test(code)) imports.push(OPTIONAL_IMPORTS.rc_utils);
-    if (/\bcv\./.test(code)) imports.unshift(OPTIONAL_IMPORTS.cv, "");
-    return `${imports.join("\n")}\n\n${code}`;
+    const top = this.file.python?.replace(/\r\n?/g, "\n").trimEnd();
+    const uses = (name: keyof typeof OPTIONAL_IMPORTS): boolean => new RegExp(`\\b${name}\\.`).test(`${top}\n${code}`);
+    if (uses("rc_utils")) imports.push(OPTIONAL_IMPORTS.rc_utils);
+    if (uses("cv")) imports.unshift(OPTIONAL_IMPORTS.cv, "");
+    return `${top ? `${top}\n\n` : ""}${imports.join("\n")}\n\n${code}`;
   }
 
   private stack(event: string, blocks: Block[], inputs: Record<string, string> = {}): string[] {

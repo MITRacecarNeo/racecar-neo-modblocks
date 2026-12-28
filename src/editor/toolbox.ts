@@ -1,7 +1,7 @@
 import * as Blockly from "blockly/core";
 
 import { BlockDefinition, InputValue } from "../generator/types";
-import { blockType, BOOLEAN, isField, NUMBER, SHARED, TEXT } from "./blocks";
+import { blockType, BOOLEAN, isField, NUMBER, PYTHON, SHARED, TEXT } from "./blocks";
 import { defaultShadow, listState } from "./convert";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
 
@@ -21,7 +21,7 @@ const EDITOR_BLOCKS: Record<string, object[]> = {
   math: [{ kind: "block", type: NUMBER }],
   variable: [{ kind: "block", type: SHARED, inputs: { value: { shadow: { type: NUMBER } } } }],
   list: [listState([]), listState([0, 0, 0])].map((state) => ({ kind: "block", ...state })),
-  text: [{ kind: "block", type: TEXT }],
+  text: [TEXT, PYTHON].map((type) => ({ kind: "block", type })),
 };
 
 export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
@@ -50,4 +50,4 @@ export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
 }
 
 /** Blocks a program can hold only once. */
-export const MAX_INSTANCES = { "event.start": 1, "event.update": 1, "event.update_slow": 1 };
+export const MAX_INSTANCES = { "event.start": 1, "event.update": 1, "event.update_slow": 1, [PYTHON]: 1 };
