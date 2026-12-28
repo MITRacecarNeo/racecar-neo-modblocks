@@ -235,5 +235,84 @@
       "sim",
       "car"
     ]
+  },
+  {
+    "id": "math.limit",
+    "kind": "value",
+    "category": "math",
+    "label": "{value} limited from {low} to {high}",
+    "inputs": {
+      "value": {
+        "type": "number",
+        "default": 0
+      },
+      "low": {
+        "type": "number",
+        "default": -1
+      },
+      "high": {
+        "type": "number",
+        "default": 1
+      }
+    },
+    "python": "rc_utils.clamp({value}, {low}, {high})",
+    "returns": "number",
+    "whole": "inputs",
+    "api": [
+      "racecar_utils.clamp"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "math.rescale",
+    "kind": "value",
+    "category": "math",
+    "label": "rescale {value} from {old_low} to {old_high} into {new_low} to {new_high}, {limit}",
+    "inputs": {
+      "value": {
+        "type": "number",
+        "default": 0
+      },
+      "old_low": {
+        "type": "number",
+        "default": 0
+      },
+      "old_high": {
+        "type": "number",
+        "default": 640
+      },
+      "new_low": {
+        "type": "number",
+        "default": -1
+      },
+      "new_high": {
+        "type": "number",
+        "default": 1
+      },
+      "limit": {
+        "type": "choice",
+        "options": [
+          "limited",
+          "not limited"
+        ],
+        "python": {
+          "limited": "True",
+          "not limited": "False"
+        },
+        "default": "limited"
+      }
+    },
+    "python": "rc_utils.remap_range({value}, {old_low}, {old_high}, {new_low}, {new_high}, {limit})",
+    "returns": "number",
+    "api": [
+      "racecar_utils.remap_range"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
   }
 ]

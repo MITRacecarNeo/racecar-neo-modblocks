@@ -16,8 +16,8 @@ on the racecar-neo-library standard.
 ## Overview
 
 Students connect visual blocks, and each block maps to a Python function call.
-The result is a Python program for the simulator or the car. The converter to
-Python and a test editor are implemented for Lab D.
+The result is a Python program for the simulator or the car. The repository
+holds the blocks, the converter to Python, and a test editor.
 
 - Block rules: [docs/block-standard.md](docs/block-standard.md)
 - Saved file format: [docs/program-format.md](docs/program-format.md)
@@ -92,6 +92,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: data processing blocks for images, contours, depth, AR markers, and lidar.
 - Added: comparison, math, variable, and list blocks.
 - Added: gamepad and sensor blocks.
 - Added: Lab D scoring in RacecarSim, with step times that complete all four obstacles.

@@ -56,11 +56,14 @@ class Controller:
 
 
 class Camera:
+    def __init__(self) -> None:
+        self.off = False
+
     def get_color_image(self) -> Any:
-        return np.full((sensors.HEIGHT, sensors.WIDTH, 3), sensors.COLOR, np.uint8)
+        return None if self.off else sensors.color_image()
 
     def get_depth_image(self) -> Any:
-        return np.full((sensors.HEIGHT, sensors.WIDTH), sensors.DEPTH, np.float32)
+        return sensors.depth_image()
 
     def get_width(self) -> int:
         return sensors.WIDTH
@@ -214,14 +217,16 @@ def load(source: str) -> tuple[FakeCar, dict[str, Any]]:
     module = types.ModuleType("racecar_core")
     module.create_racecar = lambda: car  # type: ignore[attr-defined]
     names: dict[str, Any] = {"__name__": "__main__"}
-    previous = sys.modules.get("racecar_core")
-    sys.modules["racecar_core"] = module
+    modules = {"racecar_core": module, "racecar_utils": library_module("racecar_utils")}
+    previous = {name: sys.modules.get(name) for name in modules}
+    sys.modules.update(modules)
     try:
         exec(compile(source, "program.py", "exec"), names)
     finally:
-        if previous is None:
-            del sys.modules["racecar_core"]
-        else:
-            sys.modules["racecar_core"] = previous
+        for name, original in previous.items():
+            if original is None:
+                del sys.modules[name]
+            else:
+                sys.modules[name] = original
     assert car.running
     return car, names

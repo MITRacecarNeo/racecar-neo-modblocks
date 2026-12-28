@@ -3,6 +3,11 @@ import { isBlock, validate, ValidateOptions } from "./validate";
 
 const INDENT = "    ";
 const EMPTY_SLOT = "_____";
+/** Imports that a program gets when its code uses the name. */
+const OPTIONAL_IMPORTS = {
+  cv: "import cv2 as cv",
+  rc_utils: "import racecar_utils as rc_utils",
+};
 const NEGATIVE_NUMBER_ORDER = 8;
 const HIGHEST_ORDER = 9;
 
@@ -40,7 +45,7 @@ class Generator {
     stacks.push(this.stack("event.start", start), this.stack("event.update", update));
     if (updateSlow) stacks.push(this.stack("event.update_slow", updateSlow));
 
-    const sections: string[][] = [["import racecar_core", "", "rc = racecar_core.create_racecar()"]];
+    const sections: string[][] = [["rc = racecar_core.create_racecar()"]];
     const helpers = [...this.definitions.helpers.values()].filter((helper) => this.helpers.has(helper.name));
     const isFunction = (lines: string[]): boolean => (lines[0] ?? "").startsWith("def ");
     const top = sections[0] as string[];
@@ -54,7 +59,11 @@ class Generator {
       `${INDENT}rc.set_start_update(start, update${updateSlow ? ", update_slow" : ""})`,
       `${INDENT}rc.go()`,
     ]);
-    return sections.map((lines) => lines.join("\n")).join("\n\n\n") + "\n";
+    const code = sections.map((lines) => lines.join("\n")).join("\n\n\n") + "\n";
+    const imports = ["import racecar_core"];
+    if (/\brc_utils\./.test(code)) imports.push(OPTIONAL_IMPORTS.rc_utils);
+    if (/\bcv\./.test(code)) imports.unshift(OPTIONAL_IMPORTS.cv, "");
+    return `${imports.join("\n")}\n\n${code}`;
   }
 
   private stack(event: string, blocks: Block[], inputs: Record<string, string> = {}): string[] {

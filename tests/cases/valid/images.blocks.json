@@ -1,0 +1,834 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [
+    {
+      "name": "BLUE",
+      "value": 0
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "BLUE",
+          "value": {
+            "block": "contours.range",
+            "inputs": {
+              "hue_min": 90,
+              "hue_max": 120,
+              "saturation_min": 50,
+              "saturation_max": 255,
+              "value_min": 50,
+              "value_max": 255
+            }
+          }
+        }
+      },
+      {
+        "block": "text.print_color",
+        "inputs": {
+          "text": "ready",
+          "color": "green"
+        }
+      },
+      {
+        "block": "text.print_warning",
+        "inputs": {
+          "text": "low battery"
+        }
+      },
+      {
+        "block": "text.print_error",
+        "inputs": {
+          "text": "no image"
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "text.color",
+            "inputs": {
+              "text": "blue",
+              "color": "blue"
+            }
+          }
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "functions.run",
+        "inputs": {
+          "name": "find_box"
+        }
+      },
+      {
+        "block": "functions.run",
+        "inputs": {
+          "name": "find_near"
+        }
+      },
+      {
+        "block": "functions.run",
+        "inputs": {
+          "name": "find_markers"
+        }
+      },
+      {
+        "block": "functions.run",
+        "inputs": {
+          "name": "find_objects"
+        }
+      },
+      {
+        "block": "functions.run",
+        "inputs": {
+          "name": "find_walls"
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "find_box",
+        "body": [
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "image",
+              "value": {
+                "block": "camera.color_image"
+              }
+            }
+          },
+          {
+            "block": "logic.if",
+            "inputs": {
+              "condition": {
+                "block": "images.found",
+                "inputs": {
+                  "thing": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "image"
+                    }
+                  }
+                }
+              }
+            },
+            "bodies": {
+              "do": [
+                {
+                  "block": "variables.set",
+                  "inputs": {
+                    "name": "contour",
+                    "value": {
+                      "block": "contours.largest",
+                      "inputs": {
+                        "contours": {
+                          "block": "contours.find",
+                          "inputs": {
+                            "color": {
+                              "block": "variables.get",
+                              "inputs": {
+                                "name": "BLUE"
+                              }
+                            },
+                            "image": {
+                              "block": "images.crop",
+                              "inputs": {
+                                "image": {
+                                  "block": "variables.get",
+                                  "inputs": {
+                                    "name": "image"
+                                  }
+                                },
+                                "top": 0,
+                                "bottom": 480,
+                                "left": 240,
+                                "right": 640
+                              }
+                            }
+                          }
+                        },
+                        "area": 30
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "logic.if",
+                  "inputs": {
+                    "condition": {
+                      "block": "images.found",
+                      "inputs": {
+                        "thing": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "contour"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "bodies": {
+                    "do": [
+                      {
+                        "block": "text.print",
+                        "inputs": {
+                          "text": {
+                            "block": "contours.center",
+                            "inputs": {
+                              "part": "row",
+                              "contour": {
+                                "block": "variables.get",
+                                "inputs": {
+                                  "name": "contour"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "block": "text.print",
+                        "inputs": {
+                          "text": {
+                            "block": "contours.center",
+                            "inputs": {
+                              "part": "column",
+                              "contour": {
+                                "block": "variables.get",
+                                "inputs": {
+                                  "name": "contour"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "block": "text.print",
+                        "inputs": {
+                          "text": {
+                            "block": "contours.area",
+                            "inputs": {
+                              "contour": {
+                                "block": "variables.get",
+                                "inputs": {
+                                  "name": "contour"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "block": "variables.set",
+                        "inputs": {
+                          "name": "floor",
+                          "value": {
+                            "block": "images.crop",
+                            "inputs": {
+                              "image": {
+                                "block": "variables.get",
+                                "inputs": {
+                                  "name": "image"
+                                }
+                              },
+                              "top": 0,
+                              "bottom": 480,
+                              "left": 240,
+                              "right": 640
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "block": "contours.draw",
+                        "inputs": {
+                          "contour": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "contour"
+                            }
+                          },
+                          "image": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "floor"
+                            }
+                          },
+                          "color": "light blue"
+                        }
+                      },
+                      {
+                        "block": "images.draw_dot",
+                        "inputs": {
+                          "image": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "floor"
+                            }
+                          },
+                          "row": {
+                            "block": "contours.center",
+                            "inputs": {
+                              "part": "row",
+                              "contour": {
+                                "block": "variables.get",
+                                "inputs": {
+                                  "name": "contour"
+                                }
+                              }
+                            }
+                          },
+                          "column": {
+                            "block": "contours.center",
+                            "inputs": {
+                              "part": "column",
+                              "contour": {
+                                "block": "variables.get",
+                                "inputs": {
+                                  "name": "contour"
+                                }
+                              }
+                            }
+                          },
+                          "color": "red",
+                          "radius": 4
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "images.beside",
+                      "inputs": {
+                        "left": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "image"
+                          }
+                        },
+                        "right": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "image"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "images.above",
+                      "inputs": {
+                        "top": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "image"
+                          }
+                        },
+                        "bottom": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "image"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "images.found",
+                      "inputs": {
+                        "thing": {
+                          "block": "contours.largest",
+                          "inputs": {
+                            "contours": {
+                              "block": "contours.find",
+                              "inputs": {
+                                "color": {
+                                  "block": "contours.range",
+                                  "inputs": {
+                                    "hue_min": 40,
+                                    "hue_max": 80,
+                                    "saturation_min": 50,
+                                    "saturation_max": 255,
+                                    "value_min": 50,
+                                    "value_max": 255
+                                  }
+                                },
+                                "image": {
+                                  "block": "variables.get",
+                                  "inputs": {
+                                    "name": "image"
+                                  }
+                                }
+                              }
+                            },
+                            "area": 30
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "find_near",
+        "body": [
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "depth",
+              "value": {
+                "block": "camera.depth_image"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "depth.center",
+                "inputs": {
+                  "depth": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "depth"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "depth.pixel",
+                "inputs": {
+                  "row": 0,
+                  "column": 639,
+                  "depth": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "depth"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "depth.closest",
+                "inputs": {
+                  "part": "row",
+                  "depth": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "depth"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "depth.closest",
+                "inputs": {
+                  "part": "column",
+                  "depth": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "depth"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "depth.colors",
+                "inputs": {
+                  "depth": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "depth"
+                    }
+                  },
+                  "range": 1000
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "find_markers",
+        "body": [
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "image",
+              "value": {
+                "block": "camera.color_image"
+              }
+            }
+          },
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "markers",
+              "value": {
+                "block": "markers.find",
+                "inputs": {
+                  "image": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "image"
+                    }
+                  },
+                  "size": "6x6"
+                }
+              }
+            }
+          },
+          {
+            "block": "lists.for_each",
+            "inputs": {
+              "name": "marker",
+              "list": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "markers"
+                }
+              }
+            },
+            "bodies": {
+              "do": [
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "markers.id",
+                      "inputs": {
+                        "marker": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "marker"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "markers.orientation",
+                      "inputs": {
+                        "marker": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "marker"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "markers.corner",
+                      "inputs": {
+                        "part": "row",
+                        "corner": "bottom right",
+                        "marker": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "marker"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "markers.corner",
+                      "inputs": {
+                        "part": "column",
+                        "corner": "bottom right",
+                        "marker": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "marker"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "markers.detect_color",
+                  "inputs": {
+                    "color": {
+                      "block": "contours.range",
+                      "inputs": {
+                        "hue_min": 170,
+                        "hue_max": 10,
+                        "saturation_min": 100,
+                        "saturation_max": 255,
+                        "value_min": 100,
+                        "value_max": 255
+                      }
+                    },
+                    "name": "red",
+                    "marker": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "marker"
+                      }
+                    },
+                    "image": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "image"
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "markers.color",
+                      "inputs": {
+                        "marker": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "marker"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "block": "markers.draw",
+            "inputs": {
+              "markers": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "markers"
+                }
+              },
+              "image": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "image"
+                }
+              },
+              "color": "green"
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "lists.length",
+                "inputs": {
+                  "list": {
+                    "block": "markers.find",
+                    "inputs": {
+                      "image": {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "image"
+                        }
+                      },
+                      "size": "5x5"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "find_objects",
+        "body": [
+          {
+            "block": "lists.for_each",
+            "inputs": {
+              "name": "object",
+              "list": {
+                "block": "vision.detections"
+              }
+            },
+            "bodies": {
+              "do": [
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "objects.name",
+                      "inputs": {
+                        "object": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "objects.part",
+                      "inputs": {
+                        "part": "score",
+                        "object": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "objects.part",
+                      "inputs": {
+                        "part": "center column",
+                        "object": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "find_walls",
+        "body": [
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "scan",
+              "value": {
+                "block": "lidar.samples"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "lidar.distance",
+                "inputs": {
+                  "angle": 90,
+                  "scan": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "scan"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "lidar.closest",
+                "inputs": {
+                  "part": "distance (cm)",
+                  "from": 90,
+                  "to": 180,
+                  "scan": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "scan"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "lidar.closest",
+                "inputs": {
+                  "part": "angle (degrees)",
+                  "from": 90,
+                  "to": 180,
+                  "scan": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "scan"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

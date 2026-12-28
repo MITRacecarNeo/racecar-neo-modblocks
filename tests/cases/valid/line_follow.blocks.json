@@ -1,0 +1,223 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [
+    {
+      "name": "LINE",
+      "value": 0
+    },
+    {
+      "name": "angle",
+      "value": 0
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "drive.stop"
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "LINE",
+          "value": {
+            "block": "contours.range",
+            "inputs": {
+              "hue_min": 90,
+              "hue_max": 120,
+              "saturation_min": 50,
+              "saturation_max": 255,
+              "value_min": 50,
+              "value_max": 255
+            }
+          }
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "angle",
+          "value": 0
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "image",
+          "value": {
+            "block": "camera.color_image"
+          }
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "images.found",
+            "inputs": {
+              "thing": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "image"
+                }
+              }
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "floor",
+                "value": {
+                  "block": "images.crop",
+                  "inputs": {
+                    "image": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "image"
+                      }
+                    },
+                    "top": 180,
+                    "bottom": 480,
+                    "left": 0,
+                    "right": 640
+                  }
+                }
+              }
+            },
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "contour",
+                "value": {
+                  "block": "contours.largest",
+                  "inputs": {
+                    "contours": {
+                      "block": "contours.find",
+                      "inputs": {
+                        "color": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "LINE"
+                          }
+                        },
+                        "image": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "floor"
+                          }
+                        }
+                      }
+                    },
+                    "area": 30
+                  }
+                }
+              }
+            },
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "images.found",
+                  "inputs": {
+                    "thing": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "contour"
+                      }
+                    }
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "variables.set",
+                    "inputs": {
+                      "name": "angle",
+                      "value": {
+                        "block": "math.rescale",
+                        "inputs": {
+                          "value": {
+                            "block": "contours.center",
+                            "inputs": {
+                              "part": "column",
+                              "contour": {
+                                "block": "variables.get",
+                                "inputs": {
+                                  "name": "contour"
+                                }
+                              }
+                            }
+                          },
+                          "old_low": 0,
+                          "old_high": 640,
+                          "new_low": -1,
+                          "new_high": 1,
+                          "limit": "limited"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "speed",
+          "value": {
+            "block": "math.limit",
+            "inputs": {
+              "value": {
+                "block": "math.subtract",
+                "inputs": {
+                  "a": {
+                    "block": "controller.trigger",
+                    "inputs": {
+                      "trigger": "right"
+                    }
+                  },
+                  "b": {
+                    "block": "controller.trigger",
+                    "inputs": {
+                      "trigger": "left"
+                    }
+                  }
+                }
+              },
+              "low": -1,
+              "high": 1
+            }
+          }
+        }
+      },
+      {
+        "block": "drive.set",
+        "inputs": {
+          "speed": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "speed"
+            }
+          },
+          "angle": {
+            "block": "variables.get",
+            "inputs": {
+              "name": "angle"
+            }
+          }
+        }
+      }
+    ],
+    "functions": []
+  }
+}

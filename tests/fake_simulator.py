@@ -7,8 +7,8 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+import cv2 as cv
 import fake_sensors as sensors
-import numpy as np
 from fake_car import FRAME, Button
 from modblocks import LIBRARY, ROOT
 
@@ -17,13 +17,11 @@ SEND_NEXT, GET_DELTA_TIME, SET_SPEED_ANGLE = 6, 10, 22
 GET_COLOR_IMAGE, GET_DEPTH_IMAGE, GET_LIDAR_SAMPLES = 12, 13, 26
 IS_DOWN, WAS_PRESSED, WAS_RELEASED, GET_TRIGGER, GET_JOYSTICK = range(16, 21)
 # The simulator sends the color image as red, green, blue, and alpha in 32 packets.
-COLOR_IMAGE = bytes((*sensors.COLOR[::-1], 255)) * (sensors.WIDTH * sensors.HEIGHT)
+COLOR_IMAGE = cv.cvtColor(sensors.color_image(), cv.COLOR_BGR2RGBA).tobytes()
 PACKETS = 32
-# The depth image has an eighth of the width and height.
-DEPTH_SIZE = sensors.WIDTH * sensors.HEIGHT // 64
 READINGS = {
     GET_DELTA_TIME: struct.pack("f", FRAME),
-    GET_DEPTH_IMAGE: np.full(DEPTH_SIZE, sensors.DEPTH, np.float32).tobytes(),
+    GET_DEPTH_IMAGE: sensors.small_depth_image().tobytes(),
     GET_LIDAR_SAMPLES: sensors.SCAN.tobytes(),
     27: struct.pack("fff", *sensors.ACCELERATION),
     28: struct.pack("fff", *sensors.ANGULAR_VELOCITY),

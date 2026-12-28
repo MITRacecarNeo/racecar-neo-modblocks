@@ -3,7 +3,7 @@
 export type Kind = "event" | "statement" | "container" | "value";
 
 /** Types a value block can return and a value input can accept. */
-export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "any";
+export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "range" | "marker" | "object" | "any";
 
 export type InputType = ValueType | "choice" | "variable" | "function" | "code" | "comment";
 

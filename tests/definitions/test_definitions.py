@@ -26,16 +26,20 @@ HELPERS = load_helpers()
 CATEGORIES = json.loads((DEFINITIONS / "categories.json").read_text(encoding="utf-8"))
 NO_BLOCKS = json.loads((DEFINITIONS / "no_blocks.json").read_text(encoding="utf-8"))
 # Library modules with a block, or a reason for none, for every function.
-COVERED_MODULES = ["camera", "controller", "lidar", "physics", "slam", "vision"]
-# Functions of these modules that control the car; their blocks do not exist yet.
-PENDING = {"slam.Slam.save_map"}
+COVERED_MODULES = ["camera", "controller", "lidar", "physics", "racecar_utils", "slam", "vision"]
+# Blocks for these do not exist yet: one saves a map, one draws on the dot matrix.
+PENDING = {"slam.Slam.save_map", "racecar_utils.pixelate_image"}
 KINDS = {"event", "statement", "container", "value"}
 
 
-def library_class(module: str, name: str) -> ast.ClassDef:
+def library_tree(module: str) -> ast.Module:
     path = LIBRARY / f"{module}.py"
     assert path.exists(), "Run: python scripts/fetch_library.py"
-    tree = ast.parse(path.read_text(encoding="utf-8"))
+    return ast.parse(path.read_text(encoding="utf-8"))
+
+
+def library_class(module: str, name: str) -> ast.ClassDef:
+    tree = library_tree(module)
     return next(n for n in ast.walk(tree) if isinstance(n, ast.ClassDef) and n.name == name)
 
 
@@ -88,19 +92,24 @@ def test_helper(helper: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize("api", sorted({api for b in BLOCKS for api in b.get("api", [])}))
 def test_library_has_call(api: str) -> None:
-    parameters(*api.split("."))
+    module, *names = api.split(".")
+    if len(names) == 2:
+        parameters(module, *names)
+    else:
+        functions = [n.name for n in library_tree(module).body if isinstance(n, ast.FunctionDef)]
+        assert names[0] in functions
 
 
 def test_rc_calls_are_declared() -> None:
     sources = {helper["name"]: "\n".join(helper["python"]) for helper in HELPERS}
     for block in BLOCKS:
         code = [block.get("python", "")] + [sources[name] for name in block.get("helpers", [])]
-        called = set(re.findall(r"\brc\.(?:\w+\.)?(\w+)\(", "\n".join(code)))
+        called = set(re.findall(r"\brc(?:_utils)?\.(?:\w+\.)?(\w+)\(", "\n".join(code)))
         assert called <= {api.rsplit(".", 1)[-1] for api in block.get("api", [])}
 
 
 def public_functions(module: str) -> set[str]:
-    tree = ast.parse((LIBRARY / f"{module}.py").read_text(encoding="utf-8"))
+    tree = library_tree(module)
     functions = {f"{module}.{n.name}" for n in tree.body if isinstance(n, ast.FunctionDef)}
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
@@ -130,6 +139,20 @@ def test_code_with_an_operator_has_an_order() -> None:
             assert ("order" in block) == (loose or block["id"] == "python.expression")
 
 
+def enum_names(module: str, name: str) -> set[str]:
+    body = library_class(module, name).body
+    targets = [t for n in body if isinstance(n, ast.Assign) for t in n.targets]
+    return {t.id for t in targets if isinstance(t, ast.Name)}
+
+
+def test_colors_match_library() -> None:
+    for block in BLOCKS:
+        if "color" in block["inputs"] and block["inputs"]["color"]["type"] == "choice":
+            name = "TerminalColor" if "TerminalColor" in block["python"] else "ColorBGR"
+            colors = block["inputs"]["color"]["python"].values()
+            assert set(colors) == enum_names("racecar_utils", name)
+
+
 def test_choice_code_covers_every_option() -> None:
     for block in BLOCKS:
         for choice in block["inputs"].values():
@@ -155,7 +178,8 @@ def test_controller_names_match_library(name: str, field: str, fake: type[IntEnu
     choices = [b["inputs"][field] for b in BLOCKS if field in b["inputs"]]
     assert choices
     for choice in choices:
-        assert choice["options"] == names == [member.name for member in fake]
+        code = list(choice.get("python", {}).values()) or choice["options"]
+        assert code == names == [member.name for member in fake]
 
 
 @pytest.mark.parametrize(

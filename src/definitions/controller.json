@@ -101,10 +101,14 @@
       "trigger": {
         "type": "choice",
         "options": [
-          "LEFT",
-          "RIGHT"
+          "left",
+          "right"
         ],
-        "default": "LEFT"
+        "python": {
+          "left": "LEFT",
+          "right": "RIGHT"
+        },
+        "default": "left"
       }
     },
     "python": "rc.controller.get_trigger(rc.controller.Trigger.{trigger})",
@@ -126,10 +130,14 @@
       "joystick": {
         "type": "choice",
         "options": [
-          "LEFT",
-          "RIGHT"
+          "left",
+          "right"
         ],
-        "default": "LEFT"
+        "python": {
+          "left": "LEFT",
+          "right": "RIGHT"
+        },
+        "default": "left"
       },
       "axis": {
         "type": "choice",

@@ -1,4 +1,4 @@
-import { Block, BlockDefinition, Definitions, InputDefinition, Problem } from "./types";
+import { Block, BlockDefinition, Definitions, InputDefinition, InputType, Problem } from "./types";
 
 const FORMAT = "racecar-neo-modblocks";
 const VERSION = 1;
@@ -9,9 +9,24 @@ const RESERVED = new Set(
   (
     "False None True and as assert async await break class continue def del elif else except finally for from " +
     "global if import in is lambda nonlocal not or pass raise return try while with yield " +
-    "rc racecar_core start update update_slow print range len abs min max round _ _____ __name__"
+    "rc rc_utils racecar_core racecar_utils cv cv2 start update update_slow print range len abs min max round _ _____ __name__"
   ).split(" ")
 );
+
+/** What each type of slot takes, as shown to students. */
+const SLOT_NEEDS: Partial<Record<InputType, string>> = {
+  number: "a number",
+  boolean: "true or false",
+  text: "text",
+  color: "a color",
+  list: "a list",
+  image: "an image",
+  contour: "a contour",
+  range: "a color range",
+  marker: "a marker",
+  object: "an object",
+  any: "a value",
+};
 
 type Json = Record<string, unknown>;
 
@@ -52,7 +67,7 @@ class Validator {
 
   private checkNewName(name: unknown, path: string): name is string {
     if (typeof name !== "string" || !NAME.test(name)) {
-      this.report(path, "bad_name", "A name uses letters, digits, and underscores, and does not start with a digit.");
+      this.report(path, "bad_name", "Use only letters, digits, and underscores. Start with a letter or an underscore.");
       return false;
     }
     if (this.helpers.has(name)) {
@@ -146,7 +161,7 @@ class Validator {
         this.globals.add(variable.name);
       }
       if (isObject(variable.value)) {
-        this.report(`${path}.value`, "bad_value", "A starting value cannot be a block.");
+        this.report(`${path}.value`, "bad_value", "A starting value cannot contain a block.");
       } else {
         this.checkValue(variable.value, { type: "any" }, `${path}.value`, null);
       }
@@ -285,9 +300,9 @@ class Validator {
       if (!definition) return;
       const fits = input.type === "any" || definition.returns === "any" || definition.returns === input.type;
       if (definition.kind !== "value" || !fits) {
-        this.report(path, "bad_connection", `Block "${definition.id}" does not fit a ${input.type} input.`);
+        this.report(path, "bad_connection", `Block "${definition.id}" does not fit. This slot needs ${SLOT_NEEDS[input.type]}.`);
       } else if (input.integer && !this.isWhole(value)) {
-        this.report(path, "bad_value", "This input needs a whole number. Round this value.");
+        this.report(path, "bad_value", "This slot needs a whole number. Round this value.");
       }
       return;
     }
@@ -316,7 +331,7 @@ class Validator {
       value.forEach((item: unknown, i) => this.checkValue(item, { type: "any" }, `${path}[${i}]`, stack));
       return;
     }
-    this.report(path, "bad_value", `This input needs a ${input.type} value.`);
+    this.report(path, "bad_value", `This slot needs ${SLOT_NEEDS[input.type]}.`);
   }
 
   /** A code block may set names, so a stack that holds one is not checked. */
@@ -324,7 +339,7 @@ class Validator {
     if (stack.hasCode) return;
     for (const { name, path } of stack.gets) {
       if (!stack.sets.has(name) && !this.globals.has(name)) {
-        this.report(path, "unknown_variable", `Variable "${name}" is not set in this stack.`);
+        this.report(path, "unknown_variable", `Set "${name}" in this stack first.`);
       }
     }
   }

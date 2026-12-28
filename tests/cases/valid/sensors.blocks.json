@@ -542,7 +542,7 @@
               "text": {
                 "block": "controller.trigger",
                 "inputs": {
-                  "trigger": "LEFT"
+                  "trigger": "left"
                 }
               }
             }
@@ -553,7 +553,7 @@
               "text": {
                 "block": "controller.trigger",
                 "inputs": {
-                  "trigger": "RIGHT"
+                  "trigger": "right"
                 }
               }
             }
@@ -564,7 +564,7 @@
               "text": {
                 "block": "controller.joystick",
                 "inputs": {
-                  "joystick": "LEFT",
+                  "joystick": "left",
                   "axis": "x"
                 }
               }
@@ -576,7 +576,7 @@
               "text": {
                 "block": "controller.joystick",
                 "inputs": {
-                  "joystick": "LEFT",
+                  "joystick": "left",
                   "axis": "y"
                 }
               }
@@ -588,7 +588,7 @@
               "text": {
                 "block": "controller.joystick",
                 "inputs": {
-                  "joystick": "RIGHT",
+                  "joystick": "right",
                   "axis": "x"
                 }
               }
@@ -600,7 +600,7 @@
               "text": {
                 "block": "controller.joystick",
                 "inputs": {
-                  "joystick": "RIGHT",
+                  "joystick": "right",
                   "axis": "y"
                 }
               }
