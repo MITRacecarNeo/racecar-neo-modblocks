@@ -22,7 +22,133 @@
     },
     "python": "rc.controller.was_pressed(rc.controller.Button.{button})",
     "returns": "boolean",
-    "api": "controller.Controller.was_pressed",
+    "api": [
+      "controller.Controller.was_pressed"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "controller.is_down",
+    "kind": "value",
+    "category": "gamepad",
+    "label": "button {button} held",
+    "inputs": {
+      "button": {
+        "type": "choice",
+        "options": [
+          "A",
+          "B",
+          "X",
+          "Y",
+          "LB",
+          "RB",
+          "LJOY",
+          "RJOY"
+        ],
+        "default": "A"
+      }
+    },
+    "python": "rc.controller.is_down(rc.controller.Button.{button})",
+    "returns": "boolean",
+    "api": [
+      "controller.Controller.is_down"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "controller.was_released",
+    "kind": "value",
+    "category": "gamepad",
+    "label": "button {button} released",
+    "inputs": {
+      "button": {
+        "type": "choice",
+        "options": [
+          "A",
+          "B",
+          "X",
+          "Y",
+          "LB",
+          "RB",
+          "LJOY",
+          "RJOY"
+        ],
+        "default": "A"
+      }
+    },
+    "python": "rc.controller.was_released(rc.controller.Button.{button})",
+    "returns": "boolean",
+    "api": [
+      "controller.Controller.was_released"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "controller.trigger",
+    "kind": "value",
+    "category": "gamepad",
+    "label": "{trigger} trigger",
+    "inputs": {
+      "trigger": {
+        "type": "choice",
+        "options": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "default": "LEFT"
+      }
+    },
+    "python": "rc.controller.get_trigger(rc.controller.Trigger.{trigger})",
+    "returns": "number",
+    "api": [
+      "controller.Controller.get_trigger"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "controller.joystick",
+    "kind": "value",
+    "category": "gamepad",
+    "label": "{joystick} joystick {axis}",
+    "inputs": {
+      "joystick": {
+        "type": "choice",
+        "options": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "default": "LEFT"
+      },
+      "axis": {
+        "type": "choice",
+        "options": [
+          "x",
+          "y"
+        ],
+        "python": {
+          "x": "0",
+          "y": "1"
+        },
+        "default": "x"
+      }
+    },
+    "python": "rc.controller.get_joystick(rc.controller.Joystick.{joystick})[{axis}]",
+    "returns": "number",
+    "api": [
+      "controller.Controller.get_joystick"
+    ],
     "support": [
       "sim",
       "car"

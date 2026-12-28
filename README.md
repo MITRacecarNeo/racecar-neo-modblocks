@@ -47,6 +47,9 @@ Test editor, opened in the browser:
 npm run editor
 ```
 
+In Windows PowerShell, use `npm.cmd` in place of `npm` if running scripts is
+disabled.
+
 Converter:
 
 ```bash
@@ -89,6 +92,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: gamepad and sensor blocks.
 - Added: Lab D scoring in RacecarSim, with step times that complete all four obstacles.
 - Added: initial scaffold.
 - Added: draft block standard.

@@ -88,3 +88,42 @@ four scored Lab D scenes once.
 
 The Lab D blocks complete all four obstacles in this simulator version. The step
 times are tuned to the simulated car. A real car needs its own.
+
+---
+
+## Sensor Blocks - 2026-12-27
+
+### Setup
+
+Windows 11, RacecarSim v2.9.6, Python 3.9, racecar-neo-library `v0.9.3-bot`
+(29770be). No car.
+
+### Method
+
+- `python scripts/check.py`. `tests/cases/valid/sensors.blocks.json` uses every new
+  block. It runs on the fake car, and on the real library with a fake simulator.
+- RacecarSim: the same program for one run of the four Lab D scenes. A second
+  program read the motion and gamepad blocks once per second while the car stood,
+  drove straight at speed 0.5, turned left, and stopped.
+
+### Observations
+
+- pytest: 186 passed, 0 failed, 0 skipped.
+- The camera, depth, and lidar blocks gave full-size data in RacecarSim.
+
+| Reading in RacecarSim | Standing | Driving at 0.5 |
+| --- | --- | --- |
+| Measured speed | 0 m/s | 0.51 to 0.53 m/s |
+| Acceleration up | 9.79 to 9.86 m/s^2 | 9.80 to 9.91 m/s^2 |
+| Magnetic field up | -47 uT | -47 uT |
+| Battery current | 2.5 A | 5.5 to 5.7 A |
+
+- Yaw rate in the left turn: 0.75 rad/s.
+- The first frame of a scene read 2.5 m/s^2 up and a magnetic field of 0.
+- The map and detection blocks gave their empty values, and the program kept
+  running.
+
+### Conclusion
+
+The sensor blocks read the simulated car. The map, detection, and RC transmitter
+blocks have run only against fake data and still need a car.

@@ -17,8 +17,13 @@ function entry(definition: BlockDefinition, showOptional: boolean): object {
 export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
   const contents = CATEGORIES.map((category) => {
     const blocks: object[] = [];
+    let group: string | undefined;
     for (const definition of DEFINITIONS.blocks.values()) {
       if (definition.category !== category.id) continue;
+      if (definition.group && definition.group !== group) {
+        group = definition.group;
+        blocks.push({ kind: "label", text: group });
+      }
       blocks.push(entry(definition, false));
       if (definition.bodies?.some((body) => body.optional)) blocks.push(entry(definition, true));
     }

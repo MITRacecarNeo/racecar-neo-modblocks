@@ -14,6 +14,8 @@ export interface InputDefinition {
   integer?: boolean;
   unit?: string;
   options?: string[];
+  /** Python text of each option, when it is not the option itself. */
+  python?: Record<string, string>;
   multiline?: boolean;
   default?: unknown;
 }
@@ -29,14 +31,16 @@ export interface BlockDefinition {
   id: string;
   kind: Kind;
   category: string;
+  /** Heading above the block in the toolbox. */
+  group?: string;
   label: string;
   inputs: Record<string, InputDefinition>;
   python?: string;
   bodies?: BodyDefinition[];
   returns?: ValueType;
   helpers?: string[];
-  /** Library method the block calls, as module.Class.method. */
-  api?: string;
+  /** Library methods the block calls, as module.Class.method. */
+  api?: string[];
   support: ("sim" | "car")[];
 }
 

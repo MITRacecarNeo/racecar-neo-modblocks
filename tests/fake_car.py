@@ -1,10 +1,15 @@
 """Stand-in for racecar_core that runs a generated program frame by frame."""
 
+import importlib.util
 import sys
 import types
 from enum import IntEnum
 from itertools import groupby
 from typing import Any, Callable, Optional
+
+import fake_sensors as sensors
+import numpy as np
+from modblocks import LIBRARY
 
 FRAME = 1 / 60
 
@@ -20,14 +25,130 @@ class Button(IntEnum):
     RJOY = 7
 
 
+class Side(IntEnum):
+    LEFT = 0
+    RIGHT = 1
+
+
 class Controller:
     Button = Button
+    Trigger = Side
+    Joystick = Side
 
     def __init__(self) -> None:
-        self.pressed: set[IntEnum] = set()
+        self.held: set[IntEnum] = set()
+        self.last_held: set[IntEnum] = set()
+
+    def is_down(self, button: IntEnum) -> bool:
+        return button in self.held
 
     def was_pressed(self, button: IntEnum) -> bool:
-        return button in self.pressed
+        return button in self.held - self.last_held
+
+    def was_released(self, button: IntEnum) -> bool:
+        return button in self.last_held - self.held
+
+    def get_trigger(self, trigger: IntEnum) -> float:
+        return sensors.TRIGGERS[trigger]
+
+    def get_joystick(self, joystick: IntEnum) -> tuple[float, float]:
+        return sensors.JOYSTICKS[joystick]
+
+
+class Camera:
+    def get_color_image(self) -> Any:
+        return np.full((sensors.HEIGHT, sensors.WIDTH, 3), sensors.COLOR, np.uint8)
+
+    def get_depth_image(self) -> Any:
+        return np.full((sensors.HEIGHT, sensors.WIDTH), sensors.DEPTH, np.float32)
+
+    def get_width(self) -> int:
+        return sensors.WIDTH
+
+    def get_height(self) -> int:
+        return sensors.HEIGHT
+
+    def get_max_range(self) -> float:
+        return sensors.MAX_RANGE
+
+
+class Lidar:
+    def get_samples(self) -> Any:
+        return sensors.SCAN.copy()
+
+    def get_num_samples(self) -> int:
+        return sensors.SAMPLES
+
+
+class Physics:
+    def get_linear_acceleration(self) -> Any:
+        return np.array(sensors.ACCELERATION)
+
+    def get_angular_velocity(self) -> Any:
+        return np.array(sensors.ANGULAR_VELOCITY)
+
+    def get_magnetic_field(self) -> Any:
+        return np.array(sensors.MAGNETIC_FIELD)
+
+    def get_encoder_speed(self) -> float:
+        return sensors.SPEED
+
+    def get_battery_voltage(self) -> float:
+        return sensors.VOLTAGE
+
+    def get_battery_current(self) -> float:
+        return sensors.CURRENT
+
+    def get_rc_channels(self) -> Any:
+        return np.arange(8) / 8
+
+
+def library_module(name: str) -> Any:
+    """An interface module of the pinned library, for the data classes it defines."""
+    spec = importlib.util.spec_from_file_location(f"library_{name}", LIBRARY / f"{name}.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class Vision:
+    def __init__(self) -> None:
+        self.detections = [library_module("vision").Detection("cone", 0.9, (320, 240, 40, 60))]
+
+    def get_detections(self) -> list[Any]:
+        return self.detections
+
+
+class Slam:
+    """A 2 m by 1 m map with its corner at 0, 0; free except for a wall at x 1 m."""
+
+    def __init__(self) -> None:
+        data = np.zeros((10, 20), np.int8)
+        data[:, 10] = 100
+        self.map: Any = library_module("slam").OccupancyMap(20, 10, 0.1, (0.0, 0.0), data)
+        self.pose: Optional[tuple[float, float, float]] = (0.55, 0.25, 90.0)
+
+    def turn_off(self) -> None:
+        self.map = self.pose = None
+
+    def get_mode(self) -> str:
+        return "localization" if self.map else "off"
+
+    def get_map_name(self) -> str:
+        return "hallway" if self.map else ""
+
+    def is_localized(self) -> bool:
+        return self.pose is not None
+
+    def get_pose(self) -> Optional[tuple[float, float, float]]:
+        return self.pose
+
+    def get_map(self) -> Any:
+        return self.map
+
+    def get_save_status(self) -> str:
+        return "saved" if self.map else ""
 
 
 class Drive:
@@ -47,6 +168,11 @@ class FakeCar:
     def __init__(self) -> None:
         self.controller = Controller()
         self.drive = Drive()
+        self.camera = Camera()
+        self.lidar = Lidar()
+        self.physics = Physics()
+        self.vision = Vision()
+        self.slam = Slam()
         self.log: list[tuple[float, float]] = []
         self.start: Callable[[], None] = lambda: None
         self.update: Callable[[], None] = lambda: None
@@ -69,10 +195,12 @@ class FakeCar:
         self.start()
 
     def frames(self, count: int, press: Optional[Button] = None) -> None:
-        """Run frames; press is held down as a new press for the first one only."""
+        """Run frames; press is held down for the first one only."""
+        self.controller.last_held = set()
         for i in range(count):
-            self.controller.pressed = {press} if press is not None and i == 0 else set()
+            self.controller.held = {press} if press is not None and i == 0 else set()
             self.update()
+            self.controller.last_held = self.controller.held
             self.log.append(self.drive.command)
 
     def steps(self) -> list[tuple[float, float, float]]:

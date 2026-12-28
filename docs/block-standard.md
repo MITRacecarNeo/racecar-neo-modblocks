@@ -9,6 +9,7 @@ Status: draft. Target library: racecar-neo-library `v0.9.3-bot`.
 - [Block Definition Format](#block-definition-format)
 - [Block Colors](#block-colors)
 - [Lab D Block Set](#lab-d-block-set)
+- [Gamepad and Sensor Blocks](#gamepad-and-sensor-blocks)
 - [Generated Program](#generated-program)
 - [Simulator and Car Support](#simulator-and-car-support)
 
@@ -73,13 +74,17 @@ One JSON object per block, in `src/definitions/`:
 | `id`       | Permanent name, `group.action`; saved programs refer to it       |
 | `kind`     | Row of the Block Model table                                     |
 | `label`    | Text on the block; `{name}` marks an input                       |
+| `group`    | Heading above the block in the toolbox                           |
 | `inputs`   | Type, limits, default, and unit of each input                    |
 | `python`   | Code template                                                    |
 | `bodies`   | Stacks inside a container, each with its own code template       |
 | `returns`  | Value type of a value block                                      |
-| `api`      | Library method the block uses; tests check that it exists        |
+| `api`      | Library methods the block uses; tests check that they exist      |
 | `helpers`  | Support code the generator adds to the program once              |
 | `support`  | Where the block has an effect: `sim`, `car`, or both             |
+
+A `choice` input lists its `options`. Its `python` map gives the code for each
+option when that is not the option itself, such as `forward` for `0`.
 
 A released `id` is never renamed or reused.
 
@@ -90,6 +95,7 @@ A released `id` is never renamed or reused.
 | Events           | `event`    | `#505166` | `#FFFFFF` | 7.75:1 |
 | Driving          | `drive`    | `#A01936` | `#FFFFFF` | 7.82:1 |
 | Gamepad          | `gamepad`  | `#F49A4B` | `#231F20` | 7.43:1 |
+| Sensors          | `sensor`   | `#19686C` | `#FFFFFF` | 6.49:1 |
 | Logic and values | `logic`    | `#E3E3EB` | `#231F20` | 12.77:1 |
 
 `src/definitions/categories.json` holds these values and the icons. Text contrast
@@ -121,6 +127,63 @@ optional `else` stack.
 
 `set` and its value block name a tuned number, such as `STRAIGHT_TIME`. The name
 is local to its stack unless the program lists it as shared.
+
+## Gamepad and Sensor Blocks
+
+All of these are `value` blocks. "Car" means that the simulator gives an empty or
+fixed value.
+
+| Block                         | Returns | Works On | Library Function                        |
+| ----------------------------- | ------- | -------- | --------------------------------------- |
+| button (button) held          | boolean | Both     | `Controller.is_down`                    |
+| button (button) released      | boolean | Both     | `Controller.was_released`               |
+| (trigger) trigger             | number  | Both     | `Controller.get_trigger`                |
+| (joystick) joystick (axis)    | number  | Both     | `Controller.get_joystick`               |
+| color image                   | image   | Both     | `Camera.get_color_image`                |
+| depth image (cm)              | image   | Both     | `Camera.get_depth_image`                |
+| image width (pixels)          | number  | Both     | `Camera.get_width`                      |
+| image height (pixels)         | number  | Both     | `Camera.get_height`                     |
+| depth camera range (cm)       | number  | Both     | `Camera.get_max_range`                  |
+| detected objects              | list    | Car      | `Vision.get_detections`                 |
+| lidar scan (cm)               | list    | Both     | `Lidar.get_samples`                     |
+| lidar scan size               | number  | Both     | `Lidar.get_num_samples`                 |
+| measured speed (m/s)          | number  | Both     | `Physics.get_encoder_speed`             |
+| acceleration (axis) (m/s^2)   | number  | Both     | `Physics.get_linear_acceleration`       |
+| turn rate (axis) (rad/s)      | number  | Both     | `Physics.get_angular_velocity`          |
+| magnetic field (axis) (T)     | number  | Both     | `Physics.get_magnetic_field`            |
+| battery voltage (V)           | number  | Both     | `Physics.get_battery_voltage`           |
+| battery current (A)           | number  | Both     | `Physics.get_battery_current`           |
+| RC transmitter (channel)      | number  | Car      | `Physics.get_rc_channels`               |
+| frame time (s)                | number  | Both     | `Racecar.get_delta_time`                |
+| map mode                      | text    | Car      | `Slam.get_mode`                         |
+| map name                      | text    | Car      | `Slam.get_map_name`                     |
+| map position is known         | boolean | Car      | `Slam.is_localized`                     |
+| map position (part)           | number  | Car      | `Slam.get_pose`                         |
+| map at x (x) y (y) is (state) | boolean | Car      | `Slam.get_map`, `OccupancyMap.value_at` |
+| map save status               | text    | Car      | `Slam.get_save_status`                  |
+
+- Vector readings pick one direction: `forward`, `left`, or `up`, and `yaw`,
+  `pitch`, or `roll`. Yaw is positive in a left turn.
+- `map position` gives `x` and `y` in meters and `heading` in degrees. It gives 0
+  when the car has no position, so check `map position is known` first.
+- `map at` is true for `unknown` when there is no map.
+- In the first frame of a simulator scene, the acceleration and the magnetic
+  field are not settled yet.
+
+`src/definitions/no_blocks.json` lists each library function without a block, and
+the reason:
+
+| Library Function                 | Reason                                                                 |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `Camera.get_color_image_async`   | Reads outside start and update; for Jupyter Notebook only              |
+| `Camera.get_depth_image_async`   | Reads outside start and update; for Jupyter Notebook only              |
+| `Lidar.get_samples_async`        | Reads outside start and update; for Jupyter Notebook only              |
+| `Vision.get_detections_async`    | Reads outside start and update; for Jupyter Notebook only              |
+| `Slam.get_pose_async`            | Reads outside start and update; for Jupyter Notebook only              |
+| `Camera.get_color_image_no_copy` | Same picture as get_color_image, but drawing on it changes later reads |
+| `OccupancyMap.to_cell`           | Row and column of the map array; map blocks use meters                 |
+| `OccupancyMap.to_point`          | Row and column of the map array; map blocks use meters                 |
+| `heading_degrees`                | Conversion inside the library; get_pose already gives degrees          |
 
 ## Generated Program
 

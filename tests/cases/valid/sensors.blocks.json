@@ -1,0 +1,613 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [],
+  "program": {
+    "start": [
+      {
+        "block": "drive.stop"
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "camera.width"
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "camera.height"
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "camera.max_range"
+          }
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "lidar.num_samples"
+          }
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "A"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "functions.run",
+              "inputs": {
+                "name": "print_camera"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "B"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "functions.run",
+              "inputs": {
+                "name": "print_motion"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "X"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "functions.run",
+              "inputs": {
+                "name": "print_map"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.is_down",
+            "inputs": {
+              "button": "Y"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "functions.run",
+              "inputs": {
+                "name": "print_gamepad"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_released",
+            "inputs": {
+              "button": "Y"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": "Y released"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "print_camera",
+        "body": [
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "camera.color_image"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "camera.depth_image"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "vision.detections"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "lidar.samples"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "print_motion",
+        "body": [
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.speed"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.acceleration",
+                "inputs": {
+                  "axis": "forward"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.acceleration",
+                "inputs": {
+                  "axis": "left"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.acceleration",
+                "inputs": {
+                  "axis": "up"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.angular_velocity",
+                "inputs": {
+                  "axis": "yaw"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.angular_velocity",
+                "inputs": {
+                  "axis": "pitch"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.angular_velocity",
+                "inputs": {
+                  "axis": "roll"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.magnetic_field",
+                "inputs": {
+                  "axis": "forward"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.magnetic_field",
+                "inputs": {
+                  "axis": "left"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.magnetic_field",
+                "inputs": {
+                  "axis": "up"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.battery_voltage"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.battery_current"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "racecar.delta_time"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.rc_channel",
+                "inputs": {
+                  "channel": "right stick x"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.rc_channel",
+                "inputs": {
+                  "channel": "right stick y"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.rc_channel",
+                "inputs": {
+                  "channel": "left stick y"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.rc_channel",
+                "inputs": {
+                  "channel": "left stick x"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.rc_channel",
+                "inputs": {
+                  "channel": "switch A"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.rc_channel",
+                "inputs": {
+                  "channel": "switch B"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.rc_channel",
+                "inputs": {
+                  "channel": "switch C"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "physics.rc_channel",
+                "inputs": {
+                  "channel": "switch D"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "print_map",
+        "body": [
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "slam.mode"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "slam.map_name"
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "slam.save_status"
+              }
+            }
+          },
+          {
+            "block": "logic.if",
+            "inputs": {
+              "condition": {
+                "block": "slam.is_localized"
+              }
+            },
+            "bodies": {
+              "do": [
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "slam.position",
+                      "inputs": {
+                        "part": "x"
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "slam.position",
+                      "inputs": {
+                        "part": "y"
+                      }
+                    }
+                  }
+                },
+                {
+                  "block": "text.print",
+                  "inputs": {
+                    "text": {
+                      "block": "slam.position",
+                      "inputs": {
+                        "part": "heading"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "slam.map_is",
+                "inputs": {
+                  "x": {
+                    "block": "slam.position",
+                    "inputs": {
+                      "part": "x"
+                    }
+                  },
+                  "y": {
+                    "block": "slam.position",
+                    "inputs": {
+                      "part": "y"
+                    }
+                  },
+                  "state": "free"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "slam.map_is",
+                "inputs": {
+                  "x": 1,
+                  "y": 0.5,
+                  "state": "wall"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "slam.map_is",
+                "inputs": {
+                  "x": -50,
+                  "y": 0,
+                  "state": "unknown"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "print_gamepad",
+        "body": [
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "controller.trigger",
+                "inputs": {
+                  "trigger": "LEFT"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "controller.trigger",
+                "inputs": {
+                  "trigger": "RIGHT"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "controller.joystick",
+                "inputs": {
+                  "joystick": "LEFT",
+                  "axis": "x"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "controller.joystick",
+                "inputs": {
+                  "joystick": "LEFT",
+                  "axis": "y"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "controller.joystick",
+                "inputs": {
+                  "joystick": "RIGHT",
+                  "axis": "x"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "controller.joystick",
+                "inputs": {
+                  "joystick": "RIGHT",
+                  "axis": "y"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

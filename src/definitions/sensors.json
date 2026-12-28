@@ -1,0 +1,485 @@
+[
+  {
+    "id": "camera.color_image",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Camera",
+    "label": "color image",
+    "inputs": {},
+    "python": "rc.camera.get_color_image()",
+    "returns": "image",
+    "api": [
+      "camera.Camera.get_color_image"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "camera.depth_image",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Camera",
+    "label": "depth image (cm)",
+    "inputs": {},
+    "python": "rc.camera.get_depth_image()",
+    "returns": "image",
+    "api": [
+      "camera.Camera.get_depth_image"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "camera.width",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Camera",
+    "label": "image width (pixels)",
+    "inputs": {},
+    "python": "rc.camera.get_width()",
+    "returns": "number",
+    "api": [
+      "camera.Camera.get_width"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "camera.height",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Camera",
+    "label": "image height (pixels)",
+    "inputs": {},
+    "python": "rc.camera.get_height()",
+    "returns": "number",
+    "api": [
+      "camera.Camera.get_height"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "camera.max_range",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Camera",
+    "label": "depth camera range (cm)",
+    "inputs": {},
+    "python": "rc.camera.get_max_range()",
+    "returns": "number",
+    "api": [
+      "camera.Camera.get_max_range"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "vision.detections",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Camera",
+    "label": "detected objects",
+    "inputs": {},
+    "python": "rc.vision.get_detections()",
+    "returns": "list",
+    "api": [
+      "vision.Vision.get_detections"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "lidar.samples",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Lidar",
+    "label": "lidar scan (cm)",
+    "inputs": {},
+    "python": "rc.lidar.get_samples()",
+    "returns": "list",
+    "api": [
+      "lidar.Lidar.get_samples"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lidar.num_samples",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Lidar",
+    "label": "lidar scan size",
+    "inputs": {},
+    "python": "rc.lidar.get_num_samples()",
+    "returns": "number",
+    "api": [
+      "lidar.Lidar.get_num_samples"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "physics.speed",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Motion and power",
+    "label": "measured speed (m/s)",
+    "inputs": {},
+    "python": "rc.physics.get_encoder_speed()",
+    "returns": "number",
+    "api": [
+      "physics.Physics.get_encoder_speed"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "physics.acceleration",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Motion and power",
+    "label": "acceleration {axis} (m/s^2)",
+    "inputs": {
+      "axis": {
+        "type": "choice",
+        "options": [
+          "forward",
+          "left",
+          "up"
+        ],
+        "python": {
+          "forward": "0",
+          "left": "1",
+          "up": "2"
+        },
+        "default": "forward"
+      }
+    },
+    "python": "rc.physics.get_linear_acceleration()[{axis}]",
+    "returns": "number",
+    "api": [
+      "physics.Physics.get_linear_acceleration"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "physics.angular_velocity",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Motion and power",
+    "label": "turn rate {axis} (rad/s)",
+    "inputs": {
+      "axis": {
+        "type": "choice",
+        "options": [
+          "yaw",
+          "pitch",
+          "roll"
+        ],
+        "python": {
+          "yaw": "2",
+          "pitch": "1",
+          "roll": "0"
+        },
+        "default": "yaw"
+      }
+    },
+    "python": "rc.physics.get_angular_velocity()[{axis}]",
+    "returns": "number",
+    "api": [
+      "physics.Physics.get_angular_velocity"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "physics.magnetic_field",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Motion and power",
+    "label": "magnetic field {axis} (T)",
+    "inputs": {
+      "axis": {
+        "type": "choice",
+        "options": [
+          "forward",
+          "left",
+          "up"
+        ],
+        "python": {
+          "forward": "0",
+          "left": "1",
+          "up": "2"
+        },
+        "default": "forward"
+      }
+    },
+    "python": "rc.physics.get_magnetic_field()[{axis}]",
+    "returns": "number",
+    "api": [
+      "physics.Physics.get_magnetic_field"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "physics.battery_voltage",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Motion and power",
+    "label": "battery voltage (V)",
+    "inputs": {},
+    "python": "rc.physics.get_battery_voltage()",
+    "returns": "number",
+    "api": [
+      "physics.Physics.get_battery_voltage"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "physics.battery_current",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Motion and power",
+    "label": "battery current (A)",
+    "inputs": {},
+    "python": "rc.physics.get_battery_current()",
+    "returns": "number",
+    "api": [
+      "physics.Physics.get_battery_current"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "physics.rc_channel",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Motion and power",
+    "label": "RC transmitter {channel}",
+    "inputs": {
+      "channel": {
+        "type": "choice",
+        "options": [
+          "right stick x",
+          "right stick y",
+          "left stick y",
+          "left stick x",
+          "switch A",
+          "switch B",
+          "switch C",
+          "switch D"
+        ],
+        "python": {
+          "right stick x": "0",
+          "right stick y": "1",
+          "left stick y": "2",
+          "left stick x": "3",
+          "switch A": "4",
+          "switch B": "5",
+          "switch C": "6",
+          "switch D": "7"
+        },
+        "default": "right stick x"
+      }
+    },
+    "python": "rc.physics.get_rc_channels()[{channel}]",
+    "returns": "number",
+    "api": [
+      "physics.Physics.get_rc_channels"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "racecar.delta_time",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Motion and power",
+    "label": "frame time (s)",
+    "inputs": {},
+    "python": "rc.get_delta_time()",
+    "returns": "number",
+    "api": [
+      "racecar_core.Racecar.get_delta_time"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "slam.mode",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Map",
+    "label": "map mode",
+    "inputs": {},
+    "python": "rc.slam.get_mode()",
+    "returns": "text",
+    "api": [
+      "slam.Slam.get_mode"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "slam.map_name",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Map",
+    "label": "map name",
+    "inputs": {},
+    "python": "rc.slam.get_map_name()",
+    "returns": "text",
+    "api": [
+      "slam.Slam.get_map_name"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "slam.is_localized",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Map",
+    "label": "map position is known",
+    "inputs": {},
+    "python": "rc.slam.is_localized()",
+    "returns": "boolean",
+    "api": [
+      "slam.Slam.is_localized"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "slam.position",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Map",
+    "label": "map position {part}",
+    "inputs": {
+      "part": {
+        "type": "choice",
+        "options": [
+          "x",
+          "y",
+          "heading"
+        ],
+        "python": {
+          "x": "0",
+          "y": "1",
+          "heading": "2"
+        },
+        "default": "x"
+      }
+    },
+    "python": "map_position({part})",
+    "returns": "number",
+    "helpers": [
+      "map_position"
+    ],
+    "api": [
+      "slam.Slam.get_pose"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "slam.map_is",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Map",
+    "label": "map at x {x} y {y} is {state}",
+    "inputs": {
+      "x": {
+        "type": "number",
+        "default": 0,
+        "unit": "m"
+      },
+      "y": {
+        "type": "number",
+        "default": 0,
+        "unit": "m"
+      },
+      "state": {
+        "type": "choice",
+        "options": [
+          "wall",
+          "free",
+          "unknown"
+        ],
+        "python": {
+          "wall": "100",
+          "free": "0",
+          "unknown": "-1"
+        },
+        "default": "wall"
+      }
+    },
+    "python": "map_is({x}, {y}, {state})",
+    "returns": "boolean",
+    "helpers": [
+      "map_is"
+    ],
+    "api": [
+      "slam.Slam.get_map",
+      "slam.OccupancyMap.value_at"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "slam.save_status",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Map",
+    "label": "map save status",
+    "inputs": {},
+    "python": "rc.slam.get_save_status()",
+    "returns": "text",
+    "api": [
+      "slam.Slam.get_save_status"
+    ],
+    "support": [
+      "car"
+    ]
+  }
+]

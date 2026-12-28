@@ -6,7 +6,9 @@
     "label": "stop",
     "inputs": {},
     "python": "rc.drive.stop()",
-    "api": "drive.Drive.stop",
+    "api": [
+      "drive.Drive.stop"
+    ],
     "support": [
       "sim",
       "car"
@@ -71,7 +73,10 @@
     "helpers": [
       "follow_steps"
     ],
-    "api": "drive.Drive.set_speed_angle",
+    "api": [
+      "drive.Drive.set_speed_angle",
+      "racecar_core.Racecar.get_delta_time"
+    ],
     "support": [
       "sim",
       "car"
