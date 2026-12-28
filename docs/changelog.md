@@ -5,8 +5,12 @@ All notable changes to this project. Format: Keep a Changelog
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
 ### Added
 
+- Test editor: **Export picture** saves all blocks as a PNG, in the light theme.
+- `scripts/export_pictures.py`: pictures of many programs in one run.
 - Converter from Python files, exported or hand-written, to saved programs: `src/reader/`.
 - Saved program field `python`, and an editor block for it: code at the top of the file.
 - List of the code that has no block, when a Python file becomes blocks.
