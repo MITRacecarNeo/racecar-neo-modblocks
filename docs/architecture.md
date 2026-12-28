@@ -45,8 +45,11 @@ values, not these blocks.
 | `src/generator/validate.ts` | Problems in a saved program              | Definitions      |
 | `src/generator/generate.ts` | Python from a valid program              | `validate.ts`    |
 | `src/reader/syntax.ts`     | Syntax tree of a Python file              | `@lezer/python`  |
+| `src/reader/literal.ts`    | Values of numbers, text, and other literals | `syntax.ts`    |
+| `src/reader/compare.ts`    | First difference in meaning of two syntax trees | `syntax.ts` |
 | `src/reader/patterns.ts`   | Block definitions as syntax trees         | `syntax.ts`      |
-| `src/reader/read.ts`       | Saved program from Python; compares the result | `patterns.ts`, generator |
+| `src/reader/module.ts`     | Parts of a file: imports, variables, functions, and code at the top | `syntax.ts` |
+| `src/reader/read.ts`       | Saved program from Python; compares the result | `module.ts`, `patterns.ts`, generator |
 | `src/editor/`              | Test editor; blocks built from definitions | Generator, Blockly |
 | `src/cli.ts`               | `modblocks` converter command             | Generator        |
 | `tests/cases/`             | Saved programs with their expected Python |                  |

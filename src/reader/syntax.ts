@@ -1,17 +1,23 @@
-/** Python source to a small syntax tree. Code without a place in it becomes an "other" node. */
+/** Python source to a small syntax tree. A statement without a place in it is "code", an expression is "other". */
 
 import { parser } from "@lezer/python";
 
 import { Problem } from "../generator/types";
+import { literal, stringValue } from "./literal";
 
 /** children of a statement with stacks end with its "body" nodes. */
 export interface Node {
   kind: string;
-  /** A name, an operator, or the source of a literal or an "other" node. */
+  /** A name, an operator, or the source of a literal, "code", or "other" node. */
   text: string;
   children: Node[];
   from: number;
   to: number;
+  /** The place inside parentheses around the node. */
+  inner?: { from: number; to: number };
+  /** For "code": names it gives a value to, and names it needs when it runs. */
+  sets?: string[];
+  uses?: string[];
 }
 
 export interface Comment {
@@ -44,6 +50,10 @@ export function columnOf(source: string, position: number): number {
   return position - (source.lastIndexOf("\n", position - 1) + 1);
 }
 
+export function dedent(text: string, column: number): string {
+  return text.replace(new RegExp(`\\n {${column}}`, "g"), "\n");
+}
+
 /** Precedence of the operators with two sides, from loosest to tightest. */
 const LEVELS = [["or"], ["and"], [], ["in", "not in", "is", "is not", "<", "<=", ">", ">=", "!=", "=="], ["|"], ["^"], ["&"], ["<<", ">>"], ["+", "-"], ["*", "/", "//", "%", "@"], [], ["**"]];
 const NOT = 2;
@@ -59,6 +69,51 @@ function children(tree: Tree): Tree[] {
   const result: Tree[] = [];
   for (let child = tree.firstChild; child; child = child.nextSibling) if (child.name !== "Comment") result.push(child);
   return result;
+}
+
+/** Collects the names that a statement sets, and the names it needs before any function in it is called. */
+function scan(tree: Tree, source: string, sets: Set<string>, uses: Set<string>): void {
+  const text = (part: Tree): string => source.slice(part.from, part.to);
+  const target = (part: Tree): void => {
+    if (part.name === "VariableName") sets.add(text(part));
+    else if (["TupleExpression", "ArrayExpression", "ParenthesizedExpression"].includes(part.name)) children(part).forEach(target);
+    else scan(part, source, sets, uses);
+  };
+  const parts = children(tree);
+  const until = (names: string[]): number => parts.map((part) => names.includes(part.name)).lastIndexOf(true);
+  switch (tree.name) {
+    case "VariableName":
+      uses.add(text(tree));
+      return;
+    case "ScopeStatement":
+    case "LambdaExpression":
+      return;
+    case "ParamList":
+      parts.forEach((part, i) => part.name !== "VariableName" || parts[i - 1]?.name === "AssignOp" ? scan(part, source, sets, uses) : null);
+      return;
+    case "FunctionDefinition":
+    case "ClassDefinition":
+      parts.forEach((part) => {
+        if (part.name === "VariableName") sets.add(text(part));
+        else if (part.name !== "Body") scan(part, source, sets, uses);
+        else if (tree.name === "ClassDefinition") scan(part, source, new Set(), uses);
+      });
+      return;
+    case "AssignStatement":
+    case "ForStatement":
+    case "NamedExpression": {
+      const end = tree.name === "ForStatement" ? parts.findIndex((part) => part.name === "in") : Math.max(until(["AssignOp"]), 1);
+      parts.forEach((part, i) => (i < end ? target(part) : scan(part, source, sets, uses)));
+      return;
+    }
+    case "ImportStatement":
+      parts.forEach(target);
+      return;
+  }
+  parts.forEach((part, i) => {
+    if (parts[i - 1]?.name === "as" || (tree.name === "UpdateStatement" && i === 0)) target(part);
+    scan(part, source, sets, uses);
+  });
 }
 
 class Builder {
@@ -77,8 +132,38 @@ class Builder {
   }
 
   body(tree: Tree): Node {
-    const statements = children(tree).filter((child) => ![":", ";"].includes(child.name));
-    return this.node(tree, "body", "", statements.map((child) => this.statement(child)));
+    const statements = children(tree)
+      .flatMap((child) => (child.name === "StatementGroup" ? children(child) : [child]))
+      .filter((child) => ![":", ";"].includes(child.name));
+    return this.node(tree, "body", "", statements.flatMap((child) => this.assignments(child) ?? [this.statement(child)]));
+  }
+
+  /** a = b = 0 and a, b = 0, 0 as single assignments. Only for literals, where the order has no effect. */
+  private assignments(tree: Tree): Node[] | null {
+    if (tree.name !== "AssignStatement") return null;
+    const groups: Tree[][] = [[]];
+    for (const part of children(tree)) {
+      if (part.name === "AssignOp") groups.push([]);
+      else if (part.name !== ",") groups[groups.length - 1]?.push(part);
+    }
+    const values = groups.pop()?.map((part) => this.expression(part)) ?? [];
+    const single = groups.length === 1 && groups[0]?.length === 1;
+    if (single || values.some((value) => literal(value) === undefined)) return null;
+    if (groups.some((group) => group.length !== values.length || group.some((part) => part.name !== "VariableName"))) return null;
+    // Two lists with one name each would become one shared list.
+    if (groups.length > 1 && values.some((value) => value.kind === "list")) return null;
+    return groups.flatMap((group) => group.map((part, i) => this.node(tree, "assign", "", [this.expression(part), values[i] as Node])));
+  }
+
+  private code(tree: Tree): Node {
+    const sets = new Set<string>();
+    const uses = new Set<string>();
+    scan(tree, this.source, sets, uses);
+    const text = this.text(tree);
+    // A string over several lines changes with its indent, so its statement keeps the source text.
+    const fixed = /("""|''')[^]*\n[^]*\1/.test(text);
+    const code = fixed ? text : dedent(text, columnOf(this.source, tree.from));
+    return { ...this.node(tree, "code", code), sets: [...sets], uses: [...uses] };
   }
 
   private statement(tree: Tree): Node {
@@ -94,6 +179,7 @@ class Builder {
         if (names[0] !== "global") break;
         return this.node(tree, "global", "", parts.filter((part) => part.name === "VariableName").map((part) => this.expression(part)));
       case "AssignStatement":
+        if (names[1] === "TypeDef" && names[0] === "VariableName" && parts.length === 4) parts.splice(1, 1);
         if (parts.length !== 3) break;
         return this.node(tree, "assign", "", [this.expression(at(0)), this.expression(at(2))]);
       case "UpdateStatement":
@@ -105,10 +191,11 @@ class Builder {
         if (names.join(" ").includes("else") || parts.length !== 5 || names[2] !== "in") break;
         return this.node(tree, "for", "", [this.expression(at(1)), this.expression(at(3)), this.body(at(4))]);
       case "FunctionDefinition":
+        if (names[3] === "TypeDef") parts.splice(3, 1);
         if (names[0] !== "def" || parts.length !== 4 || children(at(2)).length !== 2) break;
         return this.node(tree, "function", this.text(at(1)), [this.body(at(3))]);
     }
-    return this.other(tree);
+    return this.code(tree);
   }
 
   /** elif becomes an if inside else, which means the same. */
@@ -118,7 +205,7 @@ class Builder {
     if (keyword?.name === "else") nodes.push(this.body(parts[4] as Tree));
     if (keyword?.name === "elif") {
       const rest = { ...this.condition(tree, parts.slice(3)), from: keyword.from };
-      nodes.push({ kind: "body", text: "elif", children: [rest], from: keyword.from, to: tree.to });
+      nodes.push({ kind: "body", text: "", children: [rest], from: keyword.from, to: tree.to });
     }
     return this.node(tree, "if", "", nodes);
   }
@@ -133,11 +220,20 @@ class Builder {
         return this.node(tree, "number", this.text(tree));
       case "String":
         return this.node(tree, "string", this.text(tree));
+      case "ContinuedString": {
+        const values = parts.map((part) => stringValue(this.text(part)));
+        if (values.includes(null)) return this.other(tree);
+        return this.node(tree, "string", JSON.stringify(values.join("")));
+      }
       case "Boolean":
       case "None":
         return this.node(tree, "constant", this.text(tree));
       case "ParenthesizedExpression":
-        return parts.length === 3 ? { ...this.expression(at(1)), from: tree.from, to: tree.to } : this.other(tree);
+        if (parts.length === 3) {
+          const node = this.expression(at(1));
+          return { ...node, from: tree.from, to: tree.to, inner: node.inner ?? { from: node.from, to: node.to } };
+        }
+        return this.other(tree);
       case "TupleExpression":
       case "ArrayExpression":
         return this.items(tree, tree.name === "TupleExpression" ? "tuple" : "list", parts.slice(1, -1));

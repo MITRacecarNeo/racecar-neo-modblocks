@@ -64,8 +64,9 @@ class Generator {
     const imports = ["import racecar_core"];
     const top = this.file.python?.replace(/\r\n?/g, "\n").trimEnd();
     const uses = (name: keyof typeof OPTIONAL_IMPORTS): boolean => new RegExp(`\\b${name}\\.`).test(`${top}\n${code}`);
-    if (uses("rc_utils")) imports.push(OPTIONAL_IMPORTS.rc_utils);
-    if (uses("cv")) imports.unshift(OPTIONAL_IMPORTS.cv, "");
+    const has = (line: string): boolean => (top ?? "").split("\n").includes(line);
+    if (uses("rc_utils") && !has(OPTIONAL_IMPORTS.rc_utils)) imports.push(OPTIONAL_IMPORTS.rc_utils);
+    if (uses("cv") && !has(OPTIONAL_IMPORTS.cv)) imports.unshift(OPTIONAL_IMPORTS.cv, "");
     return `${top ? `${top}\n\n` : ""}${imports.join("\n")}\n\n${code}`;
   }
 

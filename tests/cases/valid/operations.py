@@ -16,7 +16,7 @@ def start():
     print(numbers.pop(-1))
     print(-4 in numbers)
     print(len(numbers))
-    for number in numbers:
+    for number in list(numbers):
         print(number)
 
 

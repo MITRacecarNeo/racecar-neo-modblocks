@@ -36,7 +36,7 @@ def find_near():
 def find_markers():
     image = rc.camera.get_color_image()
     markers = rc_utils.get_ar_markers(image, marker_type=cv.aruco.DICT_6X6_250)
-    for marker in markers:
+    for marker in list(markers):
         print(marker.get_id())
         print(marker.get_orientation().name)
         print(marker.get_corners()[2][0])
@@ -48,7 +48,7 @@ def find_markers():
 
 
 def find_objects():
-    for object in rc.vision.get_detections():
+    for object in list(rc.vision.get_detections()):
         print(object.class_id)
         print(object.score)
         print(object.bbox[0])

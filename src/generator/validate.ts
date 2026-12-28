@@ -9,7 +9,7 @@ export const RESERVED = new Set(
   (
     "False None True and as assert async await break class continue def del elif else except finally for from " +
     "global if import in is lambda nonlocal not or pass raise return try while with yield " +
-    "rc rc_utils racecar_core racecar_utils cv cv2 start update update_slow print range len str abs min max round _ _____ __name__"
+    "rc rc_utils racecar_core racecar_utils cv cv2 start update update_slow print range len list str abs min max round _ _____ __name__"
   ).split(" ")
 );
 
@@ -94,6 +94,10 @@ class Validator {
     return true;
   }
 
+  private inPython(name: string): boolean {
+    return new RegExp(`\\b${name}\\b`).test(this.python);
+  }
+
   private findHelpers(value: unknown): void {
     if (Array.isArray(value)) value.forEach((item) => this.findHelpers(item));
     if (!isObject(value)) return;
@@ -167,10 +171,11 @@ class Validator {
         }
         this.globals.add(variable.name);
       }
-      if (isObject(variable.value)) {
-        this.report(`${path}.value`, "bad_value", "A starting value cannot contain a block.");
-      } else {
-        this.checkValue(variable.value, { type: "any" }, `${path}.value`, null);
+      const stack: Stack = { path, sets: new Set(), gets: [], runs: [], hasCode: false };
+      this.checkValue(variable.value, { type: "any" }, `${path}.value`, stack);
+      for (const get of stack.gets) {
+        const earlier = variables.slice(0, i).some((other: unknown) => isObject(other) && other.name === get.name);
+        if (!earlier && !this.inPython(get.name)) this.report(get.path, "unknown_variable", `Put "${get.name}" above this variable.`);
       }
     });
   }
@@ -264,8 +269,7 @@ class Validator {
     return definition;
   }
 
-  /** stack is null for a starting value, which holds no blocks. */
-  private checkValue(value: unknown, input: InputDefinition, path: string, stack: Stack | null): void {
+  private checkValue(value: unknown, input: InputDefinition, path: string, stack: Stack): void {
     if (value === null && input.type !== "code" && input.type !== "comment") {
       if (!this.allowEmpty) this.report(path, "empty_slot", "Fill in this empty slot.");
       return;
@@ -289,7 +293,7 @@ class Validator {
       case "code":
         if (typeof value !== "string" || value.trim() === "" || (!input.multiline && /[\r\n]/.test(value))) {
           this.report(path, "bad_value", input.multiline ? "Enter code." : "Enter one line of code.");
-        } else if (stack) stack.hasCode = true;
+        } else stack.hasCode = true;
         return;
       case "comment":
         if (typeof value !== "string") this.report(path, "bad_value", "Enter text.");
@@ -299,12 +303,12 @@ class Validator {
     }
 
     if (isObject(value)) {
-      if (!stack) {
-        this.report(path, "bad_value", "A starting value cannot contain a block.");
-        return;
-      }
       const definition = this.checkBlock(value, path, stack);
       if (!definition) return;
+      // The generator writes support functions below the variables.
+      if (path.startsWith("variables") && definition.helpers) {
+        this.report(path, "bad_value", "A starting value cannot use this block.");
+      }
       const fits = input.type === "any" || definition.returns === "any" || definition.returns === input.type;
       if (definition.kind !== "value" || !fits) {
         this.report(path, "bad_connection", `Block "${definition.id}" does not fit. This slot needs ${SLOT_NEEDS[input.type]}.`);
@@ -316,7 +320,7 @@ class Validator {
     this.checkLiteral(value, input, path, stack);
   }
 
-  private checkLiteral(value: unknown, input: InputDefinition, path: string, stack: Stack | null): void {
+  private checkLiteral(value: unknown, input: InputDefinition, path: string, stack: Stack): void {
     const accepts = (type: string): boolean => input.type === type || input.type === "any";
     if (typeof value === "number" && Number.isFinite(value) && accepts("number")) {
       if (input.integer && !Number.isInteger(value)) this.report(path, "bad_value", "Enter a whole number.");
@@ -345,8 +349,7 @@ class Validator {
   private checkNames(stack: Stack): void {
     if (stack.hasCode) return;
     for (const { name, path } of stack.gets) {
-      const inPython = new RegExp(`\\b${name}\\b`).test(this.python);
-      if (!stack.sets.has(name) && !this.globals.has(name) && !inPython) {
+      if (!stack.sets.has(name) && !this.globals.has(name) && !this.inPython(name)) {
         this.report(path, "unknown_variable", `Set "${name}" in this stack first.`);
       }
     }

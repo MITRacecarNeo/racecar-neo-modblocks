@@ -326,3 +326,77 @@ Windows 11, Node.js 22, Python 3.9, `@lezer/python` 1.1.22, racecar-neo-library
 
 Python that the generator wrote converts to blocks without a change. Python with other
 spacing, comments at the end of a line, or a different file layout is refused.
+
+---
+
+## Hand-Written Python to Blocks - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, `@lezer/python` 1.1.22, racecar-neo-library
+`v0.9.3-bot` (29770be). No simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest, with the browser tests in one process.
+- A hand-written program is converted to blocks and back. Both versions run on the fake car
+  with the same buttons.
+- Each shared Python file is rewritten by Python's own formatter, then converted.
+- Eleven files of the outreach labs are converted twice. The results for seven labs are
+  compared with the originals through Python's own syntax tree.
+
+### Observations
+
+- pytest: 497 passed, 0 failed, 0 skipped (456 without a browser, 41 in the browser).
+- The hand-written program drove and printed the same in both versions.
+- Labs A, B, C, D, F, G, and I, the template, the demo, and the grand prix file converted.
+  The second conversion gave the same blocks.
+- The seven labs kept their meaning. The only new lines give `None` to a variable that
+  `start` sets before any other line reads it.
+- Lines with Python code left: 4 in lab B, 4 in lab C, 3 in lab D, 14 in lab F, 10 in
+  lab G, and 0 in the other files.
+- The lab E template has empty `if` bodies, so it is not valid Python. It was refused with
+  lines 129 and 138.
+
+### Conclusion
+
+Hand-written programs in the lab file structure convert to blocks with the same behavior.
+Labs F and G have the most Python code without a block.
+
+---
+
+## Lab Programs in Both Forms - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, racecar-neo-library `v0.9.3-bot` (29770be),
+RacecarSim v2.9.6. No car.
+
+### Method
+
+- Hand-written programs for labs A to I are converted to blocks, and the blocks to Python.
+- Labs A to C run on the fake car in both forms.
+- Labs D to I run in the simulator's autograder in both forms, at normal speed.
+- Both forms of labs D to I get the same recorded camera, lidar, and motion data. Every
+  command and printed line is compared.
+- ruff, black, mypy, and pytest.
+
+### Observations
+
+- pytest: 498 passed, 0 failed, 0 skipped (457 without a browser, 41 in the browser).
+- Labs D to I: full points in every scene in both forms. Labs H and I repeated this in
+  three runs of the Python form and two of the block form.
+- One run of the Python form of lab D lost 3 points on the spiral while tests ran on the
+  same PC. Two later runs with no other load had full points.
+- Recorded data: the same commands and text on 600 to 1188 frames per lab.
+- Labs A to C drove the same. Lab C prints `1` after conversion where the original
+  prints `1.0`.
+- A comment below an `elif` went into the wrong stack. It now stays with the code around
+  the `if`.
+- Python code left without a block: 4 pieces in lab A, 4 in B, 9 in C, 0 in D, 7 in E,
+  19 in F, 15 in G, 6 in H, and 4 in I.
+
+### Conclusion
+
+The conversion keeps the driving of all nine programs. Labs F and G have the most Python
+code without a block.

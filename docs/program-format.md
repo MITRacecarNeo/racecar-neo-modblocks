@@ -37,7 +37,7 @@ does not depend on any editor. Format version: 1.
 | `format`, `version`   | Yes      | Identify the format; other versions are refused    |
 | `library`             | Yes      | racecar-neo-library tag the program was made for   |
 | `python`              | No       | Code written at the top of the file, for code that has no block |
-| `variables`           | Yes      | Variables shared by every stack, with start values |
+| `variables`           | Yes      | Variables shared by every stack, with starting values |
 | `program.start`       | Yes      | Stack for `start()`                                |
 | `program.update`      | Yes      | Stack for `update()`                               |
 | `program.update_slow` | No       | Stack for `update_slow()`                          |
@@ -96,6 +96,8 @@ slot is then written as `_____`, as in the lab files.
 - A helper name such as `queue` is reserved only in a program with a block that uses
   that helper.
 - A variable belongs to its stack unless `variables` lists it.
+- A starting value can hold value blocks. It uses only variables listed above it, and no
+  block that needs support code.
 - A function cannot run itself, directly or through other functions.
 
 ## Problems
@@ -123,12 +125,33 @@ The converter also turns a Python file into a saved program:
 node build/cli.js program.py -o program.blocks.json
 ```
 
-It accepts files that the generator wrote. It then generates Python from the new
-program and compares every line. When a line differs, the file is refused:
+It accepts files that the generator wrote and hand-written programs with the same
+structure:
+
+- The line `rc = racecar_core.create_racecar()`
+- Shared variables that get a value above the functions, or at the start of `start`. In the
+  second case the starting value is `nothing`.
+- The functions `start` and `update`, and any others without inputs
+- The lines `rc.set_start_update(start, update)` and `rc.go()`
+
+It then generates Python from the new program and compares its meaning with the original.
+A file whose meaning would change is refused, with the line:
 
 ```
 line 11: Blocks cannot show this line. [no_block]
 ```
+
+The new program can differ from the original in ways that do not change what it does:
+
+- Spacing, quotes, type hints, `pass`, docstrings of functions, and number spelling, such
+  as `0.0` for `0`
+- A comment at the end of a line moves above that line. A comment between functions moves to
+  the top of the file, and a comment directly above a function moves into it.
+- Section banners made of `#` lines are dropped.
+- A `for` loop over a list goes through a copy of the list. A loop that changes its own
+  list stays Python code.
+
+Other rules:
 
 - Code inside a stack that has no block goes into a `python.code` or
   `python.expression` block.
@@ -136,6 +159,9 @@ line 11: Blocks cannot show this line. [no_block]
 - The file does not hold `layout`, so the editor places the stacks.
 - A file that is not Python is refused with the code `bad_python`. For a bracket that
   never closes, the line is the one with the bracket.
+- A function that sets a shared variable without a `global` line is refused with the code
+  `local_name`. In Python, that line makes a new variable with the same name.
+- A file without one of the required lines is refused with the code `missing_line`.
 
 ## Shared Test Cases
 
