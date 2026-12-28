@@ -1,0 +1,209 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [],
+  "program": {
+    "start": [
+      {
+        "block": "drive.set_max_speed",
+        "inputs": {
+          "speed": 0.5
+        }
+      },
+      {
+        "block": "event.set_slow_time",
+        "inputs": {
+          "time": 0.5
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "nav.missions"
+          }
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "A"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "nav.go_to",
+              "inputs": {
+                "x": 2,
+                "y": 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "B"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "nav.go_to_facing",
+              "inputs": {
+                "x": 2,
+                "y": 1,
+                "heading": 90
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "X"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "nav.move",
+              "inputs": {
+                "distance": -1
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "Y"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "nav.run_mission",
+              "inputs": {
+                "name": "loop"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "LB"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "nav.cancel"
+            },
+            {
+              "block": "slam.save_map"
+            },
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": {
+                  "block": "slam.save_status"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "drive.set",
+        "inputs": {
+          "speed": 0.5,
+          "angle": 0
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "nav.status_is",
+            "inputs": {
+              "status": "arrived"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "drive.stop"
+            }
+          ]
+        }
+      }
+    ],
+    "update_slow": [
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": [
+            {
+              "block": "nav.status"
+            },
+            {
+              "block": "nav.distance_left"
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "nav.is_active"
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": {
+                  "block": "nav.path"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": []
+  }
+}

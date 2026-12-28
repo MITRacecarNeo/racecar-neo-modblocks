@@ -3,6 +3,7 @@
     "id": "drive.stop",
     "kind": "statement",
     "category": "drive",
+    "group": "Speed and steering",
     "label": "stop",
     "inputs": {},
     "python": "rc.drive.stop()",
@@ -18,6 +19,7 @@
     "id": "drive.set",
     "kind": "statement",
     "category": "drive",
+    "group": "Speed and steering",
     "label": "drive: speed {speed} angle {angle}",
     "inputs": {
       "speed": {
@@ -43,9 +45,33 @@
     ]
   },
   {
+    "id": "drive.set_max_speed",
+    "kind": "statement",
+    "category": "drive",
+    "group": "Speed and steering",
+    "label": "set max speed to {speed}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.25
+      }
+    },
+    "python": "rc.drive.set_max_speed({speed})",
+    "api": [
+      "drive.Drive.set_max_speed"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "steps.clear",
     "kind": "statement",
     "category": "drive",
+    "group": "Drive steps",
     "label": "clear drive steps",
     "inputs": {},
     "python": "queue.clear()",
@@ -61,6 +87,7 @@
     "id": "steps.add",
     "kind": "statement",
     "category": "drive",
+    "group": "Drive steps",
     "label": "add drive step: time {time} speed {speed} angle {angle}",
     "inputs": {
       "time": {
@@ -95,6 +122,7 @@
     "id": "steps.follow",
     "kind": "statement",
     "category": "drive",
+    "group": "Drive steps",
     "label": "follow drive steps",
     "inputs": {},
     "python": "follow_steps()",
@@ -107,6 +135,246 @@
     ],
     "support": [
       "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "nav.go_to",
+    "kind": "statement",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "navigate to x {x} y {y} (m)",
+    "inputs": {
+      "x": {
+        "type": "number",
+        "unit": "m",
+        "default": 0
+      },
+      "y": {
+        "type": "number",
+        "unit": "m",
+        "default": 0
+      }
+    },
+    "python": "rc.nav.go_to({x}, {y})",
+    "api": [
+      "nav.Nav.go_to"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.go_to_facing",
+    "kind": "statement",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "navigate to x {x} y {y} (m) facing {heading} (degrees)",
+    "inputs": {
+      "x": {
+        "type": "number",
+        "unit": "m",
+        "default": 0
+      },
+      "y": {
+        "type": "number",
+        "unit": "m",
+        "default": 0
+      },
+      "heading": {
+        "type": "number",
+        "unit": "degrees",
+        "default": 0
+      }
+    },
+    "python": "rc.nav.go_to({x}, {y}, {heading})",
+    "api": [
+      "nav.Nav.go_to"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.move",
+    "kind": "statement",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "navigate forward {distance} (m)",
+    "inputs": {
+      "distance": {
+        "type": "number",
+        "unit": "m",
+        "default": 1
+      }
+    },
+    "python": "rc.nav.move({distance})",
+    "api": [
+      "nav.Nav.move"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.run_mission",
+    "kind": "statement",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "run mission {name}",
+    "inputs": {
+      "name": {
+        "type": "text",
+        "default": "mission"
+      }
+    },
+    "python": "rc.nav.run_mission({name})",
+    "api": [
+      "nav.Nav.run_mission"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.cancel",
+    "kind": "statement",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "cancel navigation",
+    "inputs": {},
+    "python": "rc.nav.cancel()",
+    "api": [
+      "nav.Nav.cancel"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.is_active",
+    "kind": "value",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "navigation has a goal",
+    "inputs": {},
+    "python": "rc.nav.is_active()",
+    "returns": "boolean",
+    "api": [
+      "nav.Nav.is_active"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.status_is",
+    "kind": "value",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "navigation is {status}",
+    "inputs": {
+      "status": {
+        "type": "choice",
+        "options": [
+          "arrived",
+          "navigating",
+          "waiting",
+          "lost",
+          "paused",
+          "failed",
+          "stalled",
+          "canceled",
+          "idle",
+          "off"
+        ],
+        "python": {
+          "arrived": "rc.nav.ARRIVED",
+          "navigating": "rc.nav.NAVIGATING",
+          "waiting": "rc.nav.WAITING",
+          "lost": "rc.nav.LOST",
+          "paused": "rc.nav.PAUSED",
+          "failed": "rc.nav.FAILED",
+          "stalled": "rc.nav.STALLED",
+          "canceled": "rc.nav.CANCELED",
+          "idle": "rc.nav.IDLE",
+          "off": "rc.nav.OFF"
+        },
+        "default": "arrived"
+      }
+    },
+    "python": "rc.nav.get_status() == {status}",
+    "returns": "boolean",
+    "order": 5,
+    "api": [
+      "nav.Nav.get_status"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.status",
+    "kind": "value",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "navigation status",
+    "inputs": {},
+    "python": "rc.nav.get_status()",
+    "returns": "text",
+    "api": [
+      "nav.Nav.get_status"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.distance_left",
+    "kind": "value",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "distance left to waypoint (m)",
+    "inputs": {},
+    "python": "rc.nav.get_distance_left() or 0",
+    "returns": "number",
+    "order": 2,
+    "api": [
+      "nav.Nav.get_distance_left"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.path",
+    "kind": "value",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "navigation path",
+    "inputs": {},
+    "python": "rc.nav.get_path()",
+    "returns": "list",
+    "api": [
+      "nav.Nav.get_path"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.missions",
+    "kind": "value",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "mission names",
+    "inputs": {},
+    "python": "rc.nav.get_missions()",
+    "returns": "list",
+    "api": [
+      "nav.Nav.get_missions"
+    ],
+    "support": [
       "car"
     ]
   }

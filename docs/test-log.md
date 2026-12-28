@@ -263,3 +263,33 @@ draw the markers on the image. The readings were compared with the saved images.
 The AR marker blocks read ID, orientation, corners, and color from simulator images.
 Detected object blocks have still run only on made-up data. The program does not steer
 by the markers, so it does not complete the lab.
+
+---
+
+## Control Blocks - 2026-12-28
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, racecar-neo-library `v0.9.3-bot` (29770be).
+No simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest, with the browser tests in one process.
+- `control` uses every max speed, slow update time, navigation, and map saving block.
+  It runs on the fake car, and on the real library with a fake simulator.
+- The fake car runs the slow update in the first frame and then at the set time, as the
+  simulator does.
+
+### Observations
+
+- pytest: 410 passed, 0 failed, 0 skipped (371 without a browser, 39 in the browser).
+- A slow update time of 0.5 s gave 2 slow updates in 1 s on the fake car.
+- With the real library in simulator mode, navigation printed one warning, and the
+  program kept driving.
+
+### Conclusion
+
+Every function of the 13 library modules has a block or a listed reason for none. The
+navigation and map saving blocks have not run on a car, and the simulator has no
+navigation.

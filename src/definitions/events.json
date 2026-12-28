@@ -50,5 +50,27 @@
       "sim",
       "car"
     ]
+  },
+  {
+    "id": "event.set_slow_time",
+    "kind": "statement",
+    "category": "event",
+    "label": "set time between slow updates to {time} (s)",
+    "inputs": {
+      "time": {
+        "type": "number",
+        "min": 0,
+        "unit": "s",
+        "default": 1
+      }
+    },
+    "python": "rc.set_update_slow_time({time})",
+    "api": [
+      "racecar_core.Racecar.set_update_slow_time"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
   }
 ]

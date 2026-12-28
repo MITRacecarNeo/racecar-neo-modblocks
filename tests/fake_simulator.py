@@ -14,7 +14,7 @@ from fake_car import FRAME, Button
 from modblocks import LIBRARY, ROOT
 
 CONNECT, START, UPDATE, EXIT, FINISHED = 1, 2, 3, 4, 5
-SEND_NEXT, GET_DELTA_TIME, SET_SPEED_ANGLE = 6, 10, 22
+SEND_NEXT, GET_DELTA_TIME, SET_SPEED_ANGLE, SET_MAX_SPEED = 6, 10, 22, 24
 GET_COLOR_IMAGE, GET_DEPTH_IMAGE, GET_LIDAR_SAMPLES = 12, 13, 26
 SET_MATRIX, SHOW_TEXT, SET_LEDS = 33, 34, 35
 IS_DOWN, WAS_PRESSED, WAS_RELEASED, GET_TRIGGER, GET_JOYSTICK = range(16, 21)
@@ -42,6 +42,7 @@ class FakeSimulator:
     def __init__(self, program: Path) -> None:
         self.log: list[tuple[float, float]] = []
         self.command: tuple[float, float] = (0, 0)
+        self.max_speed = 0.25
         self.matrices: list[Any] = []
         self.texts: list[str] = []
         self.leds: list[list[int]] = []
@@ -122,6 +123,8 @@ class FakeSimulator:
             elif data[0] == SET_SPEED_ANGLE:
                 _, speed, angle = struct.unpack("Bff", data)
                 self.command = (round(speed, 6), round(angle, 6))
+            elif data[0] == SET_MAX_SPEED:
+                self.max_speed = round(struct.unpack("Bf", data)[1], 6)
             elif data[0] == SET_MATRIX:
                 bits = np.unpackbits(np.frombuffer(data[1:], np.uint8))
                 self.matrices.append(bits.reshape(8, 24))

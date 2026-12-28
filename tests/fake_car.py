@@ -131,6 +131,7 @@ class Slam:
         data[:, 10] = 100
         self.map: Any = library_module("slam").OccupancyMap(20, 10, 0.1, (0.0, 0.0), data)
         self.pose: Optional[tuple[float, float, float]] = (0.55, 0.25, 90.0)
+        self.save_status = "saved"
 
     def turn_off(self) -> None:
         self.map = self.pose = None
@@ -150,8 +151,11 @@ class Slam:
     def get_map(self) -> Any:
         return self.map
 
+    def save_map(self) -> None:
+        self.save_status = "saving"
+
     def get_save_status(self) -> str:
-        return "saved" if self.map else ""
+        return self.save_status if self.map else ""
 
 
 class Display:
@@ -232,14 +236,74 @@ class Telemetry:
         self.graphs += 1
 
 
-class Drive:
+class Nav:
+    """Keeps the goals it gets. A test sets the status to end one."""
+
+    OFF = "off"
+    IDLE = "idle"
+    NAVIGATING = "navigating"
+    WAITING = "waiting"
+    LOST = "lost"
+    PAUSED = "paused"
+    ARRIVED = "arrived"
+    FAILED = "failed"
+    STALLED = "stalled"
+    CANCELED = "canceled"
+
     def __init__(self) -> None:
+        self.status = self.IDLE
+        self.goals: list[tuple[Any, ...]] = []
+
+    def _begin(self, *goal: Any) -> bool:
+        if self.is_active():
+            return False
+        self.goals.append(goal)
+        self.status = self.NAVIGATING
+        return True
+
+    def go_to(self, x: float, y: float, heading: Optional[float] = None) -> bool:
+        return self._begin(x, y, heading)
+
+    def move(self, distance: float) -> bool:
+        return self._begin(distance)
+
+    def run_mission(self, name: str) -> bool:
+        return name in self.get_missions() and self._begin(name)
+
+    def get_missions(self) -> list[str]:
+        return ["loop"]
+
+    def cancel(self) -> None:
+        if self.is_active():
+            self.status = self.CANCELED
+
+    def is_active(self) -> bool:
+        return self.status in (self.NAVIGATING, self.WAITING, self.LOST, self.PAUSED)
+
+    def get_status(self) -> str:
+        return self.status
+
+    def get_distance_left(self) -> Optional[float]:
+        return 1.5 if self.is_active() else None
+
+    def get_path(self) -> list[tuple[float, float]]:
+        return [(0.0, 0.0), (2.0, 1.0)] if self.is_active() else []
+
+
+class Drive:
+    def __init__(self, nav: "Nav") -> None:
         self.command: tuple[float, float] = (0, 0)
+        self.max_speed = 0.25
+        self.nav = nav
 
     def set_speed_angle(self, speed: float, angle: float) -> None:
         assert -1.0 <= speed <= 1.0
         assert -1.0 <= angle <= 1.0
-        self.command = (speed, angle)
+        self.command = (0, 0) if self.nav.is_active() else (speed, angle)
+
+    def set_max_speed(self, max_speed: float = 0.25) -> None:
+        assert 0.0 <= max_speed <= 1.0
+        self.max_speed = max_speed
 
     def stop(self) -> None:
         self.set_speed_angle(0, 0)
@@ -248,7 +312,8 @@ class Drive:
 class FakeCar:
     def __init__(self) -> None:
         self.controller = Controller()
-        self.drive = Drive()
+        self.nav = Nav()
+        self.drive = Drive(self.nav)
         self.camera = Camera()
         self.lidar = Lidar()
         self.physics = Physics()
@@ -262,6 +327,11 @@ class FakeCar:
         self.update: Callable[[], None] = lambda: None
         self.update_slow: Optional[Callable[[], None]] = None
         self.running = False
+        self.slow_time = 1.0
+        self.slow_counter = 0.0
+
+    def set_update_slow_time(self, time: float = 1.0) -> None:
+        self.slow_time = time
 
     def get_delta_time(self) -> float:
         return FRAME
@@ -284,6 +354,11 @@ class FakeCar:
         for i in range(count):
             self.controller.held = {press} if press is not None and i == 0 else set()
             self.update()
+            if self.update_slow:
+                self.slow_counter -= FRAME
+                if self.slow_counter < 0:
+                    self.update_slow()
+                    self.slow_counter = self.slow_time
             self.controller.last_held = self.controller.held
             self.log.append(self.drive.command)
 

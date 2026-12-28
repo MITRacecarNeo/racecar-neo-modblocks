@@ -23,7 +23,7 @@ function makeTheme(mode: "light" | "dark"): Blockly.Theme {
     blockStyles: Object.fromEntries(
       CATEGORIES.map((category) => [
         category.id,
-        { colourPrimary: category.fill, colourSecondary: "#FFFFFF", colourTertiary: outline(category.fill, mode), hat: category.id === "event" ? "cap" : "" },
+        { colourPrimary: category.fill, colourSecondary: "#FFFFFF", colourTertiary: outline(category.fill, mode) },
       ])
     ),
     categoryStyles: Object.fromEntries(CATEGORIES.map((category) => [category.id, { colour: category.fill }])),

@@ -84,9 +84,10 @@ def test_keyboard_only(page: Page) -> None:
             page.wait_for_timeout(50)
 
     page.locator("#export").focus()
-    press("Tab", "ArrowDown", "ArrowRight", "Enter", "ArrowDown", "Enter")
+    # The group headings in the toolbox are stops too.
+    press("Tab", "ArrowDown", "ArrowRight", "ArrowDown", "Enter", "ArrowDown", "Enter")
     assert "def start():\n    rc.drive.stop()\n" in python(page)
-    press("t", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown", "Enter", "Enter")
+    press("t", "ArrowRight", *["ArrowDown"] * 6, "Enter", "Enter")
     assert "    rc.drive.stop()\n    add_step(1, 0.5, 0)\n" in python(page)
     press("ArrowRight", "Enter")
     page.keyboard.type("2")
@@ -120,6 +121,12 @@ def test_new_block_has_a_list_and_a_color(page: Page) -> None:
     assert '    rc.telemetry.declare_variables("speed", "angle")\n' in source
     assert "    rc.telemetry.record(0, 0)\n" in source
     assert "    rc.led.set_color((255, 0, 0))\n" in source
+
+
+def test_statement_in_events_goes_under_another_block(page: Page) -> None:
+    add_below(page, "Events", "event.set_slow_time", block(page, "event.start"))
+    assert problems(page) == []
+    assert "def start():\n    rc.set_update_slow_time(1)\n" in python(page)
 
 
 def test_list_size(page: Page) -> None:

@@ -13,6 +13,7 @@ Status: draft. Target library: racecar-neo-library `v0.9.3-bot`.
 - [Operation Blocks](#operation-blocks)
 - [Data Processing Blocks](#data-processing-blocks)
 - [Display Blocks](#display-blocks)
+- [Control Blocks](#control-blocks)
 - [Generated Program](#generated-program)
 - [Simulator and Car Support](#simulator-and-car-support)
 
@@ -164,7 +165,7 @@ is local to its stack unless the program lists it as shared.
 
 ## Gamepad and Sensor Blocks
 
-All of these are `value` blocks. "Car" means that the simulator gives an empty or
+All of these are `value` blocks except `save map`. "Car" means that the simulator gives an empty or
 fixed value.
 
 | Block                         | Returns | Works On | Library Function                        |
@@ -194,6 +195,7 @@ fixed value.
 | map position is known         | boolean | Car      | `Slam.is_localized`                     |
 | map position (part)           | number  | Car      | `Slam.get_pose`                         |
 | map at x (x) y (y) is (state) | boolean | Car      | `Slam.get_map`, `OccupancyMap.value_at` |
+| save map                      |         | Car      | `Slam.save_map`                         |
 | map save status               | text    | Car      | `Slam.get_save_status`                  |
 
 - Vector readings pick one direction: `forward`, `left`, or `up`, and `yaw`,
@@ -222,6 +224,10 @@ the reason:
 | `get_data_dir`                   | Folder for saved files; no block saves a file                          |
 | `Display.create_window`          | The show blocks open the window themselves                             |
 | `Display.set_matrix_intensity`   | No effect on the car or in the simulator                               |
+| `Nav.wait`                       | Stops update until the goal ends; for Jupyter Notebook only            |
+| `create_racecar`                 | Every generated program calls it                                       |
+| `Racecar.set_start_update`       | Every generated program calls it                                       |
+| `Racecar.go`                     | Every generated program calls it                                       |
 
 ## Operation Blocks
 
@@ -353,6 +359,36 @@ These work in the simulator and on the car.
   each time, in the same order. A different number stops the program with an error.
 - The simulator saves the telemetry graph when the program ends. On the car, use
   `save telemetry graph`. Saving takes longer than a frame, so stop the car first.
+
+## Control Blocks
+
+"Car" means that the block does nothing in the simulator, which prints one warning.
+
+| Block                                              | Kind        | Works On | Library Function               |
+| -------------------------------------------------- | ----------- | -------- | ------------------------------ |
+| set max speed to (speed)                           | `statement` | Both     | `Drive.set_max_speed`          |
+| set time between slow updates to (time) (s)        | `statement` | Both     | `Racecar.set_update_slow_time` |
+| navigate to x (x) y (y) (m)                        | `statement` | Car      | `Nav.go_to`                    |
+| navigate to x (x) y (y) (m) facing (heading) (degrees) | `statement` | Car  | `Nav.go_to`                    |
+| navigate forward (distance) (m)                    | `statement` | Car      | `Nav.move`                     |
+| run mission (name)                                 | `statement` | Car      | `Nav.run_mission`              |
+| cancel navigation                                  | `statement` | Car      | `Nav.cancel`                   |
+| navigation has a goal                              | `value`     | Car      | `Nav.is_active`                |
+| navigation is (status)                             | `value`     | Car      | `Nav.get_status`               |
+| navigation status                                  | `value`     | Car      | `Nav.get_status`               |
+| distance left to waypoint (m)                      | `value`     | Car      | `Nav.get_distance_left`        |
+| navigation path                                    | `value`     | Car      | `Nav.get_path`                 |
+| mission names                                      | `value`     | Car      | `Nav.get_missions`             |
+
+- Speed values are a share of the max speed, which starts at 0.25.
+- The first slow update runs in the first frame. A new time counts from the next one.
+- Navigation needs a loaded map. Positions are map meters, and headings are degrees.
+- A new goal starts only when no other goal is active. The car prints why it refused one.
+- While a goal is active, the program keeps running and the car ignores drive blocks.
+- A negative distance in `navigate forward` backs the car up.
+- `distance left to waypoint` gives 0 without a goal, so check `navigation has a goal`
+  first.
+- `navigation path` is a list of points, each with x and y.
 
 ## Generated Program
 
