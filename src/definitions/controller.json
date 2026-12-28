@@ -1,0 +1,31 @@
+[
+  {
+    "id": "controller.was_pressed",
+    "kind": "value",
+    "category": "gamepad",
+    "label": "button {button} pressed",
+    "inputs": {
+      "button": {
+        "type": "choice",
+        "options": [
+          "A",
+          "B",
+          "X",
+          "Y",
+          "LB",
+          "RB",
+          "LJOY",
+          "RJOY"
+        ],
+        "default": "A"
+      }
+    },
+    "python": "rc.controller.was_pressed(rc.controller.Button.{button})",
+    "returns": "boolean",
+    "api": "controller.Controller.was_pressed",
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

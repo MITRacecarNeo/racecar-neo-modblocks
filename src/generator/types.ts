@@ -1,0 +1,94 @@
+/** Block definitions (src/definitions) and the saved program format (docs/program-format.md). */
+
+export type Kind = "event" | "statement" | "container" | "value";
+
+/** Types a value block can return and a value input can accept. */
+export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "any";
+
+export type InputType = ValueType | "choice" | "variable" | "function" | "code" | "comment";
+
+export interface InputDefinition {
+  type: InputType;
+  min?: number;
+  max?: number;
+  integer?: boolean;
+  unit?: string;
+  options?: string[];
+  multiline?: boolean;
+  default?: unknown;
+}
+
+export interface BodyDefinition {
+  name: string;
+  python: string;
+  label?: string;
+  optional?: boolean;
+}
+
+export interface BlockDefinition {
+  id: string;
+  kind: Kind;
+  category: string;
+  label: string;
+  inputs: Record<string, InputDefinition>;
+  python?: string;
+  bodies?: BodyDefinition[];
+  returns?: ValueType;
+  helpers?: string[];
+  /** Library method the block calls, as module.Class.method. */
+  api?: string;
+  support: ("sim" | "car")[];
+}
+
+export interface HelperDefinition {
+  name: string;
+  requires: string[];
+  python: string[];
+}
+
+export interface Definitions {
+  blocks: Map<string, BlockDefinition>;
+  helpers: Map<string, HelperDefinition>;
+}
+
+export type Color = [number, number, number];
+
+/** null is an empty slot. */
+export type InputValue = null | number | boolean | string | InputValue[] | Block;
+
+export interface Block {
+  block: string;
+  inputs?: Record<string, InputValue>;
+  bodies?: Record<string, Block[]>;
+}
+
+export interface Variable {
+  name: string;
+  value: InputValue;
+}
+
+export interface FunctionStack {
+  name: string;
+  body: Block[];
+}
+
+export interface Program {
+  format: "racecar-neo-modblocks";
+  version: 1;
+  library: string;
+  variables: Variable[];
+  program: {
+    start: Block[];
+    update: Block[];
+    update_slow?: Block[];
+    functions: FunctionStack[];
+  };
+  layout?: Record<string, { x: number; y: number }>;
+}
+
+export interface Problem {
+  /** Location in the saved program, such as program.start[0].inputs.time. */
+  path: string;
+  code: string;
+  message: string;
+}

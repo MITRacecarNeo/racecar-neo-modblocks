@@ -1,0 +1,173 @@
+[
+  {
+    "id": "logic.if",
+    "kind": "container",
+    "category": "logic",
+    "label": "if {condition}",
+    "inputs": {
+      "condition": {
+        "type": "boolean"
+      }
+    },
+    "bodies": [
+      {
+        "name": "do",
+        "python": "if {condition}:"
+      },
+      {
+        "name": "else",
+        "python": "else:",
+        "label": "else",
+        "optional": true
+      }
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "logic.repeat",
+    "kind": "container",
+    "category": "logic",
+    "label": "repeat {count} times",
+    "inputs": {
+      "count": {
+        "type": "number",
+        "min": 0,
+        "max": 1000,
+        "integer": true,
+        "default": 3
+      }
+    },
+    "bodies": [
+      {
+        "name": "do",
+        "python": "for _ in range({count}):"
+      }
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "functions.run",
+    "kind": "statement",
+    "category": "logic",
+    "label": "run {name}",
+    "inputs": {
+      "name": {
+        "type": "function"
+      }
+    },
+    "python": "{name}()",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "variables.set",
+    "kind": "statement",
+    "category": "logic",
+    "label": "set {name} to {value}",
+    "inputs": {
+      "name": {
+        "type": "variable"
+      },
+      "value": {
+        "type": "any"
+      }
+    },
+    "python": "{name} = {value}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "variables.get",
+    "kind": "value",
+    "category": "logic",
+    "label": "{name}",
+    "inputs": {
+      "name": {
+        "type": "variable"
+      }
+    },
+    "python": "{name}",
+    "returns": "any",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.print",
+    "kind": "statement",
+    "category": "logic",
+    "label": "print {text}",
+    "inputs": {
+      "text": {
+        "type": "any",
+        "default": ""
+      }
+    },
+    "python": "print({text})",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "python.code",
+    "kind": "statement",
+    "category": "logic",
+    "label": "code {code}",
+    "inputs": {
+      "code": {
+        "type": "code",
+        "multiline": true
+      }
+    },
+    "python": "{code}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "python.expression",
+    "kind": "value",
+    "category": "logic",
+    "label": "code {code}",
+    "inputs": {
+      "code": {
+        "type": "code"
+      }
+    },
+    "python": "{code}",
+    "returns": "any",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "python.comment",
+    "kind": "statement",
+    "category": "logic",
+    "label": "comment {text}",
+    "inputs": {
+      "text": {
+        "type": "comment"
+      }
+    },
+    "python": "#{text}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

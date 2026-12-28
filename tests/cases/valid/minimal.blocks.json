@@ -1,0 +1,11 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [],
+  "program": {
+    "start": [],
+    "update": [],
+    "functions": []
+  }
+}
