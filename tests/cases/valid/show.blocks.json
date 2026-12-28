@@ -1,0 +1,446 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.3-bot",
+  "variables": [
+    {
+      "name": "frames",
+      "value": 0
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "telemetry.declare",
+        "inputs": {
+          "names": [
+            "speed",
+            "frame"
+          ]
+        }
+      },
+      {
+        "block": "leds.clear"
+      },
+      {
+        "block": "matrix.show_text",
+        "inputs": {
+          "text": "Ready"
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "variables.change",
+        "inputs": {
+          "change": "increase",
+          "name": "frames",
+          "amount": 1
+        }
+      },
+      {
+        "block": "telemetry.record",
+        "inputs": {
+          "values": [
+            {
+              "block": "physics.speed"
+            },
+            {
+              "block": "variables.get",
+              "inputs": {
+                "name": "frames"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "A"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "functions.run",
+              "inputs": {
+                "name": "show_screen"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "B"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "functions.run",
+              "inputs": {
+                "name": "show_matrix"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "X"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "functions.run",
+              "inputs": {
+                "name": "show_leds"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "Y"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "telemetry.save_graph"
+            }
+          ]
+        }
+      }
+    ],
+    "functions": [
+      {
+        "name": "show_screen",
+        "body": [
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "image",
+              "value": {
+                "block": "camera.color_image"
+              }
+            }
+          },
+          {
+            "block": "logic.if",
+            "inputs": {
+              "condition": {
+                "block": "images.found",
+                "inputs": {
+                  "thing": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "image"
+                    }
+                  }
+                }
+              }
+            },
+            "bodies": {
+              "do": [
+                {
+                  "block": "display.show_image",
+                  "inputs": {
+                    "image": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "image"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "depth",
+              "value": {
+                "block": "camera.depth_image"
+              }
+            }
+          },
+          {
+            "block": "logic.if",
+            "inputs": {
+              "condition": {
+                "block": "images.found",
+                "inputs": {
+                  "thing": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "depth"
+                    }
+                  }
+                }
+              }
+            },
+            "bodies": {
+              "do": [
+                {
+                  "block": "display.show_depth",
+                  "inputs": {
+                    "depth": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "depth"
+                      }
+                    },
+                    "range": 500
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "block": "display.show_lidar",
+            "inputs": {
+              "scan": {
+                "block": "lidar.samples"
+              },
+              "range": 800
+            }
+          }
+        ]
+      },
+      {
+        "name": "show_matrix",
+        "body": [
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "dots",
+              "value": {
+                "block": "matrix.new"
+              }
+            }
+          },
+          {
+            "block": "matrix.set_dot",
+            "inputs": {
+              "state": "on",
+              "row": 0,
+              "column": 23,
+              "matrix": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "dots"
+                }
+              }
+            }
+          },
+          {
+            "block": "matrix.show",
+            "inputs": {
+              "matrix": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "dots"
+                }
+              }
+            }
+          },
+          {
+            "block": "matrix.set_dot",
+            "inputs": {
+              "state": "on",
+              "row": 7,
+              "column": 0,
+              "matrix": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "dots"
+                }
+              }
+            }
+          },
+          {
+            "block": "matrix.set_dot",
+            "inputs": {
+              "state": "off",
+              "row": 0,
+              "column": 23,
+              "matrix": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "dots"
+                }
+              }
+            }
+          },
+          {
+            "block": "matrix.show",
+            "inputs": {
+              "matrix": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "dots"
+                }
+              }
+            }
+          },
+          {
+            "block": "text.print",
+            "inputs": {
+              "text": {
+                "block": "matrix.current"
+              }
+            }
+          },
+          {
+            "block": "variables.set",
+            "inputs": {
+              "name": "image",
+              "value": {
+                "block": "camera.color_image"
+              }
+            }
+          },
+          {
+            "block": "logic.if",
+            "inputs": {
+              "condition": {
+                "block": "images.found",
+                "inputs": {
+                  "thing": {
+                    "block": "variables.get",
+                    "inputs": {
+                      "name": "image"
+                    }
+                  }
+                }
+              }
+            },
+            "bodies": {
+              "do": [
+                {
+                  "block": "matrix.show",
+                  "inputs": {
+                    "matrix": {
+                      "block": "matrix.from_image",
+                      "inputs": {
+                        "image": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "image"
+                          }
+                        },
+                        "level": 40
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "block": "matrix.show_text",
+            "inputs": {
+              "text": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "frames"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "name": "show_leds",
+        "body": [
+          {
+            "block": "leds.set_all",
+            "inputs": {
+              "color": {
+                "block": "leds.color_name",
+                "inputs": {
+                  "name": "blue"
+                }
+              }
+            }
+          },
+          {
+            "block": "leds.set_one",
+            "inputs": {
+              "index": {
+                "block": "math.subtract",
+                "inputs": {
+                  "a": {
+                    "block": "leds.count"
+                  },
+                  "b": 1
+                }
+              },
+              "color": {
+                "block": "leds.color",
+                "inputs": {
+                  "red": 1,
+                  "green": 2,
+                  "blue": 3
+                }
+              }
+            }
+          },
+          {
+            "block": "leds.set_list",
+            "inputs": {
+              "colors": [
+                {
+                  "block": "leds.color_name",
+                  "inputs": {
+                    "name": "red"
+                  }
+                },
+                {
+                  "block": "leds.color_name",
+                  "inputs": {
+                    "name": "off"
+                  }
+                },
+                {
+                  "block": "lists.item",
+                  "inputs": {
+                    "index": 83,
+                    "list": {
+                      "block": "leds.colors"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -5,16 +5,18 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import cv2 as cv
 import fake_sensors as sensors
+import numpy as np
 from fake_car import FRAME, Button
 from modblocks import LIBRARY, ROOT
 
 CONNECT, START, UPDATE, EXIT, FINISHED = 1, 2, 3, 4, 5
 SEND_NEXT, GET_DELTA_TIME, SET_SPEED_ANGLE = 6, 10, 22
 GET_COLOR_IMAGE, GET_DEPTH_IMAGE, GET_LIDAR_SAMPLES = 12, 13, 26
+SET_MATRIX, SHOW_TEXT, SET_LEDS = 33, 34, 35
 IS_DOWN, WAS_PRESSED, WAS_RELEASED, GET_TRIGGER, GET_JOYSTICK = range(16, 21)
 # The simulator sends the color image as red, green, blue, and alpha in 32 packets.
 COLOR_IMAGE = cv.cvtColor(sensors.color_image(), cv.COLOR_BGR2RGBA).tobytes()
@@ -40,6 +42,9 @@ class FakeSimulator:
     def __init__(self, program: Path) -> None:
         self.log: list[tuple[float, float]] = []
         self.command: tuple[float, float] = (0, 0)
+        self.matrices: list[Any] = []
+        self.texts: list[str] = []
+        self.leds: list[list[int]] = []
         self.held: Optional[Button] = None
         self.last_held: Optional[Button] = None
         self.sync, self.connect = (self.bind() for _ in range(2))
@@ -95,7 +100,7 @@ class FakeSimulator:
         """Run start or update and answer its requests until it finishes."""
         self.sync.sendto(bytes([header]), self.client)
         while True:
-            data = self.sync.recv(64)
+            data = self.sync.recv(1024)
             if data[0] == FINISHED:
                 return
             if data[0] in READINGS:
@@ -117,6 +122,15 @@ class FakeSimulator:
             elif data[0] == SET_SPEED_ANGLE:
                 _, speed, angle = struct.unpack("Bff", data)
                 self.command = (round(speed, 6), round(angle, 6))
+            elif data[0] == SET_MATRIX:
+                bits = np.unpackbits(np.frombuffer(data[1:], np.uint8))
+                self.matrices.append(bits.reshape(8, 24))
+            elif data[0] == SHOW_TEXT:
+                assert data[1] == len(data) - 2
+                self.texts.append(data[2:].decode("ascii"))
+            elif data[0] == SET_LEDS:
+                assert len(data) == 1 + 3 * sensors.LEDS
+                self.leds.append(list(data[1:]))
             else:
                 raise AssertionError(f"Unexpected message {data[0]}")
 

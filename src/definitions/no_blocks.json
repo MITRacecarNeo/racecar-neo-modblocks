@@ -42,5 +42,13 @@
   {
     "api": "racecar_utils.get_data_dir",
     "reason": "Folder for saved files; no block saves a file"
+  },
+  {
+    "api": "display.Display.create_window",
+    "reason": "The show blocks open the window themselves"
+  },
+  {
+    "api": "display.Display.set_matrix_intensity",
+    "reason": "No effect on the car or in the simulator"
   }
 ]

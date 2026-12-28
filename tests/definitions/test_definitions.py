@@ -11,12 +11,15 @@ from fake_car import (
     Button,
     Camera,
     Controller,
+    Display,
     Drive,
     FakeCar,
+    Led,
     Lidar,
     Physics,
     Side,
     Slam,
+    Telemetry,
     Vision,
 )
 from modblocks import CASES, DEFINITIONS, LIBRARY, load_blocks, load_helpers
@@ -26,9 +29,12 @@ HELPERS = load_helpers()
 CATEGORIES = json.loads((DEFINITIONS / "categories.json").read_text(encoding="utf-8"))
 NO_BLOCKS = json.loads((DEFINITIONS / "no_blocks.json").read_text(encoding="utf-8"))
 # Library modules with a block, or a reason for none, for every function.
-COVERED_MODULES = ["camera", "controller", "lidar", "physics", "racecar_utils", "slam", "vision"]
-# Blocks for these do not exist yet: one saves a map, one draws on the dot matrix.
-PENDING = {"slam.Slam.save_map", "racecar_utils.pixelate_image"}
+COVERED_MODULES = [
+    *("camera", "controller", "display", "led", "lidar", "physics"),
+    *("racecar_utils", "slam", "telemetry", "vision"),
+]
+# The block for this does not exist yet.
+PENDING = {"slam.Slam.save_map"}
 KINDS = {"event", "statement", "container", "value"}
 
 
@@ -110,7 +116,8 @@ def test_rc_calls_are_declared() -> None:
 
 def public_functions(module: str) -> set[str]:
     tree = library_tree(module)
-    functions = {f"{module}.{n.name}" for n in tree.body if isinstance(n, ast.FunctionDef)}
+    names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
+    functions = {f"{module}.{name}" for name in names if name[0] != "_"}
     for node in tree.body:
         if isinstance(node, ast.ClassDef):
             methods = [n.name for n in node.body if isinstance(n, ast.FunctionDef)]
@@ -186,7 +193,10 @@ def test_controller_names_match_library(name: str, field: str, fake: type[IntEnu
     ("fake", "module", "name"),
     [
         (Controller, "controller", "Controller"),
+        (Display, "display", "Display"),
         (Drive, "drive", "Drive"),
+        (Led, "led", "Led"),
+        (Telemetry, "telemetry", "Telemetry"),
         (Camera, "camera", "Camera"),
         (Lidar, "lidar", "Lidar"),
         (Physics, "physics", "Physics"),

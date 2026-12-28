@@ -55,6 +55,10 @@ export function currentTheme(): Blockly.Theme {
 /** Text colors and toolbox icons per category, from the category definitions. */
 export function addCategoryStyles(): void {
   const style = document.createElement("style");
+  const shadow = `
+      #workspace .blocklyShadow > .blocklyText,
+      #workspace .blocklyShadow > g:not(.blocklyBlock, .blocklyInputField) text { fill: #231F20 !important; }
+      .blocklyShadow > g:not(.blocklyBlock) image { filter: brightness(0); }`;
   style.textContent = CATEGORIES.map(
     (category) => `
       #workspace .category-${category.id} > .blocklyText,
@@ -63,6 +67,8 @@ export function addCategoryStyles(): void {
       .toolbox-icon-${category.id} {
         background: ${category.fill} url("${categoryIcon(category, category.text)}") center / 16px no-repeat;
       }`
-  ).join("\n");
+  )
+    .concat(shadow)
+    .join("\n");
   document.head.append(style);
 }

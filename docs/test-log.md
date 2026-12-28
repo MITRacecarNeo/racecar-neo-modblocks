@@ -197,3 +197,69 @@ RacecarSim v2.9.6. No car.
 A queue built from list blocks completes Lab D in RacecarSim. The contour, depth, and
 lidar blocks work on simulator images. AR marker and detected object blocks have run
 only on made-up data.
+
+---
+
+## Display Blocks - 2026-12-27
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, racecar-neo-library `v0.9.3-bot` (29770be).
+No simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest, with the browser tests in one process.
+- `show` uses the screen, dot matrix, LED, and telemetry blocks. It runs on the fake
+  car, and on the real library with a fake simulator.
+- The text contrast test opens every toolbox category, in light and dark.
+- 24 blocks dropped in the editor, with the position read at the drop and 400 ms later.
+
+### Observations
+
+- pytest: 370 passed, 0 failed, 0 skipped (333 without a browser, 37 in the browser).
+- The default color in the LED blocks was white on white (contrast 1.0). It now passes
+  the 4.5 limit.
+- 0 of 24 blocks moved after the drop helper returned.
+
+### Conclusion
+
+The display blocks generate the expected Python and run on both fakes. They have not
+run in RacecarSim or on a car.
+
+---
+
+## AR Marker Run - 2026-12-28
+
+### Setup
+
+Windows 11, Python 3.9, OpenCV 4.8.1, racecar-neo-library `v0.9.3-bot` (29770be).
+RacecarSim v2.9.6, Lab 5: AR Tag Decisions. No car.
+
+### Method
+
+One run of the seven autograder scenes, driving straight at 0.3. Once per second,
+marker blocks print the ID, orientation, color, and two corners of each 6x6 marker, then
+draw the markers on the image. The readings were compared with the saved images.
+
+### Observations
+
+| Scene                | ID  | Orientation | Color        | Readings |
+| -------------------- | --- | ----------- | ------------ | -------- |
+| ID, left             | 0   | UP          | not detected | 4        |
+| ID, right            | 1   | UP          | not detected | 4        |
+| Orientation, left    | 199 | LEFT        | not detected | 4        |
+| Orientation, right   | 199 | RIGHT       | not detected | 4        |
+| Color, red           | 2   | UP          | red          | 3        |
+| Color, blue          | 2   | UP          | blue         | 2        |
+| Full course          | 32  | DOWN        | not detected | 4        |
+
+- The 25 readings gave the same values within each scene. Only the two color scenes
+  have a colored border.
+- The program did not stop with an error.
+
+### Conclusion
+
+The AR marker blocks read ID, orientation, corners, and color from simulator images.
+Detected object blocks have still run only on made-up data. The program does not steer
+by the markers, so it does not complete the lab.

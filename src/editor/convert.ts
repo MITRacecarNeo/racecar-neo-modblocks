@@ -49,12 +49,19 @@ function literalState(value: InputValue): State {
   return { type: JSON_VALUE, fields: { value: JSON.stringify(value) } };
 }
 
+function isObject(value: unknown): boolean {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function isLiteral(value: InputValue): boolean {
   return typeof value !== "object" || Array.isArray(value);
 }
 
 /** The value a new block starts with; it returns when a plugged-in block is removed. */
 export function defaultShadow(input: InputDefinition): State | undefined {
+  // Blockly has no fixed list value: a list is a block that the toolbox plugs in.
+  if (input.type === "list") return undefined;
+  if (isObject(input.default)) return blockState(input.default as Block);
   if (input.default === null) return undefined;
   if (input.default !== undefined) return literalState(input.default as InputValue);
   if (input.type === "any" || input.type === "number") return literalState(0);

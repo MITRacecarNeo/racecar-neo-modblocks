@@ -3,7 +3,7 @@
 export type Kind = "event" | "statement" | "container" | "value";
 
 /** Types a value block can return and a value input can accept. */
-export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "range" | "marker" | "object" | "any";
+export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "range" | "marker" | "object" | "matrix" | "any";
 
 export type InputType = ValueType | "choice" | "variable" | "function" | "code" | "comment";
 
@@ -17,6 +17,8 @@ export interface InputDefinition {
   /** Python text of each option, when it is not the option itself. */
   python?: Record<string, string>;
   multiline?: boolean;
+  /** The items of the list become separate arguments. */
+  spread?: boolean;
   /** Lowest order that fits without parentheses. See BlockDefinition.order. */
   order?: number;
   /** What the block does to a variable; without it, the block only reads the variable. */
