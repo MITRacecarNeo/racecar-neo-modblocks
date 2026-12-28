@@ -24,38 +24,67 @@ def follow_steps():
 
 def drive_zigzag():
     queue.clear()
-    STRAIGHT_TIME = 1.5
-    add_step(STRAIGHT_TIME, 0.5, 0)
-    add_step(1, 0.5, 1)
-    add_step(STRAIGHT_TIME, 0.5, 0)
-    add_step(1, 0.5, -1)
-    add_step(0.5, -0.5, 0)
+    TURN_TIME = 1.47
+    add_step(4.12, 0.5, 0)
+    add_step(TURN_TIME, 0.5, 1)
+    add_step(2.17, 0.5, 0)
+    add_step(TURN_TIME, 0.5, -1)
+    add_step(3, 0.5, 0)
 
 
 def drive_spiral():
     queue.clear()
-    TURN_TIME = 1.25
-    add_step(3, 0.5, 0)
-    for _ in range(3):
-        add_step(TURN_TIME, 0.4, 1)
-        add_step(1, 0.5, 0)
+    SPEED = 0.64
+    add_step(4.78, SPEED, 0)
+    add_step(1.15, SPEED, 1)
+    add_step(6.07, SPEED, 0)
+    add_step(1.15, SPEED, 1)
+    add_step(4.72, SPEED, 0)
+    add_step(1.17, SPEED, 1)
+    add_step(3.25, SPEED, 0)
+    add_step(1.13, SPEED, 1)
+    add_step(2.25, SPEED, 0)
 
 
 def drive_hallway():
     queue.clear()
-    add_step(4, 0.75, 0)
-    add_step(0.5, -0.5, 0)
+    add_step(1.8, 0.5, 0.14)
+    add_step(1.8, 0.5, -0.14)
+    add_step(1.35, 0.5, -0.41)
+    add_step(1.35, 0.5, 0.41)
+    add_step(1.35, 0.5, 0.47)
+    add_step(1.35, 0.5, -0.47)
+    add_step(1.23, 0.5, -0.48)
+    add_step(1.23, 0.5, 0.48)
+    add_step(1.22, 0.5, 0.58)
+    add_step(1.22, 0.5, -0.58)
+    add_step(1.13, 0.5, -0.35)
+    add_step(1.13, 0.5, 0.35)
+    add_step(1.6, 0.5, 0)
 
 
 def drive_maze():
     queue.clear()
-    TURN_TIME = 1.25
-    SPEED = 0.4
-    add_step(2, SPEED, 0)
-    add_step(TURN_TIME, SPEED, 1)
-    add_step(1.5, SPEED, 0)
-    add_step(TURN_TIME, SPEED, -1)
-    add_step(2, SPEED, 0)
+    SPEED = 0.46
+    add_step(11.1, SPEED, 0)
+    add_step(1.57, SPEED, -1)
+    add_step(6.48, SPEED, 0)
+    add_step(1.57, SPEED, -1)
+    add_step(0.05, SPEED, 0)
+    add_step(1.55, SPEED, -1)
+    add_step(4.23, SPEED, 0)
+    add_step(3.13, SPEED, 1)
+    add_step(2.03, SPEED, 0)
+    add_step(1.57, SPEED, -1)
+    add_step(2.57, SPEED, 0)
+    add_step(1.57, SPEED, 1)
+    add_step(0.23, SPEED, 0)
+    add_step(1.57, SPEED, 1)
+    add_step(2.57, SPEED, 0)
+    add_step(1.58, SPEED, -1)
+    add_step(0.3, SPEED, 0)
+    add_step(1.57, SPEED, -1)
+    add_step(7.85, SPEED, 0)
 
 
 def start():

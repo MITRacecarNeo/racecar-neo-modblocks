@@ -12,11 +12,21 @@ FLYOUT = ".blocklyToolboxFlyout"
 PATH = "> .blocklyPath:not(.blocklyPathSelected)"
 
 
+def settle(page: Page) -> None:
+    """Wait for Blockly to deliver its change events, which it queues for a later frame."""
+    page.evaluate(
+        "() => new Promise((done) => requestAnimationFrame(() => "
+        "requestAnimationFrame(() => setTimeout(done))))"
+    )
+
+
 def python(page: Page) -> str:
+    settle(page)
     return page.locator("#python").text_content() or ""
 
 
 def problems(page: Page) -> list[str]:
+    settle(page)
     return page.locator("#problems li").all_inner_texts()
 
 
@@ -26,6 +36,7 @@ def open_file(page: Page, path: Path) -> None:
 
 
 def save(page: Page, target: Path) -> dict[str, Any]:
+    settle(page)
     with page.expect_download() as download:
         page.get_by_role("button", name="Save").click()
     download.value.save_as(target)
@@ -34,6 +45,7 @@ def save(page: Page, target: Path) -> dict[str, Any]:
 
 
 def export(page: Page) -> str:
+    settle(page)
     with page.expect_download() as download:
         page.get_by_role("button", name="Export Python").click()
     return Path(download.value.path()).read_text(encoding="utf-8")
