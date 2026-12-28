@@ -117,8 +117,16 @@
           {
             "block": "variables.set",
             "inputs": {
-              "name": "STRAIGHT_TIME",
-              "value": 1.5
+              "name": "TURN_TIME",
+              "value": 1.47
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 4.12,
+              "speed": 0.5,
+              "angle": 0
             }
           },
           {
@@ -127,17 +135,9 @@
               "time": {
                 "block": "variables.get",
                 "inputs": {
-                  "name": "STRAIGHT_TIME"
+                  "name": "TURN_TIME"
                 }
               },
-              "speed": 0.5,
-              "angle": 0
-            }
-          },
-          {
-            "block": "steps.add",
-            "inputs": {
-              "time": 1,
               "speed": 0.5,
               "angle": 1
             }
@@ -145,12 +145,7 @@
           {
             "block": "steps.add",
             "inputs": {
-              "time": {
-                "block": "variables.get",
-                "inputs": {
-                  "name": "STRAIGHT_TIME"
-                }
-              },
+              "time": 2.17,
               "speed": 0.5,
               "angle": 0
             }
@@ -158,7 +153,12 @@
           {
             "block": "steps.add",
             "inputs": {
-              "time": 1,
+              "time": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "TURN_TIME"
+                }
+              },
               "speed": 0.5,
               "angle": -1
             }
@@ -166,8 +166,8 @@
           {
             "block": "steps.add",
             "inputs": {
-              "time": 0.5,
-              "speed": -0.5,
+              "time": 3,
+              "speed": 0.5,
               "angle": 0
             }
           }
@@ -182,47 +182,125 @@
           {
             "block": "variables.set",
             "inputs": {
-              "name": "TURN_TIME",
-              "value": 1.25
+              "name": "SPEED",
+              "value": 0.64
             }
           },
           {
             "block": "steps.add",
             "inputs": {
-              "time": 3,
-              "speed": 0.5,
+              "time": 4.78,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
               "angle": 0
             }
           },
           {
-            "block": "logic.repeat",
+            "block": "steps.add",
             "inputs": {
-              "count": 3
-            },
-            "bodies": {
-              "do": [
-                {
-                  "block": "steps.add",
-                  "inputs": {
-                    "time": {
-                      "block": "variables.get",
-                      "inputs": {
-                        "name": "TURN_TIME"
-                      }
-                    },
-                    "speed": 0.4,
-                    "angle": 1
-                  }
-                },
-                {
-                  "block": "steps.add",
-                  "inputs": {
-                    "time": 1,
-                    "speed": 0.5,
-                    "angle": 0
-                  }
+              "time": 1.15,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
                 }
-              ]
+              },
+              "angle": 1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 6.07,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.15,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 4.72,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.17,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 3.25,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.13,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 2.25,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
             }
           }
         ]
@@ -236,16 +314,104 @@
           {
             "block": "steps.add",
             "inputs": {
-              "time": 4,
-              "speed": 0.75,
-              "angle": 0
+              "time": 1.8,
+              "speed": 0.5,
+              "angle": 0.14
             }
           },
           {
             "block": "steps.add",
             "inputs": {
-              "time": 0.5,
-              "speed": -0.5,
+              "time": 1.8,
+              "speed": 0.5,
+              "angle": -0.14
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.35,
+              "speed": 0.5,
+              "angle": -0.41
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.35,
+              "speed": 0.5,
+              "angle": 0.41
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.35,
+              "speed": 0.5,
+              "angle": 0.47
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.35,
+              "speed": 0.5,
+              "angle": -0.47
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.23,
+              "speed": 0.5,
+              "angle": -0.48
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.23,
+              "speed": 0.5,
+              "angle": 0.48
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.22,
+              "speed": 0.5,
+              "angle": 0.58
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.22,
+              "speed": 0.5,
+              "angle": -0.58
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.13,
+              "speed": 0.5,
+              "angle": -0.35
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.13,
+              "speed": 0.5,
+              "angle": 0.35
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.6,
+              "speed": 0.5,
               "angle": 0
             }
           }
@@ -260,21 +426,14 @@
           {
             "block": "variables.set",
             "inputs": {
-              "name": "TURN_TIME",
-              "value": 1.25
-            }
-          },
-          {
-            "block": "variables.set",
-            "inputs": {
               "name": "SPEED",
-              "value": 0.4
+              "value": 0.46
             }
           },
           {
             "block": "steps.add",
             "inputs": {
-              "time": 2,
+              "time": 11.1,
               "speed": {
                 "block": "variables.get",
                 "inputs": {
@@ -287,43 +446,7 @@
           {
             "block": "steps.add",
             "inputs": {
-              "time": {
-                "block": "variables.get",
-                "inputs": {
-                  "name": "TURN_TIME"
-                }
-              },
-              "speed": {
-                "block": "variables.get",
-                "inputs": {
-                  "name": "SPEED"
-                }
-              },
-              "angle": 1
-            }
-          },
-          {
-            "block": "steps.add",
-            "inputs": {
-              "time": 1.5,
-              "speed": {
-                "block": "variables.get",
-                "inputs": {
-                  "name": "SPEED"
-                }
-              },
-              "angle": 0
-            }
-          },
-          {
-            "block": "steps.add",
-            "inputs": {
-              "time": {
-                "block": "variables.get",
-                "inputs": {
-                  "name": "TURN_TIME"
-                }
-              },
+              "time": 1.57,
               "speed": {
                 "block": "variables.get",
                 "inputs": {
@@ -336,7 +459,215 @@
           {
             "block": "steps.add",
             "inputs": {
-              "time": 2,
+              "time": 6.48,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.57,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": -1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 0.05,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.55,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": -1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 4.23,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 3.13,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 2.03,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.57,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": -1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 2.57,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.57,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 0.23,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.57,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 2.57,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.58,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": -1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 0.3,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": 0
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 1.57,
+              "speed": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "SPEED"
+                }
+              },
+              "angle": -1
+            }
+          },
+          {
+            "block": "steps.add",
+            "inputs": {
+              "time": 7.85,
               "speed": {
                 "block": "variables.get",
                 "inputs": {

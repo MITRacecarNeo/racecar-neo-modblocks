@@ -1,6 +1,10 @@
 black==25.11.0
+matplotlib==3.9.4
 mypy==1.19.1
+numpy==1.26.2
+opencv-python-headless==4.8.1.78
+pandas==2.0.3
 playwright==1.60.0
-pytest==8.4.2
 pytest-xdist==3.8.0
+pytest==8.4.2
 ruff==0.17.8

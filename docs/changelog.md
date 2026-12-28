@@ -15,4 +15,7 @@ All notable changes to this project. Format: Keep a Changelog
 - Shared test cases, fake car, and checks against racecar-neo-library `v0.9.3-bot`.
 - Test editor in the browser: build, open, save, and export Lab D programs.
 - Block categories with colors and icons: `src/definitions/categories.json`.
+- Tests of generated programs on the real library, against a fake simulator.
+- `scripts/run_simulator.py`: grades a saved Lab D program in RacecarSim.
+- Lab D step times in the shared case that complete all four obstacles in RacecarSim v2.9.6.
 - CI on Python 3.9 and 3.12, running `scripts/check.py`.

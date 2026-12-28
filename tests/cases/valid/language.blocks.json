@@ -38,6 +38,27 @@
         "inputs": {
           "text": "quote \" backslash \\ newline \n {count} caf\u00e9"
         }
+      },
+      {
+        "block": "logic.repeat",
+        "inputs": {
+          "count": 2
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "text.print",
+              "inputs": {
+                "text": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "count"
+                  }
+                }
+              }
+            }
+          ]
+        }
       }
     ],
     "update": [

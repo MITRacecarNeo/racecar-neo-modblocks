@@ -53,6 +53,12 @@ Converter:
 node build/cli.js program.blocks.json -o program.py
 ```
 
+Lab D score of a saved program in RacecarSim on Windows, about two minutes:
+
+```bash
+python scripts/run_simulator.py path/to/RacecarSim.exe program.blocks.json
+```
+
 ## Tests
 
 ```bash
@@ -83,6 +89,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: Lab D scoring in RacecarSim, with step times that complete all four obstacles.
 - Added: initial scaffold.
 - Added: draft block standard.
 - Added: test editor.

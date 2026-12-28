@@ -51,3 +51,40 @@ axe-core for WCAG 2.2 A and AA in light and dark themes.
 
 A Lab D program can be built, saved, reopened, and exported with blocks only. A
 manual keyboard pass by a person is still needed.
+
+---
+
+## Simulator Run - 2026-12-27
+
+### Setup
+
+Windows 11, RacecarSim v2.9.6 with its autograder, Python 3.9,
+racecar-neo-library `v0.9.3-bot` (29770be). No car.
+
+### Method
+
+`python scripts/run_simulator.py RacecarSim.exe tests/cases/valid/lab_d.blocks.json`,
+four times in a row. Each run converts the saved blocks to Python and drives the
+four scored Lab D scenes once.
+
+### Observations
+
+| Obstacle | Points, All Runs | Time | Limit |
+| --- | --- | --- | --- |
+| Zigzag | 5 of 5 | 13.62 to 13.64 s | 20 s |
+| Spiral | 5 of 5 | 27.12 to 27.15 s | 30 s |
+| Hallway | 5 of 5 | 19.12 to 19.15 s | 30 s |
+| Maze | 5 of 5 | 54.49 s | 60 s |
+
+- The program drives by time only and uses no sensors.
+- A wall stands close behind the Spiral and Maze finishes. Steps that stopped at
+  the center of the finish zone sometimes hit it, so the steps stop about 0.2 m
+  short.
+- On Windows the library exits with `ConnectionResetError` when the program
+  starts before the simulator listens. `scripts/run_simulator.py` waits for the
+  simulator first.
+
+### Conclusion
+
+The Lab D blocks complete all four obstacles in this simulator version. The step
+times are tuned to the simulated car. A real car needs its own.

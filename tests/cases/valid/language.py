@@ -13,6 +13,8 @@ def start():
     # and the text
     count = 0
     print("quote \" backslash \\ newline \n {count} café")
+    for _ in range(2):
+        print(count)
 
 
 def update():

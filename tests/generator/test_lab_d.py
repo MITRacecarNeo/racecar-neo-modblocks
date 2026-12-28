@@ -7,10 +7,54 @@ from modblocks import CASES
 Steps = list[tuple[float, float, float]]
 
 # (seconds, speed, angle) for each obstacle, as set in lab_d.blocks.json.
-ZIGZAG: Steps = [(1.5, 0.5, 0), (1, 0.5, 1), (1.5, 0.5, 0), (1, 0.5, -1), (0.5, -0.5, 0)]
-SPIRAL: Steps = [(3, 0.5, 0)] + [(1.25, 0.4, 1), (1, 0.5, 0)] * 3
-HALLWAY: Steps = [(4, 0.75, 0), (0.5, -0.5, 0)]
-MAZE: Steps = [(2, 0.4, 0), (1.25, 0.4, 1), (1.5, 0.4, 0), (1.25, 0.4, -1), (2, 0.4, 0)]
+ZIGZAG: Steps = [(4.12, 0.5, 0), (1.47, 0.5, 1), (2.17, 0.5, 0), (1.47, 0.5, -1), (3, 0.5, 0)]
+SPIRAL: Steps = [
+    (4.78, 0.64, 0),
+    (1.15, 0.64, 1),
+    (6.07, 0.64, 0),
+    (1.15, 0.64, 1),
+    (4.72, 0.64, 0),
+    (1.17, 0.64, 1),
+    (3.25, 0.64, 0),
+    (1.13, 0.64, 1),
+    (2.25, 0.64, 0),
+]
+HALLWAY: Steps = [
+    (1.8, 0.5, 0.14),
+    (1.8, 0.5, -0.14),
+    (1.35, 0.5, -0.41),
+    (1.35, 0.5, 0.41),
+    (1.35, 0.5, 0.47),
+    (1.35, 0.5, -0.47),
+    (1.23, 0.5, -0.48),
+    (1.23, 0.5, 0.48),
+    (1.22, 0.5, 0.58),
+    (1.22, 0.5, -0.58),
+    (1.13, 0.5, -0.35),
+    (1.13, 0.5, 0.35),
+    (1.6, 0.5, 0),
+]
+MAZE: Steps = [
+    (11.1, 0.46, 0),
+    (1.57, 0.46, -1),
+    (6.48, 0.46, 0),
+    (1.57, 0.46, -1),
+    (0.05, 0.46, 0),
+    (1.55, 0.46, -1),
+    (4.23, 0.46, 0),
+    (3.13, 0.46, 1),
+    (2.03, 0.46, 0),
+    (1.57, 0.46, -1),
+    (2.57, 0.46, 0),
+    (1.57, 0.46, 1),
+    (0.23, 0.46, 0),
+    (1.57, 0.46, 1),
+    (2.57, 0.46, 0),
+    (1.58, 0.46, -1),
+    (0.3, 0.46, 0),
+    (1.57, 0.46, -1),
+    (7.85, 0.46, 0),
+]
 
 
 @pytest.fixture
@@ -43,7 +87,7 @@ def test_obstacle(car: FakeCar, button: Button, steps: Steps) -> None:
 def test_new_press_replaces_steps(car: FakeCar) -> None:
     car.frames(30, press=Button.A)
     car.log.clear()
-    car.frames(400, press=Button.X)
+    car.frames(1200, press=Button.X)
     assert_steps(car, HALLWAY)
 
 
@@ -58,7 +102,7 @@ def test_restart_clears_steps(car: FakeCar) -> None:
 def test_language_case(capsys: pytest.CaptureFixture[str]) -> None:
     source = (CASES / "valid" / "language.py").read_text(encoding="utf-8")
     car, names = load(source)
-    assert capsys.readouterr().out == 'quote " backslash \\ newline \n {count} caf\u00e9\n'
+    assert capsys.readouterr().out == 'quote " backslash \\ newline \n {count} caf\u00e9\n0\n0\n'
     for expected in (1, 2, 3, 0):
         car.frames(1, press=Button.LB)
         assert names["count"] == expected
