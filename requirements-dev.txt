@@ -3,7 +3,9 @@ matplotlib==3.9.4
 mypy==1.19.1
 numpy==1.26.2
 opencv-python-headless==4.8.1.78
-pandas==2.0.3
+pandas==2.0.3; python_version < "3.12"
+# 2.0.3, the version the library pins, has no Python 3.12 package.
+pandas==2.1.4; python_version >= "3.12"
 playwright==1.60.0
 pytest-xdist==3.8.0
 pytest==8.4.2
