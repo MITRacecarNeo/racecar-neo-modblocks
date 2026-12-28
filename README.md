@@ -90,7 +90,7 @@ See [docs/architecture.md](docs/architecture.md).
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
-### [Unreleased]
+### [0.2.0] - 2026-12-28
 
 - Added: control blocks for max speed, slow update time, navigation, and map saving.
 - Added: display blocks for the screen, dot matrix, LEDs, and telemetry.
