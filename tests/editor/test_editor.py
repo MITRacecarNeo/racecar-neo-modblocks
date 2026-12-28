@@ -85,7 +85,7 @@ def test_keyboard_only(page: Page) -> None:
     page.locator("#export").focus()
     press("Tab", "ArrowDown", "ArrowRight", "Enter", "ArrowDown", "Enter")
     assert "def start():\n    rc.drive.stop()\n" in python(page)
-    press("t", "ArrowRight", "ArrowDown", "ArrowDown", "Enter", "Enter")
+    press("t", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown", "Enter", "Enter")
     assert "    rc.drive.stop()\n    add_step(1, 0.5, 0)\n" in python(page)
     press("ArrowRight", "Enter")
     page.keyboard.type("2")
@@ -96,10 +96,48 @@ def test_keyboard_only(page: Page) -> None:
 
 
 def test_choices_become_code(page: Page) -> None:
-    show = add_below(page, "Logic", "text.print", block(page, "event.update"))
+    show = add_below(page, "Text", "text.print", block(page, "event.update"))
     slot = box(show.locator(".literal\\.text"))
     drag(page, "Sensors", "physics.acceleration", slot["x"], slot["y"])
     assert "    print(rc.physics.get_linear_acceleration()[0])\n" in python(page)
+
+
+def test_list_size(page: Page) -> None:
+    show = add_below(page, "Text", "text.print", block(page, "event.start"))
+    slot = box(show.locator(".literal\\.text"))
+    drag(page, "Lists", "literal.list", slot["x"], slot["y"], index=1)
+    assert "    print([0, 0, 0])\n" in python(page)
+    values = block(page, "literal.list")
+    set_field(page, values, "5", 1)
+    assert "    print([0, 5, 0])\n" in python(page)
+
+    def resize(size: str) -> None:
+        values.locator(".blocklyDropdownField").first.click()
+        page.locator(".blocklyMenuItem").get_by_text(size, exact=True).click()
+
+    resize("2")
+    assert "    print([0, 5])\n" in python(page)
+    resize("4")
+    assert "    print([0, 5, 0, 0])\n" in python(page)
+    page.keyboard.press("Control+z")
+    assert "    print([0, 5])\n" in python(page)
+    page.keyboard.press("Control+z")
+    assert "    print([0, 5, 0])\n" in python(page)
+    page.keyboard.press("Control+Shift+z")
+    assert "    print([0, 5])\n" in python(page)
+    assert problems(page) == []
+
+
+def test_problem_in_a_list_names_its_block(page: Page, tmp_path: Path) -> None:
+    source = json.loads((CASES / "valid" / "minimal.blocks.json").read_text(encoding="utf-8"))
+    compare = {"block": "logic.compare", "inputs": {"a": None, "operator": "<", "b": 1}}
+    source["program"]["start"] = [{"block": "text.print", "inputs": {"text": [compare, None]}}]
+    path = tmp_path / "list.blocks.json"
+    path.write_text(json.dumps(source), encoding="utf-8")
+    open_file(page, path)
+    found = problems(page)
+    assert len(found) == 2 and all("Fill in this empty slot." in line for line in found)
+    assert found[0].split(":")[0] != "value"
 
 
 def test_problem_is_listed_and_marked(page: Page) -> None:
@@ -142,7 +180,9 @@ def test_new_asks_before_clearing(page: Page) -> None:
     assert "rc.drive.stop()" not in python(page)
 
 
-@pytest.mark.parametrize("case", ["valid/lab_d", "valid/sensors", "empty_slots/lab_blank"])
+@pytest.mark.parametrize(
+    "case", ["valid/lab_d", "valid/sensors", "valid/operations", "empty_slots/lab_blank"]
+)
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_accessibility(browser: Browser, address: str, scheme: str, case: str) -> None:
     page = browser.new_page(color_scheme="dark" if scheme == "dark" else "light")

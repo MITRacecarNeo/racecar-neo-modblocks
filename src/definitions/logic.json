@@ -52,6 +52,108 @@
     ]
   },
   {
+    "id": "logic.compare",
+    "kind": "value",
+    "category": "logic",
+    "label": "{a} {operator} {b}",
+    "inputs": {
+      "a": {
+        "type": "number",
+        "order": 6,
+        "default": 0
+      },
+      "operator": {
+        "type": "choice",
+        "options": [
+          "<",
+          "<=",
+          "==",
+          "!=",
+          ">",
+          ">="
+        ],
+        "default": "<"
+      },
+      "b": {
+        "type": "number",
+        "order": 6,
+        "default": 0
+      }
+    },
+    "python": "{a} {operator} {b}",
+    "returns": "boolean",
+    "order": 5,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "logic.and",
+    "kind": "value",
+    "category": "logic",
+    "label": "{a} and {b}",
+    "inputs": {
+      "a": {
+        "type": "boolean",
+        "order": 3
+      },
+      "b": {
+        "type": "boolean",
+        "order": 4
+      }
+    },
+    "python": "{a} and {b}",
+    "returns": "boolean",
+    "order": 3,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "logic.or",
+    "kind": "value",
+    "category": "logic",
+    "label": "{a} or {b}",
+    "inputs": {
+      "a": {
+        "type": "boolean",
+        "order": 2
+      },
+      "b": {
+        "type": "boolean",
+        "order": 3
+      }
+    },
+    "python": "{a} or {b}",
+    "returns": "boolean",
+    "order": 2,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "logic.not",
+    "kind": "value",
+    "category": "logic",
+    "label": "not {a}",
+    "inputs": {
+      "a": {
+        "type": "boolean",
+        "order": 6
+      }
+    },
+    "python": "not {a}",
+    "returns": "boolean",
+    "order": 4,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "functions.run",
     "kind": "statement",
     "category": "logic",
@@ -62,109 +164,6 @@
       }
     },
     "python": "{name}()",
-    "support": [
-      "sim",
-      "car"
-    ]
-  },
-  {
-    "id": "variables.set",
-    "kind": "statement",
-    "category": "logic",
-    "label": "set {name} to {value}",
-    "inputs": {
-      "name": {
-        "type": "variable"
-      },
-      "value": {
-        "type": "any"
-      }
-    },
-    "python": "{name} = {value}",
-    "support": [
-      "sim",
-      "car"
-    ]
-  },
-  {
-    "id": "variables.get",
-    "kind": "value",
-    "category": "logic",
-    "label": "{name}",
-    "inputs": {
-      "name": {
-        "type": "variable"
-      }
-    },
-    "python": "{name}",
-    "returns": "any",
-    "support": [
-      "sim",
-      "car"
-    ]
-  },
-  {
-    "id": "text.print",
-    "kind": "statement",
-    "category": "logic",
-    "label": "print {text}",
-    "inputs": {
-      "text": {
-        "type": "any",
-        "default": ""
-      }
-    },
-    "python": "print({text})",
-    "support": [
-      "sim",
-      "car"
-    ]
-  },
-  {
-    "id": "python.code",
-    "kind": "statement",
-    "category": "logic",
-    "label": "code {code}",
-    "inputs": {
-      "code": {
-        "type": "code",
-        "multiline": true
-      }
-    },
-    "python": "{code}",
-    "support": [
-      "sim",
-      "car"
-    ]
-  },
-  {
-    "id": "python.expression",
-    "kind": "value",
-    "category": "logic",
-    "label": "code {code}",
-    "inputs": {
-      "code": {
-        "type": "code"
-      }
-    },
-    "python": "{code}",
-    "returns": "any",
-    "support": [
-      "sim",
-      "car"
-    ]
-  },
-  {
-    "id": "python.comment",
-    "kind": "statement",
-    "category": "logic",
-    "label": "comment {text}",
-    "inputs": {
-      "text": {
-        "type": "comment"
-      }
-    },
-    "python": "#{text}",
     "support": [
       "sim",
       "car"

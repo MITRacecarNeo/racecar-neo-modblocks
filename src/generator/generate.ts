@@ -3,6 +3,8 @@ import { isBlock, validate, ValidateOptions } from "./validate";
 
 const INDENT = "    ";
 const EMPTY_SLOT = "_____";
+const NEGATIVE_NUMBER_ORDER = 8;
+const HIGHEST_ORDER = 9;
 
 export class ProgramError extends Error {
   constructor(readonly problems: Problem[]) {
@@ -66,7 +68,9 @@ class Generator {
   private assigns(blocks: Block[], name: string): boolean {
     return blocks.some(
       (block) =>
-        (block.block === "variables.set" && block.inputs?.name === name) ||
+        Object.entries(this.definitions.blocks.get(block.block)?.inputs ?? {}).some(
+          ([key, input]) => input.access && block.inputs?.[key] === name
+        ) ||
         (block.block === "python.code" && new RegExp(`\\b${name}\\b`).test(String(block.inputs?.code))) ||
         Object.values(block.bodies ?? {}).some((body) => this.assigns(body, name))
     );
@@ -121,19 +125,21 @@ class Generator {
         if (Array.isArray(value)) return `(${value.join(", ")})`;
         return this.value(value);
       default:
-        return this.value(value);
+        return this.value(value, input.order);
     }
   }
 
-  private value(value: InputValue): string {
+  /** Adds parentheses to code of a lower order than the place it goes to needs. */
+  private value(value: InputValue, order = 0): string {
     if (value === null) return EMPTY_SLOT;
     if (typeof value === "boolean") return value ? "True" : "False";
-    if (typeof value === "number") return String(value);
+    if (typeof value === "number") return value < 0 && order > NEGATIVE_NUMBER_ORDER ? `(${value})` : String(value);
     if (typeof value === "string") return JSON.stringify(value);
     if (Array.isArray(value)) return `[${value.map((item) => this.value(item)).join(", ")}]`;
     if (!isBlock(value)) throw new Error("Unexpected value.");
     const { definition, values } = this.resolve(value);
-    return fill(definition.python ?? "", values);
+    const code = fill(definition.python ?? "", values);
+    return (definition.order ?? HIGHEST_ORDER) < order ? `(${code})` : code;
   }
 }
 

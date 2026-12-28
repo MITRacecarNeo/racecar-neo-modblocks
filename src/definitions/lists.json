@@ -1,0 +1,265 @@
+[
+  {
+    "id": "lists.append",
+    "kind": "statement",
+    "category": "list",
+    "label": "add {item} to end of {list}",
+    "inputs": {
+      "item": {
+        "type": "any",
+        "default": 0
+      },
+      "list": {
+        "type": "list",
+        "order": 9
+      }
+    },
+    "python": "{list}.append({item})",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.insert",
+    "kind": "statement",
+    "category": "list",
+    "label": "insert {item} at {index} in {list}",
+    "inputs": {
+      "item": {
+        "type": "any",
+        "default": 0
+      },
+      "index": {
+        "type": "number",
+        "integer": true,
+        "default": 0
+      },
+      "list": {
+        "type": "list",
+        "order": 9
+      }
+    },
+    "python": "{list}.insert({index}, {item})",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.set_item",
+    "kind": "statement",
+    "category": "list",
+    "label": "set item {index} of {list} to {value}",
+    "inputs": {
+      "index": {
+        "type": "number",
+        "integer": true,
+        "default": 0
+      },
+      "list": {
+        "type": "list",
+        "order": 9
+      },
+      "value": {
+        "type": "any",
+        "default": 0
+      }
+    },
+    "python": "{list}[{index}] = {value}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.change_item",
+    "kind": "statement",
+    "category": "list",
+    "label": "{change} item {index} of {list} by {amount}",
+    "inputs": {
+      "change": {
+        "type": "choice",
+        "options": [
+          "increase",
+          "decrease"
+        ],
+        "python": {
+          "increase": "+=",
+          "decrease": "-="
+        },
+        "default": "increase"
+      },
+      "index": {
+        "type": "number",
+        "integer": true,
+        "default": 0
+      },
+      "list": {
+        "type": "list",
+        "order": 9
+      },
+      "amount": {
+        "type": "number",
+        "default": 1
+      }
+    },
+    "python": "{list}[{index}] {change} {amount}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.remove",
+    "kind": "statement",
+    "category": "list",
+    "label": "remove item {index} from {list}",
+    "inputs": {
+      "index": {
+        "type": "number",
+        "integer": true,
+        "default": 0
+      },
+      "list": {
+        "type": "list",
+        "order": 9
+      }
+    },
+    "python": "{list}.pop({index})",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.clear",
+    "kind": "statement",
+    "category": "list",
+    "label": "clear {list}",
+    "inputs": {
+      "list": {
+        "type": "list",
+        "order": 9
+      }
+    },
+    "python": "{list}.clear()",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.item",
+    "kind": "value",
+    "category": "list",
+    "label": "item {index} of {list}",
+    "inputs": {
+      "index": {
+        "type": "number",
+        "integer": true,
+        "default": 0
+      },
+      "list": {
+        "type": "list",
+        "order": 9
+      }
+    },
+    "python": "{list}[{index}]",
+    "returns": "any",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.take",
+    "kind": "value",
+    "category": "list",
+    "label": "take item {index} from {list}",
+    "inputs": {
+      "index": {
+        "type": "number",
+        "integer": true,
+        "default": 0
+      },
+      "list": {
+        "type": "list",
+        "order": 9
+      }
+    },
+    "python": "{list}.pop({index})",
+    "returns": "any",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.length",
+    "kind": "value",
+    "category": "list",
+    "label": "length of {list}",
+    "inputs": {
+      "list": {
+        "type": "list"
+      }
+    },
+    "python": "len({list})",
+    "returns": "number",
+    "whole": true,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.contains",
+    "kind": "value",
+    "category": "list",
+    "label": "{list} contains {item}",
+    "inputs": {
+      "list": {
+        "type": "list",
+        "order": 6
+      },
+      "item": {
+        "type": "any",
+        "default": 0,
+        "order": 6
+      }
+    },
+    "python": "{item} in {list}",
+    "returns": "boolean",
+    "order": 5,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lists.for_each",
+    "kind": "container",
+    "category": "list",
+    "label": "for each {name} in {list}",
+    "inputs": {
+      "name": {
+        "type": "variable",
+        "access": "set"
+      },
+      "list": {
+        "type": "list"
+      }
+    },
+    "bodies": [
+      {
+        "name": "do",
+        "python": "for {name} in {list}:"
+      }
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

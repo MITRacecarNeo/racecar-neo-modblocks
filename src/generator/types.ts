@@ -17,6 +17,10 @@ export interface InputDefinition {
   /** Python text of each option, when it is not the option itself. */
   python?: Record<string, string>;
   multiline?: boolean;
+  /** Lowest order that fits without parentheses. See BlockDefinition.order. */
+  order?: number;
+  /** What the block does to a variable; without it, the block only reads the variable. */
+  access?: "set" | "change";
   default?: unknown;
 }
 
@@ -38,6 +42,10 @@ export interface BlockDefinition {
   python?: string;
   bodies?: BodyDefinition[];
   returns?: ValueType;
+  /** How tightly the code holds together: 1 for any expression up to 9 for a call or a name. */
+  order?: number;
+  /** The number is always whole, or is whole when every input is. */
+  whole?: true | "inputs";
   helpers?: string[];
   /** Library methods the block calls, as module.Class.method. */
   api?: string[];

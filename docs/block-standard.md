@@ -10,6 +10,7 @@ Status: draft. Target library: racecar-neo-library `v0.9.3-bot`.
 - [Block Colors](#block-colors)
 - [Lab D Block Set](#lab-d-block-set)
 - [Gamepad and Sensor Blocks](#gamepad-and-sensor-blocks)
+- [Operation Blocks](#operation-blocks)
 - [Generated Program](#generated-program)
 - [Simulator and Car Support](#simulator-and-car-support)
 
@@ -79,12 +80,33 @@ One JSON object per block, in `src/definitions/`:
 | `python`   | Code template                                                    |
 | `bodies`   | Stacks inside a container, each with its own code template       |
 | `returns`  | Value type of a value block                                      |
+| `order`    | How tightly the code of a value block holds together             |
+| `whole`    | `true` when a number has no fraction, `"inputs"` when that depends on the inputs |
 | `api`      | Library methods the block uses; tests check that they exist      |
 | `helpers`  | Support code the generator adds to the program once              |
 | `support`  | Where the block has an effect: `sim`, `car`, or both             |
 
 A `choice` input lists its `options`. Its `python` map gives the code for each
 option when that is not the option itself, such as `forward` for `0`.
+
+A `variable` input can have an `access`: `set` when the block creates the variable,
+`change` when the variable must exist already. Without it, the block only reads.
+
+An `order` on an input is the lowest that fits there without parentheses. The
+generator adds parentheses around a value with a lower order, so the Python always
+runs in the order the blocks are nested.
+
+| Order | Code                                    |
+| ----- | --------------------------------------- |
+| 1     | `code` block                            |
+| 2     | `or`                                    |
+| 3     | `and`                                   |
+| 4     | `not`                                   |
+| 5     | `<`, `<=`, `==`, `!=`, `>`, `>=`, `in`  |
+| 6     | `+`, `-`                                |
+| 7     | `*`, `/`, `%`                           |
+| 8     | Negative number                         |
+| 9     | Everything else; the default for a block |
 
 A released `id` is never renamed or reused.
 
@@ -96,7 +118,11 @@ A released `id` is never renamed or reused.
 | Driving          | `drive`    | `#A01936` | `#FFFFFF` | 7.82:1 |
 | Gamepad          | `gamepad`  | `#F49A4B` | `#231F20` | 7.43:1 |
 | Sensors          | `sensor`   | `#19686C` | `#FFFFFF` | 6.49:1 |
-| Logic and values | `logic`    | `#E3E3EB` | `#231F20` | 12.77:1 |
+| Logic            | `logic`    | `#E3E3EB` | `#231F20` | 12.77:1 |
+| Math             | `math`     | `#E3E3EB` | `#231F20` | 12.77:1 |
+| Variables        | `variable` | `#E3E3EB` | `#231F20` | 12.77:1 |
+| Lists            | `list`     | `#E3E3EB` | `#231F20` | 12.77:1 |
+| Text and code    | `text`     | `#E3E3EB` | `#231F20` | 12.77:1 |
 
 `src/definitions/categories.json` holds these values and the icons. Text contrast
 is at least 4.5:1 (WCAG 2.2 AA). Each category also has an icon, so
@@ -118,6 +144,7 @@ from the workspace in light and dark themes.
 | add drive step                 | `statement` | `add_step(<time>, <speed>, <angle>)`                 |
 | follow drive steps             | `statement` | `follow_steps()`                                     |
 | stop                           | `statement` | `rc.drive.stop()`                                    |
+| drive: speed, angle            | `statement` | `rc.drive.set_speed_angle(<speed>, <angle>)`         |
 | set (name) to (value)          | `statement` | `<name> = <value>`                                   |
 | (name)                         | `value`     | `<name>`                                             |
 | print (text)                   | `statement` | `print(<text>)`                                      |
@@ -184,6 +211,47 @@ the reason:
 | `OccupancyMap.to_cell`           | Row and column of the map array; map blocks use meters                 |
 | `OccupancyMap.to_point`          | Row and column of the map array; map blocks use meters                 |
 | `heading_degrees`                | Conversion inside the library; get_pose already gives degrees          |
+
+## Operation Blocks
+
+These work in the simulator and on the car.
+
+| Block                                    | Kind        | Python                            |
+| ---------------------------------------- | ----------- | --------------------------------- |
+| (a) < (b), also <=, ==, !=, >, >=        | `value`     | `<a> < <b>`                       |
+| (a) and (b), (a) or (b), not (a)         | `value`     | `<a> and <b>`                     |
+| text (a) is (b), also is not             | `value`     | `<a> == <b>`                      |
+| (a) + (b), also -, *, /                  | `value`     | `<a> + <b>`                       |
+| remainder of (a) / (b)                   | `value`     | `<a> % <b>`                       |
+| round (a)                                | `value`     | `round(<a>)`                      |
+| round (a) to (digits) decimals           | `value`     | `round(<a>, <digits>)`            |
+| absolute value of (a)                    | `value`     | `abs(<a>)`                        |
+| smaller of (a) and (b)                   | `value`     | `min(<a>, <b>)`                   |
+| larger of (a) and (b)                    | `value`     | `max(<a>, <b>)`                   |
+| increase (name) by (amount), also decrease | `statement` | `<name> += <amount>`            |
+| list with (count) items                  | `value`     | `[<item>, <item>]`                |
+| add (item) to end of (list)              | `statement` | `<list>.append(<item>)`           |
+| insert (item) at (index) in (list)       | `statement` | `<list>.insert(<index>, <item>)`  |
+| set item (index) of (list) to (value)    | `statement` | `<list>[<index>] = <value>`       |
+| increase item (index) of (list) by (amount), also decrease | `statement` | `<list>[<index>] += <amount>` |
+| remove item (index) from (list)          | `statement` | `<list>.pop(<index>)`             |
+| take item (index) from (list)            | `value`     | `<list>.pop(<index>)`             |
+| clear (list)                             | `statement` | `<list>.clear()`                  |
+| item (index) of (list)                   | `value`     | `<list>[<index>]`                 |
+| length of (list)                         | `value`     | `len(<list>)`                     |
+| (list) contains (item)                   | `value`     | `<item> in <list>`                |
+| for each (name) in (list)                | `container` | `for <name> in <list>:`           |
+
+- Items are counted from 0, and -1 is the last item. A list can hold lists, such as
+  drive steps in a queue.
+- An item position and a repeat count need a whole number. A division or a sensor
+  reading that can have a fraction is refused there until it goes through `round`.
+- Lidar scans have a fixed size: read their items, but do not add or remove any.
+- Dividing by 0, or using an item that is not in the list, stops the program with
+  an error. Check the number or the length first.
+
+`tests/cases/valid/lab_d_queue.blocks.json` builds the Lab D queue from these
+blocks. Without the drive step blocks in the program, the name `queue` is free to use.
 
 ## Generated Program
 

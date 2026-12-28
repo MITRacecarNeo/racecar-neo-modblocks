@@ -1,0 +1,107 @@
+[
+  {
+    "id": "text.print",
+    "kind": "statement",
+    "category": "text",
+    "label": "print {text}",
+    "inputs": {
+      "text": {
+        "type": "any",
+        "default": ""
+      }
+    },
+    "python": "print({text})",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.equals",
+    "kind": "value",
+    "category": "text",
+    "label": "text {a} {state} {b}",
+    "inputs": {
+      "a": {
+        "type": "text",
+        "order": 6,
+        "default": ""
+      },
+      "state": {
+        "type": "choice",
+        "options": [
+          "is",
+          "is not"
+        ],
+        "python": {
+          "is": "==",
+          "is not": "!="
+        },
+        "default": "is"
+      },
+      "b": {
+        "type": "text",
+        "order": 6,
+        "default": ""
+      }
+    },
+    "python": "{a} {state} {b}",
+    "returns": "boolean",
+    "order": 5,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "python.code",
+    "kind": "statement",
+    "category": "text",
+    "label": "code {code}",
+    "inputs": {
+      "code": {
+        "type": "code",
+        "multiline": true
+      }
+    },
+    "python": "{code}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "python.expression",
+    "kind": "value",
+    "category": "text",
+    "label": "code {code}",
+    "inputs": {
+      "code": {
+        "type": "code"
+      }
+    },
+    "python": "{code}",
+    "returns": "any",
+    "order": 1,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "python.comment",
+    "kind": "statement",
+    "category": "text",
+    "label": "comment {text}",
+    "inputs": {
+      "text": {
+        "type": "comment"
+      }
+    },
+    "python": "#{text}",
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

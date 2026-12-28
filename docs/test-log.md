@@ -127,3 +127,32 @@ Windows 11, RacecarSim v2.9.6, Python 3.9, racecar-neo-library `v0.9.3-bot`
 
 The sensor blocks read the simulated car. The map, detection, and RC transmitter
 blocks have run only against fake data and still need a car.
+
+---
+
+## Operation Blocks - 2026-12-27
+
+### Setup
+
+Windows 11, Python 3.9, racecar-neo-library `v0.9.3-bot` (29770be). No RacecarSim
+run and no car.
+
+### Method
+
+- pytest, without `test_port_in_use_is_noticed`: another program was using the
+  simulator ports.
+- 300 random nested expressions, compared with the same expressions with
+  parentheses around every part.
+- `lab_d_queue` and the zigzag of `lab_d`, frame by frame on the fake car.
+  `lab_d_queue` also on the real library with a fake simulator.
+
+### Observations
+
+- pytest: 239 passed, 0 failed, 1 left out.
+- All 300 expressions kept the order of the blocks.
+- Both zigzag programs sent the same speed and angle in all 900 frames.
+
+### Conclusion
+
+A queue built from list blocks drives like the drive step blocks on the fake car.
+It has not run in RacecarSim.
