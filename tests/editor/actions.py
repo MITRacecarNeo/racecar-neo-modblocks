@@ -1,0 +1,78 @@
+"""Steps a person takes in the editor."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+from playwright.sync_api import FloatRect, Locator, Page, expect
+
+CANVAS = ".blocklyBlockCanvas"
+FLYOUT = ".blocklyToolboxFlyout"
+# A selected block has a second path that draws its highlight.
+PATH = "> .blocklyPath:not(.blocklyPathSelected)"
+
+
+def python(page: Page) -> str:
+    return page.locator("#python").text_content() or ""
+
+
+def problems(page: Page) -> list[str]:
+    return page.locator("#problems li").all_inner_texts()
+
+
+def open_file(page: Page, path: Path) -> None:
+    page.set_input_files("#file", str(path))
+    expect(page.locator("#name")).to_have_value(path.name.split(".")[0])
+
+
+def save(page: Page, target: Path) -> dict[str, Any]:
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Save").click()
+    download.value.save_as(target)
+    program: dict[str, Any] = json.loads(target.read_text(encoding="utf-8"))
+    return program
+
+
+def export(page: Page) -> str:
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Export Python").click()
+    return Path(download.value.path()).read_text(encoding="utf-8")
+
+
+def block(page: Page, kind: str, index: int = -1) -> Locator:
+    """A block on the workspace, by definition id; the last one by default."""
+    return page.locator(f'.blocklyWorkspace > {CANVAS} [class~="{kind}"]').nth(index)
+
+
+def box(locator: Locator) -> FloatRect:
+    result = locator.bounding_box()
+    assert result
+    return result
+
+
+def drag(page: Page, category: str, kind: str, x: float, y: float, index: int = 0) -> None:
+    """Drag a new block from the toolbox so its top left corner lands at x, y."""
+    page.locator(".blocklyToolboxCategory", has_text=category).click()
+    source = page.locator(f'{FLYOUT} [class~="{kind}"]').nth(index)
+    source.wait_for(state="visible")
+    start = box(source.locator(PATH))
+    grip = (6, start["height"] - 14 if start["height"] > 45 else start["height"] / 2)
+    page.mouse.move(start["x"] + grip[0], start["y"] + grip[1])
+    page.mouse.down()
+    page.mouse.move(x + grip[0] + 30, y + grip[1] + 30, steps=4)
+    page.mouse.move(x + grip[0], y + grip[1], steps=4)
+    page.mouse.up()
+
+
+def add_below(page: Page, category: str, kind: str, above: Locator) -> Locator:
+    """Drag a new block under another one."""
+    path = box(above.locator(PATH))
+    drag(page, category, kind, path["x"], path["y"] + path["height"] - 4)
+    return block(page, kind)
+
+
+def set_field(page: Page, owner: Locator, value: str, index: int = 0) -> None:
+    owner.locator(".blocklyInputField").nth(index).click()
+    editor = page.locator(".blocklyHtmlInput")
+    editor.fill(value)
+    editor.press("Enter")

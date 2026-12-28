@@ -1,0 +1,125 @@
+import { registerFieldMultilineInput } from "@blockly/field-multilineinput";
+import * as Blockly from "blockly/core";
+
+import { BlockDefinition, CategoryDefinition, InputDefinition, InputType } from "../generator/types";
+import { CATEGORIES, DEFINITIONS } from "./definitions";
+
+/** Blocks that exist only in the editor. The saved program holds their values. */
+export const NUMBER = "literal.number";
+export const TEXT = "literal.text";
+export const BOOLEAN = "literal.boolean";
+export const JSON_VALUE = "literal.json";
+export const SHARED = "editor.shared";
+
+/** Dropdown value for an empty choice. */
+export const NO_CHOICE = "";
+
+const ELSE = "+else";
+const FIELD_TYPES: InputType[] = ["choice", "variable", "function", "code", "comment"];
+
+export function isField(input: InputDefinition): boolean {
+  return FIELD_TYPES.includes(input.type);
+}
+
+export function bodyInput(name: string): string {
+  return `body_${name}`;
+}
+
+/** A container with an optional stack has a second block type that shows it. */
+export function blockType(id: string, showOptional: boolean): string {
+  return showOptional ? id + ELSE : id;
+}
+
+export function definitionId(type: string): string {
+  return type.endsWith(ELSE) ? type.slice(0, -ELSE.length) : type;
+}
+
+export function categoryIcon(category: CategoryDefinition, color: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${color}" fill-rule="evenodd" d="${category.icon}"/></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+function field(name: string, input: InputDefinition): object {
+  switch (input.type) {
+    case "choice":
+      return {
+        type: "field_dropdown",
+        name,
+        options: [...(input.options ?? []).map((option) => [option, option]), ["(empty)", NO_CHOICE]],
+      };
+    case "code":
+    case "comment":
+      if (input.type === "comment" || input.multiline) return { type: "field_multilinetext", name, text: "" };
+      return { type: "field_input", name, text: "" };
+    default:
+      return { type: "field_input", name, text: "name", spellcheck: false };
+  }
+}
+
+function toBlockly(definition: BlockDefinition, showOptional: boolean): object {
+  const category = CATEGORIES.find((entry) => entry.id === definition.category);
+  if (!category) throw new Error(`Block "${definition.id}" has unknown category "${definition.category}".`);
+  const args: object[] = [{ type: "field_image", src: categoryIcon(category, category.text), width: 18, height: 18, alt: "" }];
+  const message = definition.label.replace(/\{(\w+)\}/g, (_match, name: string) => {
+    const input = definition.inputs[name] as InputDefinition;
+    args.push(
+      isField(input) ? field(name, input) : { type: "input_value", name, check: input.type === "any" ? null : input.type }
+    );
+    return `%${args.length}`;
+  });
+  const json: Record<string, unknown> = {
+    type: blockType(definition.id, showOptional),
+    message0: `%1 ${message}`,
+    args0: args,
+    inputsInline: true,
+    style: definition.category,
+    extensions: [`category_${definition.category}`],
+  };
+  let line = 1;
+  for (const body of definition.bodies ?? []) {
+    if (body.optional && !showOptional) continue;
+    if (body.label) json[`message${line++}`] = body.label;
+    json[`message${line}`] = "%1";
+    json[`args${line++}`] = [{ type: "input_statement", name: bodyInput(body.name) }];
+  }
+  if (definition.kind === "event") json.nextStatement = null;
+  else if (definition.kind === "value") json.output = definition.returns === "any" ? null : definition.returns;
+  else Object.assign(json, { previousStatement: null, nextStatement: null });
+  return json;
+}
+
+function literal(type: string, output: string | null, args0: object): object {
+  return { type, message0: "%1", args0: [args0], output, style: "logic", extensions: ["category_logic"] };
+}
+
+export function defineBlocks(): void {
+  registerFieldMultilineInput();
+  for (const category of CATEGORIES) {
+    Blockly.Extensions.register(`category_${category.id}`, function (this: Blockly.Block) {
+      if (this instanceof Blockly.BlockSvg) this.addClass(`category-${category.id}`);
+    });
+  }
+  const blocks: object[] = [];
+  for (const definition of DEFINITIONS.blocks.values()) {
+    blocks.push(toBlockly(definition, false));
+    if (definition.bodies?.some((body) => body.optional)) blocks.push(toBlockly(definition, true));
+  }
+  blocks.push(
+    literal(NUMBER, "number", { type: "field_number", name: "value", value: 0 }),
+    literal(TEXT, "text", { type: "field_input", name: "value", text: "" }),
+    literal(BOOLEAN, "boolean", { type: "field_dropdown", name: "value", options: [["true", "true"], ["false", "false"]] }),
+    literal(JSON_VALUE, null, { type: "field_label_serializable", name: "value", text: "" }),
+    {
+      type: SHARED,
+      message0: "shared %1 starts at %2",
+      args0: [
+        { type: "field_input", name: "name", text: "name", spellcheck: false },
+        { type: "input_value", name: "value" },
+      ],
+      inputsInline: true,
+      style: "logic",
+      extensions: ["category_logic"],
+    }
+  );
+  Blockly.defineBlocksWithJsonArray(blocks);
+}

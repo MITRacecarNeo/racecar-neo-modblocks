@@ -92,7 +92,8 @@ A released `id` is never renamed or reused.
 | Gamepad          | `gamepad`  | `#F49A4B` | `#231F20` | 7.43:1 |
 | Logic and values | `logic`    | `#E3E3EB` | `#231F20` | 12.77:1 |
 
-Text contrast is at least 4.5:1 (WCAG 2.2 AA). Each category also has an icon, so
+`src/definitions/categories.json` holds these values and the icons. Text contrast
+is at least 4.5:1 (WCAG 2.2 AA). Each category also has an icon, so
 color is never the only cue. Every block has a 1 px outline that separates it
 from the workspace in light and dark themes.
 

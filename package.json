@@ -2,18 +2,27 @@
   "name": "racecar-neo-modblocks",
   "version": "0.1.0",
   "private": true,
-  "description": "Block-programming standard and Python generator for RACECAR Neo",
+  "description": "Block-programming standard, Python generator, and test editor for RACECAR Neo",
   "bin": {
     "modblocks": "build/cli.js"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "tsc -p tsconfig.json",
+    "build:editor": "tsc -p src/editor && vite build src/editor --logLevel warn",
+    "editor": "vite src/editor --open"
   },
   "engines": {
-    "node": ">=14.17"
+    "node": ">=22.12"
   },
   "devDependencies": {
-    "@types/node": "14.18.63",
-    "typescript": "5.9.3"
+    "@blockly/field-multilineinput": "13.5.1",
+    "@fontsource/barlow": "6.0.1",
+    "@fontsource/barlow-semi-condensed": "6.0.1",
+    "@fontsource/jetbrains-mono": "6.0.1",
+    "@types/node": "22.20.8",
+    "axe-core": "4.14.1",
+    "blockly": "13.5.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.6"
   }
 }

@@ -7,11 +7,11 @@ from typing import Any
 
 import pytest
 from fake_car import Button, Controller, Drive, FakeCar
-from modblocks import CASES, LIBRARY, load_blocks, load_helpers
+from modblocks import CASES, DEFINITIONS, LIBRARY, load_blocks, load_helpers
 
 BLOCKS = load_blocks()
 HELPERS = load_helpers()
-CATEGORIES = {"event", "drive", "gamepad", "logic"}
+CATEGORIES = json.loads((DEFINITIONS / "categories.json").read_text(encoding="utf-8"))
 KINDS = {"event", "statement", "container", "value"}
 
 
@@ -28,6 +28,19 @@ def parameters(module: str, name: str, method: str) -> list[str]:
     return [arg.arg for arg in function.args.args]
 
 
+def luminance(color: str) -> float:
+    parts = [int(color[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    red, green, blue = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+@pytest.mark.parametrize("category", CATEGORIES, ids=lambda c: c["id"])
+def test_category_contrast(category: dict[str, str]) -> None:
+    low, high = sorted((luminance(category["fill"]), luminance(category["text"])))
+    assert (high + 0.05) / (low + 0.05) >= 4.5
+    assert category["icon"]
+
+
 def test_ids_are_unique() -> None:
     ids = [block["id"] for block in BLOCKS]
     assert len(ids) == len(set(ids))
@@ -37,7 +50,7 @@ def test_ids_are_unique() -> None:
 def test_definition(block: dict[str, Any]) -> None:
     assert re.fullmatch(r"[a-z]+\.[a-z_]+", block["id"])
     assert block["kind"] in KINDS
-    assert block["category"] in CATEGORIES
+    assert block["category"] in {category["id"] for category in CATEGORIES}
     assert block["support"] and set(block["support"]) <= {"sim", "car"}
     assert ("returns" in block) == (block["kind"] == "value")
     assert ("bodies" in block) == (block["kind"] == "container")

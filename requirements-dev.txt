@@ -1,4 +1,6 @@
 black==25.11.0
 mypy==1.19.1
+playwright==1.60.0
 pytest==8.4.2
+pytest-xdist==3.8.0
 ruff==0.17.8
