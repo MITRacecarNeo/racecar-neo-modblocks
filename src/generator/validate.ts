@@ -9,7 +9,7 @@ const RESERVED = new Set(
   (
     "False None True and as assert async await break class continue def del elif else except finally for from " +
     "global if import in is lambda nonlocal not or pass raise return try while with yield " +
-    "rc racecar_core start update update_slow print range len abs min max round _ _____ __name__"
+    "rc rc_utils racecar_core racecar_utils cv cv2 start update update_slow print range len abs min max round _ _____ __name__"
   ).split(" ")
 );
 

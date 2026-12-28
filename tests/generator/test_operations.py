@@ -13,7 +13,12 @@ from fake_simulator import FakeSimulator
 from modblocks import CASES, convert, load_blocks
 
 QUEUE = CASES / "valid" / "lab_d_queue.py"
-BLOCKS = [b for b in load_blocks() if b["kind"] == "value" and "api" not in b]
+CATEGORIES = {"logic", "math", "variable", "list", "text"}
+BLOCKS = [
+    b
+    for b in load_blocks()
+    if b["kind"] == "value" and (b["category"] in CATEGORIES or b["id"] == "images.found")
+]
 EXPRESSIONS = 300
 LEAVES: dict[str, list[Any]] = {
     "number": [0, 2, -4, 0.5, -1.5],

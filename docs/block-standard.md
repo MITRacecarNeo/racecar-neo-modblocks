@@ -11,6 +11,7 @@ Status: draft. Target library: racecar-neo-library `v0.9.3-bot`.
 - [Lab D Block Set](#lab-d-block-set)
 - [Gamepad and Sensor Blocks](#gamepad-and-sensor-blocks)
 - [Operation Blocks](#operation-blocks)
+- [Data Processing Blocks](#data-processing-blocks)
 - [Generated Program](#generated-program)
 - [Simulator and Car Support](#simulator-and-car-support)
 
@@ -28,7 +29,7 @@ that definition.
 | `value`     | Plugs into an input             | Expression                 |
 
 Value types are `number`, `boolean`, `text`, `color`, `list`, `image`,
-`contour`, and `any`. A value block connects only to an input of its own type;
+`contour`, `range` (a color range), `marker`, `object`, and `any`. A value block connects only to an input of its own type;
 `any` connects to every type. Other inputs are typed or picked in the block:
 `choice`, `variable`, `function`, `code`, and `comment`.
 
@@ -118,6 +119,7 @@ A released `id` is never renamed or reused.
 | Driving          | `drive`    | `#A01936` | `#FFFFFF` | 7.82:1 |
 | Gamepad          | `gamepad`  | `#F49A4B` | `#231F20` | 7.43:1 |
 | Sensors          | `sensor`   | `#19686C` | `#FFFFFF` | 6.49:1 |
+| Images           | `image`    | `#19686C` | `#FFFFFF` | 6.49:1 |
 | Logic            | `logic`    | `#E3E3EB` | `#231F20` | 12.77:1 |
 | Math             | `math`     | `#E3E3EB` | `#231F20` | 12.77:1 |
 | Variables        | `variable` | `#E3E3EB` | `#231F20` | 12.77:1 |
@@ -211,6 +213,8 @@ the reason:
 | `OccupancyMap.to_cell`           | Row and column of the map array; map blocks use meters                 |
 | `OccupancyMap.to_point`          | Row and column of the map array; map blocks use meters                 |
 | `heading_degrees`                | Conversion inside the library; get_pose already gives degrees          |
+| `ARMarker.get_corners_aruco_format` | Format of the ArUco library; the corner block gives rows and columns |
+| `get_data_dir`                   | Folder for saved files; no block saves a file                          |
 
 ## Operation Blocks
 
@@ -252,6 +256,59 @@ These work in the simulator and on the car.
 
 `tests/cases/valid/lab_d_queue.blocks.json` builds the Lab D queue from these
 blocks. Without the drive step blocks in the program, the name `queue` is free to use.
+
+## Data Processing Blocks
+
+These use `racecar_utils`. The generator adds `import racecar_utils as rc_utils`, and
+`import cv2 as cv` for AR markers, to a program that needs them. Detected objects
+exist only on the car; the other blocks work in both places.
+
+| Block                                              | Returns | Library Function                  |
+| -------------------------------------------------- | ------- | --------------------------------- |
+| (value) limited from (low) to (high) | number | `clamp` |
+| rescale (value) from (range) into (range) | number | `remap_range` |
+| print (text) in (color) |  | `print_colored` |
+| print warning (text) |  | `print_warning` |
+| print error (text) |  | `print_error` |
+| (text) in (color) | text | `format_colored` |
+| distance at (angle) degrees in (scan) (cm) | number | `get_lidar_average_distance` |
+| (part) of closest point from (angle) to (angle) | number | `get_lidar_closest_point` |
+| (thing) is found | boolean | `is not None` |
+| (image) cropped to rows and columns | image | `crop` |
+| image (image) beside (image) | image | `stack_images_horizontal` |
+| image (image) above (image) | image | `stack_images_vertical` |
+| draw dot on (image) |  | `draw_circle` |
+| color range: hue, saturation, value | range | `((h, s, v), (h, s, v))` |
+| contours of (color) in (image) | list | `find_contours` |
+| largest contour in (contours) | contour | `get_largest_contour` |
+| center (part) of contour (contour) | number | `get_contour_center` |
+| area of contour (contour) (pixels) | number | `get_contour_area` |
+| draw contour (contour) on (image) |  | `draw_contour` |
+| distance at center of (depth) (cm) | number | `get_depth_image_center_distance` |
+| distance at row and column of (depth) (cm) | number | `get_pixel_average_distance` |
+| (part) of closest pixel in (depth) | number | `get_closest_pixel` |
+| (depth) as colors | image | `colormap_depth_image` |
+| (size) AR markers in (image) | list | `get_ar_markers` |
+| id of marker (marker) | number | `ARMarker.get_id` |
+| orientation of marker (marker) | text | `ARMarker.get_orientation` |
+| (part) of (corner) corner of marker (marker) | number | `ARMarker.get_corners` |
+| look for (color) named (name) around marker (marker) |  | `ARMarker.detect_colors` |
+| color of marker (marker) | text | `ARMarker.get_color` |
+| draw markers (markers) on (image) |  | `draw_ar_markers` |
+| name of object (object) | text | `Detection.class_id` |
+| (part) of object (object) | number | `Detection.score`, `Detection.bbox` |
+
+- A camera image or a contour can be missing. Using a missing one stops the program
+  with an error, so check it with `is found` first. An empty lidar scan does the same;
+  check its length.
+- A color range has the same form as in the labs. For a red range, the hue can start
+  high and end low, such as 170 to 10.
+- Draw on an image in a variable. The `color image` block gives a new copy each time.
+- `as colors` lowers the depths in its input to its limit. Measure distances first.
+- AR markers are 6x6 in the simulator and 5x5 on printed courses.
+- Lidar angles start at 0 in front of the car and increase clockwise.
+
+`tests/cases/valid/line_follow.blocks.json` steers toward a blue line.
 
 ## Generated Program
 

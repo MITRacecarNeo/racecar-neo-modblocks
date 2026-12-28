@@ -138,6 +138,72 @@
     ]
   },
   {
+    "id": "lidar.distance",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Lidar",
+    "label": "distance at {angle} degrees in {scan} (cm)",
+    "inputs": {
+      "angle": {
+        "type": "number",
+        "default": 0
+      },
+      "scan": {
+        "type": "list"
+      }
+    },
+    "python": "rc_utils.get_lidar_average_distance({scan}, {angle})",
+    "returns": "number",
+    "api": [
+      "racecar_utils.get_lidar_average_distance"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "lidar.closest",
+    "kind": "value",
+    "category": "sensor",
+    "group": "Lidar",
+    "label": "{part} of closest point from {from} to {to} degrees in {scan}",
+    "inputs": {
+      "part": {
+        "type": "choice",
+        "options": [
+          "distance (cm)",
+          "angle (degrees)"
+        ],
+        "python": {
+          "distance (cm)": "1",
+          "angle (degrees)": "0"
+        },
+        "default": "distance (cm)"
+      },
+      "from": {
+        "type": "number",
+        "default": 315
+      },
+      "to": {
+        "type": "number",
+        "default": 45
+      },
+      "scan": {
+        "type": "list"
+      }
+    },
+    "python": "rc_utils.get_lidar_closest_point({scan}, ({from}, {to}))[{part}]",
+    "returns": "number",
+    "api": [
+      "racecar_utils.get_lidar_closest_point"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "physics.speed",
     "kind": "value",
     "category": "sensor",

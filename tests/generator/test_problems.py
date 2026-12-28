@@ -42,6 +42,11 @@ def item(index: Any) -> dict[str, Any]:
     return block("lists.item", index=index, list=[1, 2, 3])
 
 
+def color_range(**changes: int) -> dict[str, Any]:
+    limits = {"hue_min": 90, "hue_max": 120, "saturation_min": 50, "saturation_max": 255}
+    return block("contours.range", **{**limits, "value_min": 50, "value_max": 255, **changes})
+
+
 def run(name: str) -> dict[str, Any]:
     return block("functions.run", name=name)
 
@@ -159,6 +164,24 @@ PROBLEMS: list[tuple[str, Callable[[dict[str, Any]], None], str, str]] = [
         in_update(block("text.print", text=[1, None])),
         f"{AT}.inputs.text[1]",
         "empty_slot",
+    ),
+    (
+        "hue too high",
+        in_update(block("text.print", text=color_range(hue_max=180))),
+        f"{AT}.inputs.text.inputs.hue_max",
+        "out_of_range",
+    ),
+    (
+        "color range as image",
+        in_update(block("text.print", text=block("depth.center", depth=color_range()))),
+        f"{AT}.inputs.text.inputs.depth",
+        "bad_connection",
+    ),
+    (
+        "library name",
+        in_update(block("variables.set", name="rc_utils", value=1)),
+        f"{AT}.inputs.name",
+        "reserved_name",
     ),
     ("empty code", in_update(block("python.code", code=" ")), f"{AT}.inputs.code", "bad_value"),
     (

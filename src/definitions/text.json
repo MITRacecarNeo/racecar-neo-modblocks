@@ -17,6 +17,163 @@
     ]
   },
   {
+    "id": "text.print_color",
+    "kind": "statement",
+    "category": "text",
+    "label": "print {text} in {color}",
+    "inputs": {
+      "text": {
+        "type": "any",
+        "default": ""
+      },
+      "color": {
+        "type": "choice",
+        "options": [
+          "red",
+          "green",
+          "yellow",
+          "blue",
+          "pink",
+          "cyan",
+          "orange",
+          "purple",
+          "black",
+          "dark red",
+          "dark green",
+          "dark blue",
+          "dark cyan",
+          "light gray",
+          "dark gray"
+        ],
+        "python": {
+          "red": "red",
+          "green": "green",
+          "yellow": "yellow",
+          "blue": "blue",
+          "pink": "pink",
+          "cyan": "cyan",
+          "orange": "orange",
+          "purple": "purple",
+          "black": "black",
+          "dark red": "dark_red",
+          "dark green": "dark_green",
+          "dark blue": "dark_blue",
+          "dark cyan": "dark_cyan",
+          "light gray": "light_grey",
+          "dark gray": "dark_grey"
+        },
+        "default": "red"
+      }
+    },
+    "python": "rc_utils.print_colored({text}, rc_utils.TerminalColor.{color})",
+    "api": [
+      "racecar_utils.print_colored"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.print_warning",
+    "kind": "statement",
+    "category": "text",
+    "label": "print warning {text}",
+    "inputs": {
+      "text": {
+        "type": "any",
+        "default": ""
+      }
+    },
+    "python": "rc_utils.print_warning({text})",
+    "api": [
+      "racecar_utils.print_warning"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.print_error",
+    "kind": "statement",
+    "category": "text",
+    "label": "print error {text}",
+    "inputs": {
+      "text": {
+        "type": "any",
+        "default": ""
+      }
+    },
+    "python": "rc_utils.print_error({text})",
+    "api": [
+      "racecar_utils.print_error"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "text.color",
+    "kind": "value",
+    "category": "text",
+    "label": "{text} in {color}",
+    "inputs": {
+      "text": {
+        "type": "any",
+        "default": ""
+      },
+      "color": {
+        "type": "choice",
+        "options": [
+          "red",
+          "green",
+          "yellow",
+          "blue",
+          "pink",
+          "cyan",
+          "orange",
+          "purple",
+          "black",
+          "dark red",
+          "dark green",
+          "dark blue",
+          "dark cyan",
+          "light gray",
+          "dark gray"
+        ],
+        "python": {
+          "red": "red",
+          "green": "green",
+          "yellow": "yellow",
+          "blue": "blue",
+          "pink": "pink",
+          "cyan": "cyan",
+          "orange": "orange",
+          "purple": "purple",
+          "black": "black",
+          "dark red": "dark_red",
+          "dark green": "dark_green",
+          "dark blue": "dark_blue",
+          "dark cyan": "dark_cyan",
+          "light gray": "light_grey",
+          "dark gray": "dark_grey"
+        },
+        "default": "red"
+      }
+    },
+    "python": "rc_utils.format_colored({text}, rc_utils.TerminalColor.{color})",
+    "returns": "text",
+    "api": [
+      "racecar_utils.format_colored"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "text.equals",
     "kind": "value",
     "category": "text",

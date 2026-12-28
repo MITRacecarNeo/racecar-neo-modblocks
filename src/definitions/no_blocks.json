@@ -34,5 +34,13 @@
   {
     "api": "slam.heading_degrees",
     "reason": "Conversion inside the library; get_pose already gives degrees."
+  },
+  {
+    "api": "racecar_utils.ARMarker.get_corners_aruco_format",
+    "reason": "Format of the ArUco library; the corner block gives rows and columns"
+  },
+  {
+    "api": "racecar_utils.get_data_dir",
+    "reason": "Folder for saved files; no block saves a file"
   }
 ]

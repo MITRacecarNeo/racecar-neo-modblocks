@@ -1,0 +1,823 @@
+[
+  {
+    "id": "images.found",
+    "kind": "value",
+    "category": "image",
+    "label": "{thing} is found",
+    "inputs": {
+      "thing": {
+        "type": "any",
+        "order": 6,
+        "default": null
+      }
+    },
+    "python": "{thing} is not None",
+    "returns": "boolean",
+    "order": 5,
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "images.crop",
+    "kind": "value",
+    "category": "image",
+    "label": "{image} cropped to rows {top} to {bottom} columns {left} to {right}",
+    "inputs": {
+      "image": {
+        "type": "image"
+      },
+      "top": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 0
+      },
+      "bottom": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 480
+      },
+      "left": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 0
+      },
+      "right": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 640
+      }
+    },
+    "python": "rc_utils.crop({image}, ({top}, {left}), ({bottom}, {right}))",
+    "returns": "image",
+    "api": [
+      "racecar_utils.crop"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "images.beside",
+    "kind": "value",
+    "category": "image",
+    "label": "image {left} beside {right}",
+    "inputs": {
+      "left": {
+        "type": "image"
+      },
+      "right": {
+        "type": "image"
+      }
+    },
+    "python": "rc_utils.stack_images_horizontal({left}, {right})",
+    "returns": "image",
+    "api": [
+      "racecar_utils.stack_images_horizontal"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "images.above",
+    "kind": "value",
+    "category": "image",
+    "label": "image {top} above {bottom}",
+    "inputs": {
+      "top": {
+        "type": "image"
+      },
+      "bottom": {
+        "type": "image"
+      }
+    },
+    "python": "rc_utils.stack_images_vertical({top}, {bottom})",
+    "returns": "image",
+    "api": [
+      "racecar_utils.stack_images_vertical"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "images.draw_dot",
+    "kind": "statement",
+    "category": "image",
+    "label": "draw dot on {image} at row {row} column {column} in {color} with radius {radius}",
+    "inputs": {
+      "image": {
+        "type": "image"
+      },
+      "row": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 0
+      },
+      "column": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 0
+      },
+      "color": {
+        "type": "choice",
+        "options": [
+          "yellow",
+          "green",
+          "light blue",
+          "blue",
+          "dark green",
+          "orange",
+          "red",
+          "pink",
+          "purple",
+          "black",
+          "dark gray",
+          "gray",
+          "light gray",
+          "white",
+          "brown"
+        ],
+        "python": {
+          "yellow": "yellow",
+          "green": "green",
+          "light blue": "light_blue",
+          "blue": "blue",
+          "dark green": "dark_green",
+          "orange": "orange",
+          "red": "red",
+          "pink": "pink",
+          "purple": "purple",
+          "black": "black",
+          "dark gray": "dark_gray",
+          "gray": "gray",
+          "light gray": "light_gray",
+          "white": "white",
+          "brown": "brown"
+        },
+        "default": "yellow"
+      },
+      "radius": {
+        "type": "number",
+        "min": 1,
+        "integer": true,
+        "default": 6
+      }
+    },
+    "python": "rc_utils.draw_circle({image}, ({row}, {column}), rc_utils.ColorBGR.{color}.value, {radius})",
+    "api": [
+      "racecar_utils.draw_circle"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "contours.range",
+    "kind": "value",
+    "category": "image",
+    "group": "Color contours",
+    "label": "color range: hue {hue_min} to {hue_max} saturation {saturation_min} to {saturation_max} value {value_min} to {value_max}",
+    "inputs": {
+      "hue_min": {
+        "type": "number",
+        "min": 0,
+        "max": 179,
+        "integer": true,
+        "default": 90
+      },
+      "hue_max": {
+        "type": "number",
+        "min": 0,
+        "max": 179,
+        "integer": true,
+        "default": 120
+      },
+      "saturation_min": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 50
+      },
+      "saturation_max": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 255
+      },
+      "value_min": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 50
+      },
+      "value_max": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 255
+      }
+    },
+    "python": "(({hue_min}, {saturation_min}, {value_min}), ({hue_max}, {saturation_max}, {value_max}))",
+    "returns": "range",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "contours.find",
+    "kind": "value",
+    "category": "image",
+    "group": "Color contours",
+    "label": "contours of {color} in {image}",
+    "inputs": {
+      "color": {
+        "type": "range",
+        "order": 6
+      },
+      "image": {
+        "type": "image"
+      }
+    },
+    "python": "rc_utils.find_contours({image}, *{color})",
+    "returns": "list",
+    "api": [
+      "racecar_utils.find_contours"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "contours.largest",
+    "kind": "value",
+    "category": "image",
+    "group": "Color contours",
+    "label": "largest contour in {contours} with at least {area} pixels",
+    "inputs": {
+      "contours": {
+        "type": "list"
+      },
+      "area": {
+        "type": "number",
+        "min": 0,
+        "default": 30
+      }
+    },
+    "python": "rc_utils.get_largest_contour({contours}, {area})",
+    "returns": "contour",
+    "api": [
+      "racecar_utils.get_largest_contour"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "contours.center",
+    "kind": "value",
+    "category": "image",
+    "group": "Color contours",
+    "label": "center {part} of contour {contour}",
+    "inputs": {
+      "part": {
+        "type": "choice",
+        "options": [
+          "row",
+          "column"
+        ],
+        "python": {
+          "row": "0",
+          "column": "1"
+        },
+        "default": "row"
+      },
+      "contour": {
+        "type": "contour"
+      }
+    },
+    "python": "rc_utils.get_contour_center({contour})[{part}]",
+    "returns": "number",
+    "whole": true,
+    "api": [
+      "racecar_utils.get_contour_center"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "contours.area",
+    "kind": "value",
+    "category": "image",
+    "group": "Color contours",
+    "label": "area of contour {contour} (pixels)",
+    "inputs": {
+      "contour": {
+        "type": "contour"
+      }
+    },
+    "python": "rc_utils.get_contour_area({contour})",
+    "returns": "number",
+    "api": [
+      "racecar_utils.get_contour_area"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "contours.draw",
+    "kind": "statement",
+    "category": "image",
+    "group": "Color contours",
+    "label": "draw contour {contour} on {image} in {color}",
+    "inputs": {
+      "contour": {
+        "type": "contour"
+      },
+      "image": {
+        "type": "image"
+      },
+      "color": {
+        "type": "choice",
+        "options": [
+          "green",
+          "light blue",
+          "blue",
+          "dark green",
+          "yellow",
+          "orange",
+          "red",
+          "pink",
+          "purple",
+          "black",
+          "dark gray",
+          "gray",
+          "light gray",
+          "white",
+          "brown"
+        ],
+        "python": {
+          "green": "green",
+          "light blue": "light_blue",
+          "blue": "blue",
+          "dark green": "dark_green",
+          "yellow": "yellow",
+          "orange": "orange",
+          "red": "red",
+          "pink": "pink",
+          "purple": "purple",
+          "black": "black",
+          "dark gray": "dark_gray",
+          "gray": "gray",
+          "light gray": "light_gray",
+          "white": "white",
+          "brown": "brown"
+        },
+        "default": "green"
+      }
+    },
+    "python": "rc_utils.draw_contour({image}, {contour}, rc_utils.ColorBGR.{color}.value)",
+    "api": [
+      "racecar_utils.draw_contour"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "depth.center",
+    "kind": "value",
+    "category": "image",
+    "group": "Depth image",
+    "label": "distance at center of {depth} (cm)",
+    "inputs": {
+      "depth": {
+        "type": "image"
+      }
+    },
+    "python": "rc_utils.get_depth_image_center_distance({depth})",
+    "returns": "number",
+    "api": [
+      "racecar_utils.get_depth_image_center_distance"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "depth.pixel",
+    "kind": "value",
+    "category": "image",
+    "group": "Depth image",
+    "label": "distance at row {row} column {column} of {depth} (cm)",
+    "inputs": {
+      "row": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 0
+      },
+      "column": {
+        "type": "number",
+        "min": 0,
+        "integer": true,
+        "default": 0
+      },
+      "depth": {
+        "type": "image"
+      }
+    },
+    "python": "rc_utils.get_pixel_average_distance({depth}, ({row}, {column}))",
+    "returns": "number",
+    "api": [
+      "racecar_utils.get_pixel_average_distance"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "depth.closest",
+    "kind": "value",
+    "category": "image",
+    "group": "Depth image",
+    "label": "{part} of closest pixel in {depth}",
+    "inputs": {
+      "part": {
+        "type": "choice",
+        "options": [
+          "row",
+          "column"
+        ],
+        "python": {
+          "row": "0",
+          "column": "1"
+        },
+        "default": "row"
+      },
+      "depth": {
+        "type": "image"
+      }
+    },
+    "python": "rc_utils.get_closest_pixel({depth})[{part}]",
+    "returns": "number",
+    "whole": true,
+    "api": [
+      "racecar_utils.get_closest_pixel"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "depth.colors",
+    "kind": "value",
+    "category": "image",
+    "group": "Depth image",
+    "label": "{depth} as colors up to {range} cm",
+    "inputs": {
+      "depth": {
+        "type": "image"
+      },
+      "range": {
+        "type": "number",
+        "min": 1,
+        "default": 1000
+      }
+    },
+    "python": "rc_utils.colormap_depth_image({depth}, {range})",
+    "returns": "image",
+    "api": [
+      "racecar_utils.colormap_depth_image"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.find",
+    "kind": "value",
+    "category": "image",
+    "group": "AR markers",
+    "label": "{size} AR markers in {image}",
+    "inputs": {
+      "image": {
+        "type": "image"
+      },
+      "size": {
+        "type": "choice",
+        "options": [
+          "6x6",
+          "5x5"
+        ],
+        "python": {
+          "6x6": "6X6",
+          "5x5": "5X5"
+        },
+        "default": "6x6"
+      }
+    },
+    "python": "rc_utils.get_ar_markers({image}, marker_type=cv.aruco.DICT_{size}_250)",
+    "returns": "list",
+    "api": [
+      "racecar_utils.get_ar_markers"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.id",
+    "kind": "value",
+    "category": "image",
+    "group": "AR markers",
+    "label": "id of marker {marker}",
+    "inputs": {
+      "marker": {
+        "type": "marker",
+        "order": 9
+      }
+    },
+    "python": "{marker}.get_id()",
+    "returns": "number",
+    "whole": true,
+    "api": [
+      "racecar_utils.ARMarker.get_id"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.orientation",
+    "kind": "value",
+    "category": "image",
+    "group": "AR markers",
+    "label": "orientation of marker {marker}",
+    "inputs": {
+      "marker": {
+        "type": "marker",
+        "order": 9
+      }
+    },
+    "python": "{marker}.get_orientation().name",
+    "returns": "text",
+    "api": [
+      "racecar_utils.ARMarker.get_orientation"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.corner",
+    "kind": "value",
+    "category": "image",
+    "group": "AR markers",
+    "label": "{part} of {corner} corner of marker {marker}",
+    "inputs": {
+      "part": {
+        "type": "choice",
+        "options": [
+          "row",
+          "column"
+        ],
+        "python": {
+          "row": "0",
+          "column": "1"
+        },
+        "default": "row"
+      },
+      "corner": {
+        "type": "choice",
+        "options": [
+          "top left",
+          "top right",
+          "bottom right",
+          "bottom left"
+        ],
+        "python": {
+          "top left": "0",
+          "top right": "1",
+          "bottom right": "2",
+          "bottom left": "3"
+        },
+        "default": "top left"
+      },
+      "marker": {
+        "type": "marker",
+        "order": 9
+      }
+    },
+    "python": "{marker}.get_corners()[{corner}][{part}]",
+    "returns": "number",
+    "whole": true,
+    "api": [
+      "racecar_utils.ARMarker.get_corners"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.detect_color",
+    "kind": "statement",
+    "category": "image",
+    "group": "AR markers",
+    "label": "look for {color} named {name} around marker {marker} in {image}",
+    "inputs": {
+      "color": {
+        "type": "range",
+        "order": 6
+      },
+      "name": {
+        "type": "text",
+        "default": "blue"
+      },
+      "marker": {
+        "type": "marker",
+        "order": 9
+      },
+      "image": {
+        "type": "image"
+      }
+    },
+    "python": "{marker}.detect_colors({image}, [(*{color}, {name})])",
+    "api": [
+      "racecar_utils.ARMarker.detect_colors"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.color",
+    "kind": "value",
+    "category": "image",
+    "group": "AR markers",
+    "label": "color of marker {marker}",
+    "inputs": {
+      "marker": {
+        "type": "marker",
+        "order": 9
+      }
+    },
+    "python": "{marker}.get_color()",
+    "returns": "text",
+    "api": [
+      "racecar_utils.ARMarker.get_color"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.draw",
+    "kind": "statement",
+    "category": "image",
+    "group": "AR markers",
+    "label": "draw markers {markers} on {image} in {color}",
+    "inputs": {
+      "markers": {
+        "type": "list"
+      },
+      "image": {
+        "type": "image"
+      },
+      "color": {
+        "type": "choice",
+        "options": [
+          "green",
+          "light blue",
+          "blue",
+          "dark green",
+          "yellow",
+          "orange",
+          "red",
+          "pink",
+          "purple",
+          "black",
+          "dark gray",
+          "gray",
+          "light gray",
+          "white",
+          "brown"
+        ],
+        "python": {
+          "green": "green",
+          "light blue": "light_blue",
+          "blue": "blue",
+          "dark green": "dark_green",
+          "yellow": "yellow",
+          "orange": "orange",
+          "red": "red",
+          "pink": "pink",
+          "purple": "purple",
+          "black": "black",
+          "dark gray": "dark_gray",
+          "gray": "gray",
+          "light gray": "light_gray",
+          "white": "white",
+          "brown": "brown"
+        },
+        "default": "green"
+      }
+    },
+    "python": "rc_utils.draw_ar_markers({image}, {markers}, rc_utils.ColorBGR.{color}.value)",
+    "api": [
+      "racecar_utils.draw_ar_markers"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "objects.name",
+    "kind": "value",
+    "category": "image",
+    "group": "Detected objects",
+    "label": "name of object {object}",
+    "inputs": {
+      "object": {
+        "type": "object",
+        "order": 9
+      }
+    },
+    "python": "{object}.class_id",
+    "returns": "text",
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "objects.part",
+    "kind": "value",
+    "category": "image",
+    "group": "Detected objects",
+    "label": "{part} of object {object}",
+    "inputs": {
+      "part": {
+        "type": "choice",
+        "options": [
+          "score",
+          "center column",
+          "center row",
+          "width",
+          "height"
+        ],
+        "python": {
+          "score": "score",
+          "center column": "bbox[0]",
+          "center row": "bbox[1]",
+          "width": "bbox[2]",
+          "height": "bbox[3]"
+        },
+        "default": "score"
+      },
+      "object": {
+        "type": "object",
+        "order": 9
+      }
+    },
+    "python": "{object}.{part}",
+    "returns": "number",
+    "support": [
+      "car"
+    ]
+  }
+]

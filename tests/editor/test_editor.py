@@ -102,6 +102,14 @@ def test_choices_become_code(page: Page) -> None:
     assert "    print(rc.physics.get_linear_acceleration()[0])\n" in python(page)
 
 
+def test_found_starts_empty(page: Page) -> None:
+    show = add_below(page, "Text", "text.print", block(page, "event.start"))
+    slot = box(show.locator(".literal\\.text"))
+    drag(page, "Images", "images.found", slot["x"], slot["y"])
+    assert "    print(_____ is not None)\n" in python(page)
+    assert len(problems(page)) == 1
+
+
 def test_list_size(page: Page) -> None:
     show = add_below(page, "Text", "text.print", block(page, "event.start"))
     slot = box(show.locator(".literal\\.text"))
@@ -181,7 +189,8 @@ def test_new_asks_before_clearing(page: Page) -> None:
 
 
 @pytest.mark.parametrize(
-    "case", ["valid/lab_d", "valid/sensors", "valid/operations", "empty_slots/lab_blank"]
+    "case",
+    ["valid/lab_d", "valid/sensors", "valid/operations", "valid/images", "empty_slots/lab_blank"],
 )
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_accessibility(browser: Browser, address: str, scheme: str, case: str) -> None:

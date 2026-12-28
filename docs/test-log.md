@@ -156,3 +156,44 @@ run and no car.
 
 A queue built from list blocks drives like the drive step blocks on the fake car.
 It has not run in RacecarSim.
+
+---
+
+## Data Processing Blocks - 2026-12-27
+
+### Setup
+
+Windows 11, Python 3.9, OpenCV 4.8.1, racecar-neo-library `v0.9.3-bot` (29770be).
+RacecarSim v2.9.6. No car.
+
+### Method
+
+- `python scripts/check.py`.
+- `images` uses every image, depth, marker, and lidar block. It runs on the fake car,
+  and on the real library with a fake simulator. The picture holds a blue box and AR
+  marker 7 with a red border; the depth image holds one near object.
+- `line_follow` on the fake car, with the camera image and without it.
+- RacecarSim: all four Lab D obstacles with every drive step block replaced by list
+  blocks, one run. Then the blocks of `images` once per second for one minute, while
+  driving at 0.4.
+
+### Observations
+
+- pytest: 315 passed, 0 failed, 0 skipped.
+- Both fakes gave the same box center (230, 90), box area (3481 pixels), marker (7, UP,
+  red), and lidar distances.
+- `line_follow` steered to 0.031 for a line center at column 330 of 640. It kept that
+  angle when the image was missing.
+- RacecarSim, with the queue built from list blocks: 5 of 5 points on each obstacle, in
+  13.6, 27.2, 19.1, and 54.5 s.
+- RacecarSim, image blocks: contours, depth distances, and lidar distances changed as
+  the car moved, and the program did not stop. The scene has no AR markers, and the
+  simulator has no object detection.
+- The library stops with an error for a missing image or contour, and for an empty
+  lidar scan.
+
+### Conclusion
+
+A queue built from list blocks completes Lab D in RacecarSim. The contour, depth, and
+lidar blocks work on simulator images. AR marker and detected object blocks have run
+only on made-up data.

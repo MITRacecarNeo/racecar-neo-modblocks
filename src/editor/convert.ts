@@ -55,6 +55,7 @@ function isLiteral(value: InputValue): boolean {
 
 /** The value a new block starts with; it returns when a plugged-in block is removed. */
 export function defaultShadow(input: InputDefinition): State | undefined {
+  if (input.default === null) return undefined;
   if (input.default !== undefined) return literalState(input.default as InputValue);
   if (input.type === "any" || input.type === "number") return literalState(0);
   return undefined;
