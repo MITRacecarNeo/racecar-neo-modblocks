@@ -7,6 +7,7 @@ All notable changes to this project. Format: Keep a Changelog
 
 ### Added
 
+- Blocks for the colors of all AR markers in an image, and for a color range with a name.
 - GPL-3.0 license: `LICENSE`.
 - Overview picture in the README with a simulator snapshot and a car render, drawn by
   `scripts/build_overview.py`.

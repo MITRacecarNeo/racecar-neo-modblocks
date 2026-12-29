@@ -110,6 +110,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: blocks for the colors of AR markers.
 - Added: overview picture.
 - Added: GPL-3.0 license.
 - Added: integration guide for the simulator, the car, and host apps.
