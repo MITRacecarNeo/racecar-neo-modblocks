@@ -1,5 +1,5 @@
 import { indent } from "./lines";
-import { Block, Definitions, InputDefinition, InputValue, Problem, Program } from "./types";
+import { Block, BodyDefinition, Definitions, InputDefinition, InputValue, Problem, Program } from "./types";
 import { isBlock, validate, ValidateOptions } from "./validate";
 
 const INDENT = "    ";
@@ -28,6 +28,19 @@ export class ProgramError extends Error {
 /** Fills {name} placeholders in one pass, so inserted text is never expanded again. */
 function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_match, name: string) => values[name] ?? "");
+}
+
+/** Takes an argument out of a call, with one of the commas around it. */
+function withoutArgument(template: string, name: string): string {
+  return template.replace(new RegExp(`(\\(|, )\\{${name}\\}(, )?`), (_match, before: string, after?: string) =>
+    before === "(" ? "(" : (after ?? "")
+  );
+}
+
+/** The stack of else, when it holds only another if. */
+export function joinedBlock(block: Block, body: BodyDefinition): Block | undefined {
+  const [only, ...more] = block.bodies?.[body.name] ?? [];
+  return body.joined && only?.block === block.block && more.length === 0 ? only : undefined;
 }
 
 function isExecutable(line: string): boolean {
@@ -103,11 +116,18 @@ class Generator {
   }
 
   private statement(block: Block): string[] {
-    const { definition, values } = this.resolve(block);
-    if (!definition.bodies) return fill(definition.python ?? "", values).split("\n");
-    return definition.bodies.flatMap((body) => {
+    const { definition, python, values } = this.resolve(block);
+    return definition.bodies ? this.bodies(block, definition.bodies, values) : fill(python, values).split("\n");
+  }
+
+  /** first is the line above the first stack, when it is not the one in the definition. */
+  private bodies(block: Block, bodies: BodyDefinition[], values: Record<string, string>, first?: string): string[] {
+    return bodies.flatMap((body, i) => {
       const blocks = block.bodies?.[body.name];
-      return blocks ? [fill(body.python, values), ...indent(this.body(blocks))] : [];
+      if (!blocks) return [];
+      const joined = joinedBlock(block, body);
+      if (joined) return this.bodies(joined, bodies, this.resolve(joined).values, body.joined?.python);
+      return [fill(i === 0 && first ? first : body.python, values), ...indent(this.body(blocks))];
     });
   }
 
@@ -116,10 +136,17 @@ class Generator {
     if (!definition) throw new Error(`Unknown block "${block.block}".`);
     for (const name of definition.helpers ?? []) this.addHelper(name);
     const values: Record<string, string> = {};
+    let python = definition.python ?? "";
     for (const [name, input] of Object.entries(definition.inputs)) {
-      values[name] = this.input(block.inputs?.[name] ?? null, input);
+      const value = block.inputs?.[name] ?? null;
+      if (input.keyword && !input.always && JSON.stringify(value) === JSON.stringify(input.default)) {
+        python = withoutArgument(python, name);
+        continue;
+      }
+      const code = this.input(value, input);
+      values[name] = input.keyword ? `${input.keyword}=${code}` : code;
     }
-    return { definition, values };
+    return { definition, python, values };
   }
 
   private addHelper(name: string): void {
@@ -127,7 +154,7 @@ class Generator {
     for (const required of this.definitions.helpers.get(name)?.requires ?? []) this.addHelper(required);
   }
 
-  private input(value: InputValue, input: InputDefinition): string {
+  input(value: InputValue, input: InputDefinition): string {
     if (value === null) return EMPTY_SLOT;
     if (input.spread) {
       return Array.isArray(value) ? value.map((item) => this.value(item)).join(", ") : `*${this.value(value, SPREAD_ORDER)}`;
@@ -185,10 +212,15 @@ class Generator {
     if (typeof value === "string") return JSON.stringify(value);
     if (Array.isArray(value)) return `[${value.map((item) => this.value(item)).join(", ")}]`;
     if (!isBlock(value)) throw new Error("Unexpected value.");
-    const { definition, values } = this.resolve(value);
-    const code = fill(definition.python ?? "", values);
+    const { definition, python, values } = this.resolve(value);
+    const code = fill(python, values);
     return (definition.order ?? HIGHEST_ORDER) < order ? `(${code})` : code;
   }
+}
+
+/** Python of one value of an input. */
+export function inputCode(value: InputValue, input: InputDefinition, definitions: Definitions): string {
+  return new Generator({ variables: [] } as unknown as Program, definitions).input(value, input);
 }
 
 /** Turns a saved program into Python. Throws ProgramError when the program has problems. */

@@ -7,6 +7,10 @@ All notable changes to this project. Format: Keep a Changelog
 
 ### Added
 
+- `else if` branches on the `if` block, written as `elif`. Saved files keep their format.
+- Definition fields `keyword` and `always`: optional arguments that a block writes only when they
+  differ from the library's default.
+- Shared test case for a state machine: `tests/cases/valid/states.py`.
 - GPL-3.0 license: `LICENSE`.
 - Overview picture in the README with a simulator snapshot and a car render, drawn by
   `scripts/build_overview.py`.
@@ -16,6 +20,7 @@ All notable changes to this project. Format: Keep a Changelog
 
 ### Changed
 
+- An `if` alone in an `else` stack is written as `elif`, also in programs saved before.
 - Messages name the action to take, and `modblocks` reports a file that is not JSON in the same
   words as the test editor.
 - `scripts/check.py` needs Node.js 22.12, as `package.json` does.

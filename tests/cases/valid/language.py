@@ -23,12 +23,11 @@ def update():
         count += 1
         if count > 3:
             count = 0
+    elif True:
+        # Nothing to do
+        pass
     else:
-        if True:
-            # Nothing to do
-            pass
-        else:
-            pass
+        pass
     ready = count > 2
     if ready:
         print(count)

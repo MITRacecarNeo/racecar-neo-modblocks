@@ -8,7 +8,7 @@ import pytest
 from export_pictures import save_picture
 from fake_car import Button, load
 from modblocks import CASES, ROOT, convert
-from playwright.sync_api import Browser, Page, expect
+from playwright.sync_api import Browser, Locator, Page, expect
 
 from editor.actions import (
     PATH,
@@ -166,6 +166,61 @@ def test_list_size(page: Page) -> None:
     page.keyboard.press("Control+Shift+z")
     assert "    print([0, 5])\n" in python(page)
     assert problems(page) == []
+
+
+def press(page: Page, owner: Locator, name: str, index: int = 0) -> None:
+    owner.locator(f'> [aria-label="{name}"]').nth(index).click()
+    settle(page)
+
+
+def test_branches(page: Page, tmp_path: Path) -> None:
+    open_file(page, CASES / "valid" / "states.blocks.json")
+    before = python(page)
+    states = block(page, "logic.if+else", 0)
+    press(page, states, "Remove else if")
+    after = python(page)
+    assert 'elif state == "left":' not in after
+    assert 'elif state == "right":\n        rc.drive.set_speed_angle(0.5, 1)\n    else:' in after
+    assert [text.split(": ")[1] for text in problems(page)] == [
+        "Connect this block to a stack."
+    ] * 2
+    page.keyboard.press("Control+z")
+    assert python(page) == before
+    assert problems(page) == []
+    page.keyboard.press("Control+Shift+z")
+    assert python(page) == after
+
+
+def test_added_branch(page: Page, tmp_path: Path) -> None:
+    states = add_below(page, "Logic", "logic.if", block(page, "event.update"))
+    press(page, states, "Add else if")
+    press(page, states, "Add else if")
+    assert python(page).count("    elif _____:\n        pass\n") == 2
+    found = problems(page)
+    assert found == ["if: Fill in this empty slot."] * 3
+    page.keyboard.press("Control+z")
+    assert python(page).count("elif") == 1
+    saved = save(page, tmp_path / "one.blocks.json")
+    empty = {"block": "logic.if", "inputs": {"condition": None}, "bodies": {"do": []}}
+    chain = {**empty, "bodies": {"do": [], "else": [empty]}}
+    assert saved["program"]["update"] == [chain]
+
+
+def test_branch_by_keyboard(page: Page) -> None:
+    add_below(page, "Logic", "logic.if", block(page, "event.update"))
+    for _ in range(4):
+        if page.evaluate("document.activeElement.ariaLabel") == "Add else if":
+            break
+        page.keyboard.press("ArrowRight")
+    page.keyboard.press("Enter")
+    assert python(page).count("elif") == 1
+
+
+def test_new_block_with_a_branch(page: Page) -> None:
+    path = box(block(page, "event.update").locator(PATH))
+    drag(page, "Logic", "logic.if+else", path["x"], path["y"] + path["height"] - 4, index=1)
+    text = "    if _____:\n        pass\n    elif _____:\n        pass\n    else:\n        pass\n"
+    assert text in python(page)
 
 
 def test_problem_in_a_list_names_its_block(page: Page, tmp_path: Path) -> None:
@@ -350,6 +405,7 @@ def test_new_asks_before_clearing(page: Page) -> None:
         "valid/operations.blocks.json",
         "valid/images.blocks.json",
         "valid/show.blocks.json",
+        "valid/states.blocks.json",
         "empty_slots/lab_blank.blocks.json",
         "handwritten/kept_code.py",
     ],

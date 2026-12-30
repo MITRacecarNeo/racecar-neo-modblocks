@@ -1,0 +1,44 @@
+[
+  {
+    "id": "test.show_lidar",
+    "kind": "statement",
+    "category": "display",
+    "label": "show lidar scan {scan} radius {radius} range {range}",
+    "inputs": {
+      "scan": { "type": "list" },
+      "radius": { "type": "number", "integer": true, "min": 1, "default": 128, "keyword": "radius" },
+      "range": { "type": "number", "min": 1, "default": 1000, "keyword": "max_range" }
+    },
+    "python": "rc.display.show_lidar({scan}, {radius}, {range})",
+    "api": ["display.Display.show_lidar"],
+    "support": ["sim", "car"]
+  },
+  {
+    "id": "test.follow",
+    "kind": "statement",
+    "category": "drive",
+    "label": "follow {size} speed {speed} side {side} mode {mode} until {until}",
+    "inputs": {
+      "size": { "type": "choice", "options": ["6x6", "5x5"], "python": { "6x6": "6", "5x5": "5" }, "default": "6x6", "keyword": "size", "always": true },
+      "speed": { "type": "number", "min": 0, "max": 1, "default": 0.5, "keyword": "speed" },
+      "side": { "type": "any", "default": { "block": "variables.nothing" }, "keyword": "side" },
+      "mode": { "type": "choice", "options": ["static", "dynamic"], "python": { "static": "\"static\"", "dynamic": "\"dynamic\"" }, "default": "static", "keyword": "mode" },
+      "until": { "type": "boolean", "default": false, "keyword": "until" }
+    },
+    "python": "robot.follow({size}, {speed}, {side}, {mode}, {until})",
+    "support": ["sim", "car"]
+  },
+  {
+    "id": "test.seen",
+    "kind": "value",
+    "category": "sensor",
+    "label": "marker {marker} seen within {distance}",
+    "inputs": {
+      "marker": { "type": "number", "default": 0, "keyword": "marker_id" },
+      "distance": { "type": "number", "default": 100, "keyword": "distance" }
+    },
+    "python": "robot.seen({marker}, {distance})",
+    "returns": "boolean",
+    "support": ["sim", "car"]
+  }
+]

@@ -110,6 +110,8 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: `else if` branches on the `if` block.
+- Added: optional arguments in block definitions.
 - Added: overview picture.
 - Added: GPL-3.0 license.
 - Added: integration guide for the simulator, the car, and host apps.
