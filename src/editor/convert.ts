@@ -1,6 +1,7 @@
 import * as Blockly from "blockly/core";
 
 import { LIBRARY } from "../generator/definitions";
+import { joinedBlock } from "../generator/generate";
 import { Block, BlockDefinition, FunctionStack, InputDefinition, InputValue, Program, Variable } from "../generator/types";
 import {
   blockType,
@@ -17,6 +18,7 @@ import {
   SHARED,
   TEXT,
 } from "./blocks";
+import { BranchBlock, branchInput, joinedBody } from "./branches";
 import { DEFINITIONS } from "./definitions";
 
 type State = Blockly.serialization.blocks.State;
@@ -82,20 +84,31 @@ function valueState(value: InputValue, input: InputDefinition): { shadow?: State
 
 export function blockState(block: Block): State {
   const definition = definitionOf(block.block);
-  const showOptional = (definition.bodies ?? []).some((body) => body.optional && block.bodies?.[body.name]);
+  const joined = joinedBody(definition);
+  // Each later part of the chain is a branch of the first block.
+  const chain = [block];
+  for (let next = joined && joinedBlock(block, joined); joined && next; next = joinedBlock(next, joined)) chain.push(next);
+  const last = chain[chain.length - 1] as Block;
+  const showOptional = (definition.bodies ?? []).some((body) => body.optional && last.bodies?.[body.name]);
   const state: State = { type: blockType(block.block, showOptional), fields: {}, inputs: {} };
-  for (const [name, input] of Object.entries(definition.inputs)) {
-    const value = block.inputs?.[name] ?? null;
-    if (isField(input)) (state.fields as Record<string, unknown>)[name] = value === null ? NO_CHOICE : value;
-    else {
-      const connected = valueState(value, input);
-      if (connected) (state.inputs as Record<string, object>)[name] = connected;
+  if (chain.length > 1) state.extraState = { branches: chain.length - 1 };
+  const inputs = state.inputs as Record<string, object>;
+  chain.forEach((part, i) => {
+    const place = (name: string): string => (i === 0 ? name : branchInput(i - 1, name));
+    for (const [name, input] of Object.entries(definition.inputs)) {
+      const value = part.inputs?.[name] ?? null;
+      if (isField(input)) (state.fields as Record<string, unknown>)[name] = value === null ? NO_CHOICE : value;
+      else {
+        const connected = valueState(value, input);
+        if (connected) inputs[place(name)] = connected;
+      }
     }
-  }
-  for (const body of definition.bodies ?? []) {
-    const stack = stackState(block.bodies?.[body.name] ?? []);
-    if (stack) (state.inputs as Record<string, object>)[bodyInput(body.name)] = { block: stack };
-  }
+    for (const body of definition.bodies ?? []) {
+      if (body === joined && part !== last) continue;
+      const stack = stackState(part.bodies?.[body.name] ?? []);
+      if (stack) inputs[body === joined ? bodyInput(body.name) : place(bodyInput(body.name))] = { block: stack };
+    }
+  });
   return state;
 }
 
@@ -174,10 +187,12 @@ class Reader {
     return result;
   }
 
-  block(block: Blockly.Block, path: string): Block {
+  /** part counts the branches of one block: each becomes an if inside the else before it. */
+  block(block: Blockly.Block, path: string, part = 0): Block {
     this.blocks.set(path, block.id);
     const definition = definitionOf(definitionId(block.type));
     const result: Block = { block: definition.id };
+    const place = (name: string): string => (part === 0 ? name : branchInput(part - 1, name));
     const names = Object.keys(definition.inputs);
     if (names.length > 0) {
       result.inputs = {};
@@ -185,14 +200,19 @@ class Reader {
         const input = definition.inputs[name] as InputDefinition;
         result.inputs[name] = isField(input)
           ? this.field(block, name, input)
-          : this.value(block.getInputTargetBlock(name), `${path}.inputs.${name}`);
+          : this.value(block.getInputTargetBlock(place(name)), `${path}.inputs.${name}`);
       }
     }
     if (definition.bodies) {
       result.bodies = {};
       for (const body of definition.bodies) {
-        if (!block.getInput(bodyInput(body.name))) continue;
-        result.bodies[body.name] = this.stack(block.getInputTargetBlock(bodyInput(body.name)), `${path}.bodies.${body.name}`);
+        const at = `${path}.bodies.${body.name}`;
+        if (body.joined && part < (block as BranchBlock).branches) {
+          result.bodies[body.name] = [this.block(block, `${at}[0]`, part + 1)];
+          continue;
+        }
+        const name = body.joined ? bodyInput(body.name) : place(bodyInput(body.name));
+        if (block.getInput(name)) result.bodies[body.name] = this.stack(block.getInputTargetBlock(name), at);
       }
     }
     return result;

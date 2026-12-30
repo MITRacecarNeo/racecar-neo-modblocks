@@ -108,8 +108,10 @@ are not covered by this license.
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
-### [Unreleased]
+### [0.3.3] - 2026-12-30
 
+- Added: `else if` branches on the `if` block.
+- Added: optional arguments in block definitions.
 - Added: overview picture.
 - Added: GPL-3.0 license.
 - Added: integration guide for the simulator, the car, and host apps.

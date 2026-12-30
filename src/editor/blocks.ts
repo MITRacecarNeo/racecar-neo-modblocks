@@ -2,6 +2,7 @@ import { registerFieldMultilineInput } from "@blockly/field-multilineinput";
 import * as Blockly from "blockly/core";
 
 import { BlockDefinition, CategoryDefinition, InputDefinition, InputType } from "../generator/types";
+import { BRANCHES, joinedBody, registerBranches } from "./branches";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
 
 /** Blocks that exist only in the editor. The saved program holds their values. */
@@ -80,10 +81,14 @@ function toBlockly(definition: BlockDefinition, showOptional: boolean): object {
     extensions: [`category_${definition.category}`],
   };
   if (!definition.support.includes("sim")) json.tooltip = "Car only";
+  if (joinedBody(definition)) json.mutator = BRANCHES;
   let line = 1;
   for (const body of definition.bodies ?? []) {
     if (body.optional && !showOptional) continue;
-    if (body.label) json[`message${line++}`] = body.label;
+    if (body.label) {
+      json[`message${line}`] = `${body.label} %1`;
+      json[`args${line++}`] = [{ type: "input_dummy", name: `label_${body.name}` }];
+    }
     json[`message${line}`] = "%1";
     json[`args${line++}`] = [{ type: "input_statement", name: bodyInput(body.name) }];
   }
@@ -143,6 +148,7 @@ const LIST_BLOCK = {
 
 export function defineBlocks(): void {
   registerFieldMultilineInput();
+  registerBranches();
   for (const category of CATEGORIES) {
     Blockly.Extensions.register(`category_${category.id}`, function (this: Blockly.Block) {
       if (this instanceof Blockly.BlockSvg) this.addClass(`category-${category.id}`);

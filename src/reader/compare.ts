@@ -13,6 +13,11 @@ function active(body: Node): Node[] {
   return body.children.filter((statement) => !["pass", "global"].includes(statement.kind) && !isText(statement));
 }
 
+/** Optional arguments of each function that a block writes as name=value, with their default values. */
+export type Settings = Map<string, Map<string, Node>>;
+
+const NO_SETTINGS: Settings = new Map();
+
 /** Values that the library uses for arguments that are left out, by position. */
 const DEFAULTS: Record<string, Record<number, string>> = {
   draw_circle: { 2: "rc_utils.ColorBGR.yellow.value", 3: "6" },
@@ -32,10 +37,20 @@ export function plain(node: Node): string | null {
   return node.kind === "attribute" ? `${start}.${node.text}` : `${start}[${item}]`;
 }
 
-/** The parts of a call to racecar_utils, without arguments that change nothing. */
-function call(node: Node): Node[] {
-  const [target, ...values] = node.children as [Node, ...Node[]];
-  if (target.kind !== "attribute" || target.children[0]?.text !== "rc_utils") return node.children;
+/** The parts of a call, without optional arguments that have their default, and with the others in one order. */
+function withoutDefaults(node: Node, settings: Settings): Node[] {
+  const defaults = settings.get(plain(node.children[0] as Node) ?? "");
+  if (!defaults) return node.children;
+  const order = [...defaults.keys()];
+  const isSetting = (part: Node): boolean => part.kind === "keyword" && defaults.has(part.text);
+  const changed = node.children.filter((part) => isSetting(part) && difference(part.children[0] as Node, defaults.get(part.text)));
+  return [...node.children.filter((part) => !isSetting(part)), ...changed.sort((a, b) => order.indexOf(a.text) - order.indexOf(b.text))];
+}
+
+/** The parts of a call, without arguments that change nothing. */
+function call(node: Node, settings: Settings): Node[] {
+  const [target, ...values] = withoutDefaults(node, settings) as [Node, ...Node[]];
+  if (target.kind !== "attribute" || target.children[0]?.text !== "rc_utils") return [target, ...values];
   const defaults = DEFAULTS[target.text] ?? {};
   while (defaults[values.length - 1] !== undefined && plain(values[values.length - 1] as Node) === defaults[values.length - 1]) values.pop();
   const [first, a, b] = values;
@@ -65,9 +80,9 @@ export function text(node: Node): string {
   return node.text;
 }
 
-function children(node: Node): Node[] {
+function children(node: Node, settings: Settings): Node[] {
   if (node.kind === "body") return active(node);
-  if (node.kind === "call") return call(node);
+  if (node.kind === "call") return call(node, settings);
   if (node.kind === "if") {
     const [, , otherwise] = node.children;
     return otherwise && active(otherwise).length === 0 ? node.children.slice(0, 2) : node.children;
@@ -83,11 +98,11 @@ function children(node: Node): Node[] {
 }
 
 /** The first part of a that b does not have, or null when both mean the same. */
-export function difference(a: Node, b: Node | undefined): Node | null {
+export function difference(a: Node, b: Node | undefined, settings = NO_SETTINGS): Node | null {
   if (!b || a.kind !== b.kind || text(a) !== text(b)) return a;
-  const [mine, others] = [children(a), children(b)];
+  const [mine, others] = [children(a, settings), children(b, settings)];
   for (const [i, child] of mine.entries()) {
-    const found = difference(child, others[i]);
+    const found = difference(child, others[i], settings);
     if (found) return found;
   }
   return others.length > mine.length ? (mine[mine.length - 1] ?? a) : null;
