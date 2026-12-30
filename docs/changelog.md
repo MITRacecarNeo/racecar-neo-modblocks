@@ -5,6 +5,8 @@ All notable changes to this project. Format: Keep a Changelog
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-30
+
 ### Added
 
 - `else if` branches on the `if` block, written as `elif`. Saved files keep their format.
