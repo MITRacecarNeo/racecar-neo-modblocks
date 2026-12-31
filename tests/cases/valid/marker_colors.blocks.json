@@ -1,0 +1,220 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.4-bot",
+  "variables": [
+    {
+      "name": "BLUE",
+      "value": {
+        "block": "markers.named_range",
+        "inputs": {
+          "name": "blue",
+          "hue_min": 90,
+          "hue_max": 120,
+          "saturation_min": 100,
+          "saturation_max": 255,
+          "value_min": 100,
+          "value_max": 255
+        }
+      }
+    },
+    {
+      "name": "RED",
+      "value": {
+        "block": "markers.named_range",
+        "inputs": {
+          "name": "red",
+          "hue_min": 170,
+          "hue_max": 10,
+          "saturation_min": 100,
+          "saturation_max": 255,
+          "value_min": 100,
+          "value_max": 255
+        }
+      }
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "drive.stop"
+      }
+    ],
+    "update": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "image",
+          "value": {
+            "block": "camera.color_image"
+          }
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "images.found",
+            "inputs": {
+              "thing": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "image"
+                }
+              }
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "markers",
+                "value": {
+                  "block": "markers.find_colors",
+                  "inputs": {
+                    "image": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "image"
+                      }
+                    },
+                    "colors": [
+                      {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "BLUE"
+                        }
+                      },
+                      {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "RED"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "block": "lists.for_each",
+              "inputs": {
+                "name": "marker",
+                "list": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "markers"
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "text.print",
+                    "inputs": {
+                      "text": {
+                        "block": "markers.color",
+                        "inputs": {
+                          "marker": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "marker"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "block": "variables.set",
+              "inputs": {
+                "name": "markers",
+                "value": {
+                  "block": "markers.detect_colors",
+                  "inputs": {
+                    "markers": {
+                      "block": "markers.find",
+                      "inputs": {
+                        "image": {
+                          "block": "variables.get",
+                          "inputs": {
+                            "name": "image"
+                          }
+                        },
+                        "size": "6x6"
+                      }
+                    },
+                    "colors": [
+                      {
+                        "block": "variables.get",
+                        "inputs": {
+                          "name": "BLUE"
+                        }
+                      },
+                      {
+                        "block": "markers.named_range",
+                        "inputs": {
+                          "name": "orange",
+                          "hue_min": 170,
+                          "hue_max": 20,
+                          "saturation_min": 100,
+                          "saturation_max": 255,
+                          "value_min": 100,
+                          "value_max": 255
+                        }
+                      }
+                    ],
+                    "image": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "image"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "block": "lists.for_each",
+              "inputs": {
+                "name": "marker",
+                "list": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "markers"
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "text.print",
+                    "inputs": {
+                      "text": {
+                        "block": "markers.color",
+                        "inputs": {
+                          "marker": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "marker"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": []
+  }
+}

@@ -122,7 +122,7 @@ class Validator {
     }
     this.checkKeys(file, ["format", "version", "library", "python", "variables", "program", "layout"], "");
     if (typeof file.library !== "string" || !/^v[0-9A-Za-z.-]+$/.test(file.library)) {
-      this.report("library", "bad_library", "Enter a library tag, such as v0.9.3-bot.");
+      this.report("library", "bad_library", "Enter a library tag, such as v0.9.4-bot.");
     }
     if (has(file, "python") && (typeof file.python !== "string" || file.python.trim() === "")) {
       this.report("python", "bad_value", "Enter code.");

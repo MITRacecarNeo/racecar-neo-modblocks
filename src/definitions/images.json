@@ -893,6 +893,118 @@
     ]
   },
   {
+    "id": "markers.named_range",
+    "kind": "value",
+    "category": "image",
+    "group": "AR markers",
+    "label": "color range named {name}: hue {hue_min} to {hue_max}, saturation {saturation_min} to {saturation_max}, value {value_min} to {value_max}",
+    "inputs": {
+      "name": {
+        "type": "text",
+        "default": "blue"
+      },
+      "hue_min": {
+        "type": "number",
+        "min": 0,
+        "max": 179,
+        "integer": true,
+        "default": 90
+      },
+      "hue_max": {
+        "type": "number",
+        "min": 0,
+        "max": 179,
+        "integer": true,
+        "default": 120
+      },
+      "saturation_min": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 50
+      },
+      "saturation_max": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 255
+      },
+      "value_min": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 50
+      },
+      "value_max": {
+        "type": "number",
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "default": 255
+      }
+    },
+    "python": "(({hue_min}, {saturation_min}, {value_min}), ({hue_max}, {saturation_max}, {value_max}), {name})",
+    "returns": "named_range",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.find_colors",
+    "kind": "value",
+    "category": "image",
+    "group": "AR markers",
+    "label": "6x6 AR markers in {image} with colors {colors}",
+    "inputs": {
+      "image": {
+        "type": "image"
+      },
+      "colors": {
+        "type": "list"
+      }
+    },
+    "python": "rc_utils.detect_colors({image}, {colors})",
+    "returns": "list",
+    "api": [
+      "racecar_utils.detect_colors"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "markers.detect_colors",
+    "kind": "value",
+    "category": "image",
+    "group": "AR markers",
+    "label": "{markers} with colors {colors} in {image}",
+    "inputs": {
+      "markers": {
+        "type": "list"
+      },
+      "colors": {
+        "type": "list"
+      },
+      "image": {
+        "type": "image"
+      }
+    },
+    "python": "rc_utils.detect_colors({image}, {colors}, {markers})",
+    "returns": "list",
+    "api": [
+      "racecar_utils.detect_colors"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
     "id": "markers.color",
     "kind": "value",
     "category": "image",

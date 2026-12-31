@@ -19,7 +19,7 @@ does not depend on any editor. Format version: 1.
 {
   "format": "racecar-neo-modblocks",
   "version": 1,
-  "library": "v0.9.3-bot",
+  "library": "v0.9.4-bot",
   "python": "import math",
   "variables": [{"name": "count", "value": 0}],
   "program": {

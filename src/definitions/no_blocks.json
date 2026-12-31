@@ -66,5 +66,25 @@
   {
     "api": "racecar_core.Racecar.go",
     "reason": "Every generated program calls it"
+  },
+  {
+    "api": "drive.Drive.get_max_speed",
+    "reason": "No block yet; a program can keep the value in a variable"
+  },
+  {
+    "api": "nav.Nav.follow",
+    "reason": "No block yet; the go to blocks drive to one point"
+  },
+  {
+    "api": "nav.Nav.get_waypoint",
+    "reason": "No block yet; belongs to follow"
+  },
+  {
+    "api": "racecar_modules",
+    "reason": "Functions of the Modules app; no blocks yet"
+  },
+  {
+    "api": "racecar_behaviors",
+    "reason": "Calculations for racecar_modules"
   }
 ]

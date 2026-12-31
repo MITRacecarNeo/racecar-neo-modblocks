@@ -10,6 +10,7 @@ from modblocks import CASES
 IMAGES = CASES / "valid" / "images.py"
 LABS = CASES / "valid" / "labs.py"
 LINE_FOLLOW = CASES / "valid" / "line_follow.py"
+MARKER_COLORS = CASES / "valid" / "marker_colors.py"
 MESSAGES = ["\033[92mready", "\033[93mlow battery", "\033[91mno image", "\033[94mblue"]
 # The box in fake_sensors.color_image covers columns 300 to 359; the crop starts at 240.
 BOX = ["230", "90", "3481.0"]
@@ -42,6 +43,16 @@ def test_in_fake_simulator() -> None:
     assert found[-len(BOX + NO_GREEN + NEAR + MARKER + WALLS) :] == (
         BOX + NO_GREEN + NEAR + MARKER + WALLS
     )
+
+
+def test_marker_colors(capsys: pytest.CaptureFixture[str]) -> None:
+    car, _ = load(MARKER_COLORS.read_text(encoding="utf-8"))
+    car.frames(1)
+    assert capsys.readouterr().out.splitlines() == ["red", "orange"]
+    with FakeSimulator(MARKER_COLORS) as simulator:
+        simulator.frames(1)
+        output = simulator.exit()
+    assert [line for line in values(output) if "\033" not in line][-2:] == ["red", "orange"]
 
 
 def test_line_follow() -> None:

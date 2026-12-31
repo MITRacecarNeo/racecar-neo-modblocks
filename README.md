@@ -108,10 +108,11 @@ are not covered by this license.
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
-### [0.3.3] - 2026-12-30
+### [0.3.4] - 2026-12-31
 
 - Added: `else if` branches on the `if` block.
 - Added: optional arguments in block definitions.
+- Added: blocks for the colors of AR markers.
 - Added: overview picture.
 - Added: GPL-3.0 license.
 - Added: integration guide for the simulator, the car, and host apps.

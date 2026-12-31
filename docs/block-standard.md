@@ -1,6 +1,6 @@
 # Block Standard
 
-Target library: racecar-neo-library `v0.9.3-bot`.
+Target library: racecar-neo-library `v0.9.4-bot`.
 
 ## Table of Contents
 
@@ -32,8 +32,8 @@ that definition.
 | `value`     | Plugs into an input             | Expression                 |
 
 Value types are `number`, `boolean`, `text`, `color`, `list`, `image`,
-`contour`, `range` (a color range), `marker`, `object`, `matrix` (a dot matrix
-pattern), and `any`. A value block connects only to an input of its own type;
+`contour`, `range` (a color range), `named_range` (a color range with a name), `marker`,
+`object`, `matrix` (a dot matrix pattern), and `any`. A value block connects only to an input of its own type;
 `any` connects to every type. Other inputs are typed or picked in the block:
 `choice`, `variable`, `function`, `code`, and `comment`.
 
@@ -233,8 +233,8 @@ fixed value.
 - In the first frame of a simulator scene, the acceleration and the magnetic
   field are not settled yet.
 
-`src/definitions/no_blocks.json` lists each library function without a block, and
-the reason:
+`src/definitions/no_blocks.json` lists each library function or module without a block,
+and the reason:
 
 | Library Function                 | Reason                                                                 |
 | -------------------------------- | ---------------------------------------------------------------------- |
@@ -255,6 +255,11 @@ the reason:
 | `create_racecar`                 | Every generated program calls it                                       |
 | `Racecar.set_start_update`       | Every generated program calls it                                       |
 | `Racecar.go`                     | Every generated program calls it                                       |
+| `Drive.get_max_speed`            | No block yet; a program can keep the value in a variable               |
+| `Nav.follow`                     | No block yet; the go to blocks drive to one point                      |
+| `Nav.get_waypoint`               | No block yet; belongs to follow                                        |
+| `racecar_modules`                | Functions of the Modules app; no blocks yet                            |
+| `racecar_behaviors`              | Calculations for racecar_modules                                       |
 
 ## Operation Blocks
 
@@ -357,6 +362,9 @@ exist only on the car; the other blocks work in both places.
 | orientation of marker (marker) | text | `ARMarker.get_orientation` |
 | (part) of (corner) corner of marker (marker) | number | `ARMarker.get_corners` |
 | look for (color) named (name) around marker (marker) |  | `ARMarker.detect_colors` |
+| color range named (name): hue, saturation, value | named_range | `((h, s, v), (h, s, v), name)` |
+| 6x6 AR markers in (image) with colors (colors) | list | `detect_colors` |
+| (markers) with colors (colors) in (image) | list | `detect_colors` |
 | color of marker (marker) | text | `ARMarker.get_color` |
 | draw markers (markers) on (image) |  | `draw_ar_markers` |
 | name of object (object) | text | `Detection.class_id` |
@@ -371,7 +379,10 @@ exist only on the car; the other blocks work in both places.
   `item 0 of` gives the first.
 - Draw on an image in a variable. The `color image` block gives a new copy each time.
 - `as colors` lowers the depths in its input to its limit. Measure distances first.
-- AR markers are 6x6 in the simulator and 5x5 on printed courses.
+- AR markers are 6x6 in the simulator and 5x5 on printed courses. For the colors of 5x5
+  markers, plug `5x5 AR markers in` into `(markers) with colors`.
+- `with colors` takes a list of named color ranges. `color of marker` then gives the name of
+  the color with the largest area around the marker, or `not detected`.
 - Lidar angles start at 0 in front of the car and increase clockwise.
 
 `tests/cases/valid/line_follow.blocks.json` steers toward a blue line.

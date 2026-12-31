@@ -78,7 +78,7 @@ def test_parentheses_keep_the_block_order(tmp_path: Path) -> None:
     program = {
         "format": "racecar-neo-modblocks",
         "version": 1,
-        "library": "v0.9.3-bot",
+        "library": "v0.9.4-bot",
         "variables": [{"name": "x", "value": 1}],
         "program": {
             "start": [{"block": "text.print", "inputs": {"text": value}} for value, _ in pairs],

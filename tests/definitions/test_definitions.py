@@ -29,11 +29,6 @@ BLOCKS = load_blocks()
 HELPERS = load_helpers()
 CATEGORIES = json.loads((DEFINITIONS / "categories.json").read_text(encoding="utf-8"))
 NO_BLOCKS = json.loads((DEFINITIONS / "no_blocks.json").read_text(encoding="utf-8"))
-# Library modules with a block, or a reason for none, for every function.
-COVERED_MODULES = [
-    *("camera", "controller", "display", "drive", "led", "lidar", "nav", "physics"),
-    *("racecar_core", "racecar_utils", "slam", "telemetry", "vision"),
-]
 KINDS = {"event", "statement", "container", "value"}
 
 
@@ -121,10 +116,14 @@ def test_every_function_has_a_block_or_a_reason() -> None:
     without = {entry["api"] for entry in NO_BLOCKS}
     assert all(entry["reason"] for entry in NO_BLOCKS)
     assert not with_block & without
-    functions = set().union(*(public_functions(module) for module in COVERED_MODULES))
-    assert functions == {
-        api for api in with_block | without if api.split(".")[0] in COVERED_MODULES
-    }
+    modules = {path.stem for path in LIBRARY.glob("*.py")}
+    assert modules, "Run: python scripts/fetch_library.py"
+    # An entry without a dot is a whole module.
+    left_out = {api for api in without if "." not in api}
+    assert left_out <= modules
+    functions = set().union(*(public_functions(module) for module in modules - left_out))
+    listed = (with_block | without) - left_out
+    assert functions == {api for api in listed if api.split(".")[0] in modules}
 
 
 def test_code_with_an_operator_has_an_order() -> None:
