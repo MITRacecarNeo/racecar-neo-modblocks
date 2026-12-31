@@ -5,6 +5,11 @@ All notable changes to this project. Format: Keep a Changelog
 
 ## [Unreleased]
 
+### Changed
+
+- README: steps to download the repository, commands for Linux and macOS, and the place of the
+  sample programs.
+
 ## [0.3.4] - 2026-12-31
 
 ### Added

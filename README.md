@@ -34,14 +34,19 @@ Install Node.js 22.12 or later, Python 3.9 or later, and git. With the fnm versi
 `fnm use` picks the version in `.node-version`.
 
 ```bash
+git clone https://github.com/MITRacecarNeo/racecar-neo-modblocks.git
+cd racecar-neo-modblocks
 npm ci
 npm run build
 npm run build:editor
-python -m venv .venv
+python -m venv .venv           # Linux and macOS: python3 -m venv .venv
 source .venv/bin/activate      # Windows Git Bash: source .venv/Scripts/activate
 python -m pip install -r requirements-dev.txt
 python -m playwright install chromium-headless-shell
 ```
+
+On Ubuntu, run `sudo apt install python3-venv` before these commands. On Linux, add
+`--with-deps` to the last command. It installs the system packages that the browser needs.
 
 ## Usage
 
@@ -54,17 +59,20 @@ npm run editor
 In Windows PowerShell, use `npm.cmd` in place of `npm` if running scripts is
 disabled.
 
+Sample programs are in `tests/cases/valid/`. Open one with **Open** in the test editor, or
+convert it.
+
 Converter:
 
 ```bash
-node build/cli.js program.blocks.json -o program.py
+node build/cli.js tests/cases/valid/line_follow.blocks.json -o program.py
 node build/cli.js program.py -o program.blocks.json
 ```
 
 Pictures of the blocks, each saved as a PNG next to its program:
 
 ```bash
-python scripts/export_pictures.py program.blocks.json other.py
+python scripts/export_pictures.py program.blocks.json
 ```
 
 **Export picture** in the test editor saves the same picture. Long comments and texts end
@@ -73,7 +81,7 @@ in `...`, as in the editor.
 Lab D score of a saved program in the RACECAR Neo simulator (RacecarSim) on Windows, about two minutes:
 
 ```bash
-python scripts/run_simulator.py path/to/RacecarSim.exe program.blocks.json
+python scripts/run_simulator.py path/to/RacecarSim.exe path/to/lab_d.blocks.json
 ```
 
 ## Tests
@@ -107,6 +115,10 @@ are not covered by this license.
 ## Changelog
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
+
+### [Unreleased]
+
+- Changed: setup steps for a new download and for Linux, and sample programs in the README.
 
 ### [0.3.4] - 2026-12-31
 
