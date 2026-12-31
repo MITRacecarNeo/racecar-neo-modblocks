@@ -5,8 +5,14 @@ All notable changes to this project. Format: Keep a Changelog
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-31
+
 ### Added
 
+- `else if` branches on the `if` block, written as `elif`. Saved files keep their format.
+- Definition fields `keyword` and `always`: optional arguments that a block writes only when they
+  differ from the library's default.
+- Shared test case for a state machine: `tests/cases/valid/states.py`.
 - Blocks for the colors of all AR markers in an image, and for a color range with a name.
 - GPL-3.0 license: `LICENSE`.
 - Overview picture in the README with a simulator snapshot and a car render, drawn by
@@ -17,9 +23,11 @@ All notable changes to this project. Format: Keep a Changelog
 
 ### Changed
 
+- An `if` alone in an `else` stack is written as `elif`, also in programs saved before.
 - Messages name the action to take, and `modblocks` reports a file that is not JSON in the same
   words as the test editor.
 - `scripts/check.py` needs Node.js 22.12, as `package.json` does.
+- The tests check every module of the library for functions without a block or a reason.
 
 ### Removed
 

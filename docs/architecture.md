@@ -31,6 +31,8 @@ any host: block definitions, saved program format, and generated Python.
 ## Test Editor
 
 `src/editor/blocks.ts` builds each Blockly block from its definition.
+`src/editor/branches.ts` adds `else if` branches to the `if` block, with buttons that add and
+remove them.
 `src/editor/convert.ts` turns the workspace into a saved program and back. After
 every edit, the page runs the same validation and generator as the converter.
 

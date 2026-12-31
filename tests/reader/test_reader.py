@@ -211,8 +211,8 @@ def test_code_without_a_block_stays_python(line: str, tmp_path: Path) -> None:
         ("for i in range(3):\n        print(i)", "for i in list(range(3)):\n        print(i)"),
         ('"""Text."""\n    rc.drive.stop()', "# Text.\n    rc.drive.stop()"),
         (
-            "if True:\n        pass\n    elif False:\n        rc.drive.stop()",
             "if True:\n        pass\n    else:\n        if False:\n            rc.drive.stop()",
+            "if True:\n        pass\n    elif False:\n        rc.drive.stop()",
         ),
     ],
 )
@@ -581,13 +581,12 @@ def assert_every_line(source: str, result: str) -> None:
     changed = {
         "count = frames // 10  # A new variable, because there is no global line",
         "global first, frames",
-        "elif not first:",
         "rc.set_start_update(start, update, None)",
     }
     lines = [line.strip() for line in result.splitlines()]
     missing = {line.strip() for line in source.splitlines()} - set(lines)
     assert missing == changed
-    assert {"count = frames // 10", "global frames, first", "if not first:"} <= set(lines)
+    assert {"count = frames // 10", "global frames, first"} <= set(lines)
 
 
 @pytest.mark.parametrize("path", HANDWRITTEN, ids=lambda p: p.name)

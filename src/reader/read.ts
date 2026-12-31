@@ -2,7 +2,7 @@ import { generate, ProgramError } from "../generator/generate";
 import { dedent, tabsToSpaces } from "../generator/lines";
 import { Block, BlockDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Problem, Program, Variable } from "../generator/types";
 import { isWhole, RESERVED } from "../generator/validate";
-import { difference, isText, plain } from "./compare";
+import { difference, isText, plain, Settings } from "./compare";
 import { EMPTY_SLOT, literal, stringValue } from "./literal";
 import { isHeader, KeepPython, Layout, mentions, setsOutside, splitModule, targetNames } from "./module";
 import { buildPatterns, keyOf, matches, Pattern, Patterns, Slots } from "./patterns";
@@ -44,7 +44,7 @@ export interface Conversion {
 }
 
 class Reader {
-  private readonly patterns: Patterns;
+  readonly patterns: Patterns;
   private readonly source: string;
   private readonly helpers: Set<string>;
   /** Functions that a block can run. */
@@ -278,6 +278,17 @@ class Reader {
         inputs[name] = pattern.fixed[name] as InputValue;
         continue;
       }
+      const setting = input.keyword ? slots.get(name) : undefined;
+      if (input.keyword && !setting) {
+        inputs[name] = input.default as InputValue;
+        continue;
+      }
+      if (input.keyword && input.type === "choice") {
+        const option = this.option(definition, name, setting as Node);
+        if (option === undefined) return null;
+        inputs[name] = option;
+        continue;
+      }
       if (input.type === "choice") {
         inputs[name] = choices[name] ?? null;
         continue;
@@ -288,6 +299,12 @@ class Reader {
       cost += found.cost;
     }
     return { block: { block: definition.id, ...(Object.keys(inputs).length > 0 ? { inputs } : {}) }, cost, slots };
+  }
+
+  /** The option that code stands for, null for an empty slot, or undefined for other code. */
+  private option(definition: BlockDefinition, name: string, code: Node): string | null | undefined {
+    if (code.kind === "name" && code.text === EMPTY_SLOT) return null;
+    return this.patterns.options.get(`${definition.id} ${name}`)?.find(([, option]) => !difference(option, code))?.[0];
   }
 
   private input(code: Node | Node[] | undefined, input: InputDefinition): Found | null {
@@ -373,10 +390,10 @@ function problem(source: string, node: { from: number }, code = "no_block", mess
 }
 
 /** Throws at the first place where the two programs do not mean the same. */
-function compare(before: Layout, after: Layout): void {
+function compare(before: Layout, after: Layout, settings: Settings): void {
   const find = (mine: Node | undefined, other: Node | undefined): { from: number } | null => {
     if (!mine) return other ? { from: 0 } : null;
-    return difference(mine, other);
+    return difference(mine, other, settings);
   };
   for (let i = 0; i < Math.max(before.code.length, after.code.length); i++) {
     const found = find(before.code[i], after.code[i]);
@@ -418,7 +435,7 @@ function convert(module: Module, definitions: Definitions, library: string, asPy
     if (name === undefined || asPython.has(name)) throw new PythonError(error.problems);
     throw new KeepPython(name, { from: 0 });
   }
-  compare(before, splitModule(parsePython(result), definitions, asPython));
+  compare(before, splitModule(parsePython(result), definitions, asPython), reader.patterns.settings);
   return { program, kept: reader.kept(program) };
 }
 

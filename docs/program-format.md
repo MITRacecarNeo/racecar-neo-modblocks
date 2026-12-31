@@ -64,6 +64,22 @@ A stack is a list of blocks:
 `block` is an id from `src/definitions/`. `inputs` holds every input the
 definition names. `bodies` holds the stacks inside a container.
 
+An `else if` branch has no field of its own. It is an `else` stack that holds only another
+`logic.if`, and becomes `elif`:
+
+```json
+{
+  "block": "logic.if",
+  "inputs": {"condition": true},
+  "bodies": {
+    "do": [],
+    "else": [{"block": "logic.if", "inputs": {"condition": false}, "bodies": {"do": []}}]
+  }
+}
+```
+
+An `else` stack with a comment or a second block keeps its `else` line.
+
 Three blocks hold what other blocks cannot express:
 
 | Block               | Content                                  |

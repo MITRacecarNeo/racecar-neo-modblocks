@@ -108,8 +108,10 @@ are not covered by this license.
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
-### [Unreleased]
+### [0.3.4] - 2026-12-31
 
+- Added: `else if` branches on the `if` block.
+- Added: optional arguments in block definitions.
 - Added: blocks for the colors of AR markers.
 - Added: overview picture.
 - Added: GPL-3.0 license.

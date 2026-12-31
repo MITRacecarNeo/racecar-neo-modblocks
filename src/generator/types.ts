@@ -28,6 +28,10 @@ export interface InputDefinition {
   /** What the block does to a variable; without it, the block only reads the variable. */
   access?: "set" | "change";
   default?: unknown;
+  /** Python name of an optional argument. It is written as name=value, and left out when the value is the default. */
+  keyword?: string;
+  /** The keyword is written even when the value is the default. */
+  always?: boolean;
 }
 
 export interface BodyDefinition {
@@ -35,6 +39,8 @@ export interface BodyDefinition {
   python: string;
   label?: string;
   optional?: boolean;
+  /** How the stack is written and shown when it holds only a block with the same id: elif in place of an if inside else. */
+  joined?: { python: string; label: string };
 }
 
 export interface BlockDefinition {

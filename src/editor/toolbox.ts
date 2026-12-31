@@ -2,17 +2,18 @@ import * as Blockly from "blockly/core";
 
 import { BlockDefinition, InputValue } from "../generator/types";
 import { blockType, BOOLEAN, isField, NUMBER, PYTHON, SHARED, TEXT } from "./blocks";
+import { joinedBody } from "./branches";
 import { defaultShadow, listState } from "./convert";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
 
-function entry(definition: BlockDefinition, showOptional: boolean): object {
+function entry(definition: BlockDefinition, showOptional: boolean, branches = 0): object {
   const inputs: Record<string, object> = {};
   for (const [name, input] of Object.entries(definition.inputs)) {
     const shadow = isField(input) ? undefined : defaultShadow(input);
     if (shadow) inputs[name] = { shadow };
     else if (Array.isArray(input.default)) inputs[name] = { block: listState(input.default as InputValue[]) };
   }
-  return { kind: "block", type: blockType(definition.id, showOptional), inputs };
+  return { kind: "block", type: blockType(definition.id, showOptional), inputs, ...(branches > 0 ? { extraState: { branches } } : {}) };
 }
 
 /** Blocks without a definition, at the top of their category. */
@@ -36,6 +37,7 @@ export function toolbox(): Blockly.utils.toolbox.ToolboxDefinition {
       }
       blocks.push(entry(definition, false));
       if (definition.bodies?.some((body) => body.optional)) blocks.push(entry(definition, true));
+      if (joinedBody(definition)) blocks.push(entry(definition, true, 1));
     }
     blocks.unshift(...(EDITOR_BLOCKS[category.id] ?? []));
     return {

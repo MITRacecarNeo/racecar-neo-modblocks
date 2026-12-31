@@ -558,3 +558,31 @@ simulator or car.
 ### Conclusion
 
 Blocks reach the simulator and the car only through library calls that both versions have.
+
+---
+
+## Else-If Branches and Optional Arguments - 2026-12-30
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, Blockly 13.5.1, headless Chromium from Playwright 1.60.0,
+racecar-neo-library `v0.9.3-bot`. No simulator or car.
+
+### Method
+
+- ruff, black, mypy, and pytest.
+- Three test blocks with optional arguments, in `tests/optional_blocks.json`. Calls with
+  83 choices and orders of these arguments are turned into blocks.
+- Nine lab programs are converted with v0.3.0 and with this version, and their Python syntax
+  trees are compared.
+
+### Observations
+
+- pytest: 1043 passed, 0 failed, 0 skipped (953 without a browser, 90 in the browser).
+- All nine lab programs have the same syntax tree as before. Five of them have new `elif` lines.
+- Undo lost the blocks of a removed branch while the editor used Blockly's own mutation event. The
+  editor has its own event now, and undo and redo give the same program.
+
+### Conclusion
+
+State machines stay flat in blocks and in Python. No released block has optional arguments yet.

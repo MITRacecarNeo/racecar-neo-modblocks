@@ -104,6 +104,21 @@ with `pair` holds two parts, and gives each to the function as its own argument:
 A `variable` input can have an `access`: `set` when the block creates the variable,
 `change` when the variable must exist already. Without it, the block only reads.
 
+An input with `keyword` is an optional argument of the library function. The generator
+writes it as `keyword=value`, in the order of the template, and leaves it out when the
+value is its `default`. With `always`, it is written every time. A call with any of these
+arguments, in any order, becomes the block, and the missing ones get their defaults. The
+defaults must be the library's; tests compare them. This input writes `max_range=500`, and
+nothing for 1000:
+
+```json
+"range": {"type": "number", "default": 1000, "keyword": "max_range"}
+```
+
+A stack in `bodies` can have a `joined` template and label. They are used when the stack
+holds only one block, with the same `id` as the block around it. This is how `else` with
+only an `if` becomes `elif`.
+
 An `order` on an input is the lowest that fits there without parentheses. The
 generator adds parentheses around a value with a lower order, so the Python always
 runs in the order the blocks are nested.
@@ -168,7 +183,8 @@ Library functions of this set: `Controller.was_pressed`, `Drive.stop`,
 two from its support code.
 
 The set also has `on slow update`, `code`, and `comment` blocks. `if` has an
-optional `else` stack.
+optional `else` stack. Between them it can have any number of `else if` branches, which
+become `elif`.
 
 `set` and its value block name a tuned number, such as `STRAIGHT_TIME`. The name
 is local to its stack unless the program lists it as shared.
@@ -217,8 +233,8 @@ fixed value.
 - In the first frame of a simulator scene, the acceleration and the magnetic
   field are not settled yet.
 
-`src/definitions/no_blocks.json` lists each library function without a block, and
-the reason:
+`src/definitions/no_blocks.json` lists each library function or module without a block,
+and the reason:
 
 | Library Function                 | Reason                                                                 |
 | -------------------------------- | ---------------------------------------------------------------------- |
@@ -239,6 +255,11 @@ the reason:
 | `create_racecar`                 | Every generated program calls it                                       |
 | `Racecar.set_start_update`       | Every generated program calls it                                       |
 | `Racecar.go`                     | Every generated program calls it                                       |
+| `Drive.get_max_speed`            | No block yet; a program can keep the value in a variable               |
+| `Nav.follow`                     | No block yet; the go to blocks drive to one point                      |
+| `Nav.get_waypoint`               | No block yet; belongs to follow                                        |
+| `racecar_modules`                | Functions of the Modules app; no blocks yet                            |
+| `racecar_behaviors`              | Calculations for racecar_modules                                       |
 
 ## Operation Blocks
 
