@@ -586,3 +586,36 @@ racecar-neo-library `v0.9.3-bot`. No simulator or car.
 ### Conclusion
 
 State machines stay flat in blocks and in Python. No released block has optional arguments yet.
+
+---
+
+## AR Marker Colors and Library v0.9.4 - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22, Python 3.9, racecar-neo-library `v0.9.4-bot` (6833aa0), a test build
+of RacecarSim v2.9.7 with the same library files. No car.
+
+### Method
+
+- ruff, black, mypy, and pytest.
+- The block form of the solutions for labs D to I runs in the simulator's autograder at
+  normal speed. Lab D runs three times, the others once.
+- The block form of labs A to C runs in Demo World for 25 seconds each. Without a gamepad
+  there, the buttons and driving of labs B and C run on the fake car.
+- Five programs saved by the Instructions page of the driver are opened and saved in the test
+  editor. Their Python is compared with the Python of the page.
+
+### Observations
+
+- pytest: 1061 passed, 0 failed, 0 skipped (968 without a browser, 93 in the browser).
+- Labs E to I: full points in every trial. No error in a log of any lab.
+- Lab D: 17.5, 20, and 17 of 20 points. The maze fell short in the first run and the hallway in
+  the third. The program drives by time only.
+- Labs A to C start and run. Buttons and driving of labs B and C are not tested in the
+  simulator.
+- All five programs of the Instructions page keep their content, and the Python is equal.
+
+### Conclusion
+
+The blocks match library `v0.9.4-bot`. The color blocks have not run on a car.

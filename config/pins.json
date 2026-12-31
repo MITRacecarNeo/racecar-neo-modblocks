@@ -1,9 +1,9 @@
 {
   "library": {
     "repository": "https://github.com/MITRacecarNeo/racecar-neo-library.git",
-    "tag": "v0.9.3-bot",
-    "commit": "29770be"
+    "tag": "v0.9.4-bot",
+    "commit": "6833aa0"
   },
-  "simulator": { "tag": "v2.9.6" },
-  "driver": { "tag": "v0.9.3" }
+  "simulator": { "tag": "v2.9.7" },
+  "driver": { "tag": "v0.9.4" }
 }

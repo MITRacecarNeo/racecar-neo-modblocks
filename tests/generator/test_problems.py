@@ -11,7 +11,7 @@ from modblocks import convert
 BASE: dict[str, Any] = {
     "format": "racecar-neo-modblocks",
     "version": 1,
-    "library": "v0.9.3-bot",
+    "library": "v0.9.4-bot",
     "variables": [],
     "program": {"start": [], "update": [], "functions": []},
 }

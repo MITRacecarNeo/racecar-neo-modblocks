@@ -1,6 +1,6 @@
 # Block Standard
 
-Target library: racecar-neo-library `v0.9.3-bot`.
+Target library: racecar-neo-library `v0.9.4-bot`.
 
 ## Table of Contents
 

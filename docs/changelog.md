@@ -23,6 +23,7 @@ All notable changes to this project. Format: Keep a Changelog
 
 ### Changed
 
+- Target library: racecar-neo-library `v0.9.4-bot`.
 - An `if` alone in an `else` stack is written as `elif`, also in programs saved before.
 - Messages name the action to take, and `modblocks` reports a file that is not JSON in the same
   words as the test editor.
