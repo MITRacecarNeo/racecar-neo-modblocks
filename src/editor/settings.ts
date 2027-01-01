@@ -12,7 +12,7 @@ export type SettingsBlock = Blockly.BlockSvg & { more: boolean; showMore(more: b
 export const SETTINGS = "settings";
 
 const BUTTON = "more_button";
-const [SHOW, HIDE] = ["More settings", "Fewer settings"];
+const [SHOW, HIDE] = ["More settings", "Reset and hide settings"];
 
 /** Name of the row that holds a setting. */
 export function settingRow(name: string): string {

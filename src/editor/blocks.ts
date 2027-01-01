@@ -12,7 +12,7 @@ export const NUMBER = "literal.number";
 export const TEXT = "literal.text";
 export const BOOLEAN = "literal.boolean";
 export const LIST = "literal.list";
-/** The block that a list of map points holds. */
+/** The block that a list of waypoints holds. */
 export const POINT = "nav.point";
 export const JSON_VALUE = "literal.json";
 export const SHARED = "editor.shared";
@@ -125,7 +125,7 @@ function itemShadow(list: Blockly.Block): Blockly.serialization.blocks.State {
   return (type && defaultShadow({ type })) || { type: NUMBER, fields: { value: 0 } };
 }
 
-/** Lists and map points in a list go below each other, because side by side they get too wide. */
+/** Lists and waypoints in a list go below each other, because side by side they get too wide. */
 export function isStacked(types: (string | undefined)[]): boolean {
   return types.length > 1 && types.some((type) => type === LIST || type === POINT);
 }

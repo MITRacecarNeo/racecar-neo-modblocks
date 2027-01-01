@@ -103,7 +103,7 @@ def test_name_is_taken_in_a_modules_program(tmp_path: Path) -> None:
 BEGIN = {"block": "modules.begin", "inputs": {"state": "state"}}
 STOP = {"block": "modules.stop"}
 STATE = {"variables": [{"name": "state", "value": ""}]}
-FIRST = 'Put "begin Modules pass" first in "on update". [missing_block]'
+FIRST = 'Put "begin Modules" first in "on update". [missing_block]'
 
 
 @pytest.mark.parametrize(
@@ -248,4 +248,4 @@ def test_same_list_in_other_places_stays_a_list(tmp_path: Path) -> None:
 def test_waypoints_need_points(tmp_path: Path) -> None:
     follow = {"block": "modules.waypoint_follow", "inputs": {"points": [[1, 2]], "speed": 1}}
     _, _, notes = run(minimal(BEGIN, follow, **STATE), tmp_path / "points.blocks.json")
-    assert "inputs.points[0]: This slot needs a map point. [bad_value]" in notes
+    assert "inputs.points[0]: This slot needs a waypoint. [bad_value]" in notes

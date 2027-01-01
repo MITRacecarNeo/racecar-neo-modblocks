@@ -126,7 +126,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 ### [Unreleased]
 
 - Added: editor bundle for host apps, which works without internet.
-- Added: blocks for map points and driving through them.
+- Added: blocks for waypoints and driving through them.
 - Added: blocks for the Modules app's behaviors, checks, and actions, with a **+** button for more settings.
 - Fixed: the editor loaded its icons and sounds from a website.
 - Changed: setup steps for a new download and for Linux, and sample programs in the README.

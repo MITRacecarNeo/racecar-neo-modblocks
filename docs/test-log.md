@@ -772,3 +772,24 @@ opening a file, changing the number of items, and undo.
 ### Conclusion
 
 Lists of map points and drive steps grow down instead of to the side.
+
+---
+
+## Modules and Navigation Text - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium. No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves, after changes to block labels and messages.
+
+### Observations
+
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 143 passed, 0 failed.
+
+### Conclusion
+
+The new labels do not change the Python of any test case.

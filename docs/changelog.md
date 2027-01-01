@@ -15,14 +15,14 @@ All notable changes to this project. Format: Keep a Changelog
   and Python files with this import open as blocks.
 - **+** button on blocks with many settings. Definition fields `more` and `label` mark these
   settings.
-- Problem for a behavior without `begin Modules pass` before it. Definition field `needs`.
-- Blocks for map points, `Nav.follow`, and `Nav.get_waypoint`.
+- Problem for a behavior without `begin Modules` before it. Definition field `needs`.
+- Blocks for waypoints, `Nav.follow`, and `Nav.get_waypoint`.
 - Definition fields `positional`, `hex`, `trailing`, and `items`.
 - Optional arguments that may stay empty: `null` as the default of an input with `keyword`.
 
 ### Changed
 
-- The editor shows lists and map points inside a list below each other.
+- The editor shows lists and waypoints inside a list below each other.
 - README: steps to download the repository, commands for Linux and macOS, and the place of the
   sample programs.
 

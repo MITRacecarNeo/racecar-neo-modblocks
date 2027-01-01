@@ -27,7 +27,7 @@ const SLOT_NEEDS: Partial<Record<InputType, string>> = {
   marker: "a marker",
   object: "an object",
   matrix: "a dot matrix pattern",
-  point: "a map point",
+  point: "a waypoint",
   any: "a value",
 };
 

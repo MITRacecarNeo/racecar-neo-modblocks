@@ -4,7 +4,7 @@
     "kind": "statement",
     "category": "modules",
     "group": "Program",
-    "label": "begin Modules pass: state {state}",
+    "label": "begin Modules: state {state}",
     "inputs": {
       "state": {
         "type": "variable",
@@ -65,7 +65,7 @@
     "kind": "statement",
     "category": "modules",
     "group": "Program",
-    "label": "set map to {name}",
+    "label": "waypoints are on map {name}",
     "inputs": {
       "name": {
         "type": "text",
@@ -177,7 +177,7 @@
         "default": 30,
         "keyword": "min_area",
         "more": true,
-        "label": "min area"
+        "label": "min area (pixels)"
       },
       "angle_kp": {
         "type": "number",
@@ -985,7 +985,7 @@
         "default": 30,
         "keyword": "min_area",
         "more": true,
-        "label": "min area"
+        "label": "min area (pixels)"
       }
     },
     "python": "modules.line_seen({h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area})",
@@ -1101,7 +1101,7 @@
         "default": null,
         "keyword": "min_area",
         "more": true,
-        "label": "min area"
+        "label": "min area (pixels)"
       }
     },
     "python": "modules.line_lost({seconds}, {h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area})",
@@ -1447,7 +1447,7 @@
     "kind": "value",
     "category": "modules",
     "group": "Checks",
-    "label": "On Finish: Instructions",
+    "label": "On Finish of Instructions",
     "inputs": {},
     "python": "modules.steps_finished()",
     "returns": "boolean",
@@ -1465,7 +1465,7 @@
     "kind": "value",
     "category": "modules",
     "group": "Checks",
-    "label": "On Finish: Waypoint Follow",
+    "label": "On Finish of Waypoint Follow",
     "inputs": {},
     "python": "modules.waypoints_finished()",
     "returns": "boolean",
@@ -1679,7 +1679,7 @@
     "kind": "statement",
     "category": "modules",
     "group": "Actions",
-    "label": "Capture Image: {image} when {when}",
+    "label": "Capture Image: {image} at state {when}",
     "inputs": {
       "image": {
         "type": "choice",

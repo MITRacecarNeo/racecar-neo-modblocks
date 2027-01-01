@@ -38,7 +38,7 @@ and sounds into both builds, because Blockly takes them from its website by defa
 `src/editor/blocks.ts` builds each Blockly block from its definition.
 `src/editor/branches.ts` adds `else if` branches to the `if` block, with buttons that add and
 remove them. `src/editor/settings.ts` shows and hides the settings behind the **+** button of a
-block. A list with lists or map points in it shows each item on its own row; the saved program does
+block. A list with lists or waypoints in it shows each item on its own row; the saved program does
 not hold this.
 `src/editor/convert.ts` turns the workspace into a saved program and back. After
 every edit, the editor runs the same validation and generator as the converter. The generator

@@ -221,7 +221,7 @@
     "kind": "value",
     "category": "drive",
     "group": "Navigation",
-    "label": "map point: x {x} y {y} (m)",
+    "label": "waypoint: x {x} y {y} (m)",
     "inputs": {
       "x": {
         "type": "number",
@@ -262,7 +262,7 @@
     "kind": "statement",
     "category": "drive",
     "group": "Navigation",
-    "label": "navigate through {points} speed {speed} (m/s)",
+    "label": "navigate through waypoints {points} speed {speed} (m/s)",
     "inputs": {
       "points": {
         "type": "list",

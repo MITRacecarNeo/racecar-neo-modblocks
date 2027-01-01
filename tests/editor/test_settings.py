@@ -44,7 +44,7 @@ def test_settings_show_and_hide(page: Page) -> None:
     assert rows(page) == 13
     assert box(block(page, LINE).locator(PATH))["height"] > small
     assert "modules.line_follow()\n" in python(page)
-    press(page, "Fewer settings")
+    press(page, "Reset and hide settings")
     assert rows(page) == 3
     assert box(block(page, LINE).locator(PATH))["height"] == small
 
@@ -54,7 +54,7 @@ def test_hidden_settings_have_their_default(page: Page) -> None:
     press(page, "More settings")
     set_field(page, block(page, LINE), "100", 3)
     assert "modules.line_follow(s_low=100)\n" in python(page)
-    press(page, "Fewer settings")
+    press(page, "Reset and hide settings")
     assert "modules.line_follow()\n" in python(page)
     page.keyboard.press("Control+z")
     assert "modules.line_follow(s_low=100)\n" in python(page)
@@ -70,7 +70,7 @@ def test_block_in_a_hidden_setting_stays_in_the_workspace(page: Page) -> None:
     slot = box(block(page, LINE).locator(".blocklyInputField").nth(3))
     drag(page, "Math", "math.add", slot["x"] - 8, slot["y"] - 4)
     assert "s_low=0 + 0" in python(page)
-    press(page, "Fewer settings")
+    press(page, "Reset and hide settings")
     assert "modules.line_follow()\n" in python(page)
     assert any("Connect this block to a stack." in text for text in problems(page))
     page.keyboard.press("Control+z")
@@ -117,7 +117,7 @@ def test_settings_by_keyboard(page: Page) -> None:
 
 def test_begin_starts_with_state(page: Page) -> None:
     add_below(page, "Modules", "modules.begin", block(page, "event.update"))
-    assert problems(page) == ['begin Modules pass: Set "state" in this stack first.']
+    assert problems(page) == ['begin Modules: Set "state" in this stack first.']
 
 
 def test_choices_start_with_their_default(page: Page) -> None:
@@ -128,7 +128,7 @@ def test_choices_start_with_their_default(page: Page) -> None:
 def test_empty_setting_is_no_problem(page: Page) -> None:
     marker = add_below(page, "Modules", "modules.marker_follow", block(page, "event.update"))
     assert 'modules.marker_follow(marker_type="5x5")\n' in python(page)
-    assert problems(page) == ['Marker Follow: Put "begin Modules pass" first in "on update".']
+    assert problems(page) == ['Marker Follow: Put "begin Modules" first in "on update".']
     slot = box(marker.locator(PATH))
     drag(page, "Math", "literal.number", slot["x"] + slot["width"] - 50, slot["y"] + 8)
     assert 'modules.marker_follow(marker_type="5x5", marker_id=0)\n' in python(page)
@@ -145,7 +145,7 @@ def test_empty_choice_and_value_behind_the_button(page: Page) -> None:
     block(page, kind).locator("> .blocklyDropdownField").click()
     page.get_by_role("option", name="6x6").click()
     assert 'if modules.marker_lost(1, marker_type="6x6"):\n' in python(page)
-    block(page, kind).locator('> [aria-label="Fewer settings"]').click()
+    block(page, kind).locator('> [aria-label="Reset and hide settings"]').click()
     assert "if modules.marker_lost(1):\n" in python(page)
 
 
