@@ -16,7 +16,7 @@ from export_pictures import Handler
 from modblocks import CASES, ROOT
 from playwright.sync_api import Browser, Page, Request, Route
 
-from editor.actions import add_below, block, drag, set_field, settle
+from editor.actions import add_below, block, box, drag, set_field, settle
 
 BUNDLE = ROOT / "build" / "bundle"
 PINS = json.loads((ROOT / "config" / "pins.json").read_text(encoding="utf-8"))
@@ -213,6 +213,31 @@ def test_block_at_line(page: Page, host: str, name: str) -> None:
         classes = (selected.get_attribute("class") or "").split() if shown else []
         found[text] = next((kind for kind in classes if "." in kind), "").split("+")[0]
     assert found == LINES[name]
+
+
+def test_shown_block_is_in_view(page: Page, host: str) -> None:
+    """The start of the block must be clear of the categories, also when its stack is wide."""
+    open_host(page, host)
+    create(page)
+    page.evaluate("() => { document.getElementById('first').style.width = '600px'; }")
+    path = CASES / "valid" / "line_follow.blocks.json"
+    page.evaluate("(program) => first.load(program)", read(path))
+    settle(page)
+    view = box(page.locator("#first"))
+    left = box(page.locator("#first .blocklyToolbox"))
+    hidden = {}
+    for line, text in enumerate(expected(path).splitlines(), 1):
+        if not page.evaluate("(line) => first.showBlock(first.blockAtLine(line))", line):
+            continue
+        settle(page)
+        # Blockly itself scrolls to a block only when the selection changes.
+        page.evaluate("(line) => first.showBlock(first.blockAtLine(line))", line)
+        settle(page)
+        place = box(page.locator("#first .blocklySelected > .blocklyPath").first)
+        inside = left["x"] + left["width"] <= place["x"] < view["x"] + view["width"]
+        if not inside or not view["y"] <= place["y"] < view["y"] + view["height"]:
+            hidden[text.strip()] = (round(place["x"]), round(place["y"]))
+    assert hidden == {}
 
 
 def test_two_read_only_views(page: Page, host: str) -> None:

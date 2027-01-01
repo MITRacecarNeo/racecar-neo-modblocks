@@ -131,8 +131,10 @@ export class Editor {
   showBlock(blockId: string | undefined): boolean {
     const block = blockId ? this.workspace.getBlockById(blockId) : null;
     if (!block) return false;
-    this.workspace.centerOnBlock(block.id);
+    this.workspace.centerOnBlock(block.id, true);
     Blockly.getFocusManager().focusNode(block);
+    // Centering puts the start of a wide block behind the categories. Focus corrects this only when it changes.
+    this.workspace.scrollBoundsIntoView(block.getBoundingRectangleWithoutChildren());
     return true;
   }
 

@@ -29,6 +29,7 @@ All notable changes to this project. Format: Keep a Changelog
 ### Fixed
 
 - The editor loaded its icons and sounds from Blockly's website.
+- `showBlock` left a block behind the categories when the block was already selected.
 
 ## [0.3.4] - 2026-12-31
 
