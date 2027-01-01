@@ -1,6 +1,6 @@
 /** Block definitions as syntax trees that Python code can match. */
 
-import { inputCode } from "../generator/generate";
+import { inputCode, withoutArgument } from "../generator/generate";
 import { BlockDefinition, Definitions, InputValue } from "../generator/types";
 import { argumentName, CallSettings, difference, plain, Settings, text as textOf } from "./compare";
 import { EMPTY_SLOT } from "./literal";
@@ -43,6 +43,13 @@ function sources(definition: BlockDefinition): Source[] {
   const also = (definition.also ?? []).map((entry) => (typeof entry === "string" ? { python: entry, inputs: {} } : entry));
   let result: Source[] = [{ text: definition.python ?? bodies ?? "", choices: {}, fixed: {} }];
   for (const { python, inputs } of also) result.push({ text: bodies === undefined ? python : `${python}\n    pass`, choices: {}, fixed: inputs });
+  const fixed: Record<string, InputValue> = {};
+  let shorter = definition.python ?? "";
+  for (const [name, input] of Object.entries(definition.inputs).filter(([, entry]) => entry.trailing).reverse()) {
+    shorter = withoutArgument(shorter, name);
+    fixed[name] = input.default as InputValue;
+    result.push({ text: shorter, choices: {}, fixed: { ...fixed } });
+  }
   for (const [name, input] of Object.entries(definition.inputs)) {
     const slot = `{${name}}`;
     result = result.flatMap((source) => {

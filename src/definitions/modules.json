@@ -522,6 +522,45 @@
     ]
   },
   {
+    "id": "modules.waypoint_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Waypoint Follow: {points} speed {speed}",
+    "inputs": {
+      "points": {
+        "type": "list",
+        "items": "point",
+        "default": [
+          {
+            "block": "nav.point",
+            "inputs": {
+              "x": 1,
+              "y": 0,
+              "heading": null,
+              "radius": 0.25
+            }
+          }
+        ]
+      },
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      }
+    },
+    "python": "modules.waypoint_follow({points}, {speed})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.waypoint_follow"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
     "id": "modules.instruction_follow",
     "kind": "statement",
     "category": "modules",

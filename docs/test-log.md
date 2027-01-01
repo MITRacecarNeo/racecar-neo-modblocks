@@ -724,3 +724,27 @@ the library against the fake simulator.
 
 Every function of `racecar_modules` except `waypoint_follow` has a block. The car-only blocks have
 not run on a car.
+
+---
+
+## Map Point Blocks - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves with four workers each. One test reads the points that
+`Nav.follow` gets on the fake car.
+
+### Observations
+
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 140 passed, 0 failed.
+- The Waypoints program opens with no code block. Its Python differs only in empty lines.
+
+### Conclusion
+
+Every function of `racecar_modules` has a block. Navigation has not run on a car.

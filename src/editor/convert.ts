@@ -2,7 +2,7 @@ import * as Blockly from "blockly/core";
 
 import { LIBRARY } from "../generator/definitions";
 import { joinedBlock, Owner } from "../generator/generate";
-import { Block, BlockDefinition, FunctionStack, InputDefinition, InputValue, Program, Variable } from "../generator/types";
+import { Block, BlockDefinition, FunctionStack, InputDefinition, InputValue, Program, ValueType, Variable } from "../generator/types";
 import { mayStayEmpty } from "../generator/validate";
 import {
   blockType,
@@ -25,6 +25,8 @@ import { hasMoreSettings } from "./settings";
 
 type State = Blockly.serialization.blocks.State;
 
+/** The block that a list of map points holds. */
+const POINT = "nav.point";
 const GAP = 32;
 export const MARGIN = 32;
 
@@ -61,8 +63,14 @@ function isLiteral(value: InputValue): boolean {
   return typeof value !== "object" || Array.isArray(value);
 }
 
+function newPoint(): Block {
+  const inputs = Object.entries(definitionOf(POINT).inputs).map(([name, input]) => [name, input.default]);
+  return { block: POINT, inputs: Object.fromEntries(inputs) as Record<string, InputValue> };
+}
+
 /** The value a new block starts with; it returns when a plugged-in block is removed. */
 export function defaultShadow(input: InputDefinition): State | undefined {
+  if (input.type === "point") return blockState(newPoint());
   // Blockly has no fixed list value: a list is a block that the toolbox plugs in.
   if (input.type === "list") return undefined;
   if (isObject(input.default)) return blockState(input.default as Block);
@@ -72,14 +80,14 @@ export function defaultShadow(input: InputDefinition): State | undefined {
   return undefined;
 }
 
-export function listState(items: InputValue[]): State {
-  const inputs = Object.fromEntries(items.map((item, i) => [itemInput(i), valueState(item, { type: "any" }) ?? {}]));
+export function listState(items: InputValue[], type: ValueType = "any"): State {
+  const inputs = Object.fromEntries(items.map((item, i) => [itemInput(i), valueState(item, { type }) ?? {}]));
   return { type: LIST, extraState: { items: items.length }, inputs };
 }
 
 function valueState(value: InputValue, input: InputDefinition): { shadow?: State; block?: State } | undefined {
   if (value === null) return undefined;
-  if (Array.isArray(value) && input.type !== "color") return { shadow: defaultShadow(input), block: listState(value) };
+  if (Array.isArray(value) && input.type !== "color") return { shadow: defaultShadow(input), block: listState(value, input.items) };
   // A person can take a block out of its slot, but not a shadow.
   if (isLiteral(value)) return mayStayEmpty(input) ? { block: literalState(value) } : { shadow: literalState(value) };
   return { shadow: defaultShadow(input), block: blockState(value as Block) };

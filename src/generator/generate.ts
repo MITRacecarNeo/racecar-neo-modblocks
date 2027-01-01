@@ -55,8 +55,8 @@ function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_match, name: string) => values[name] ?? "");
 }
 
-/** Takes an argument out of a call, with one of the commas around it. */
-function withoutArgument(template: string, name: string): string {
+/** Takes an argument out of a call, or an item out of a list, with one of the commas around it. */
+export function withoutArgument(template: string, name: string): string {
   return template.replace(new RegExp(`(\\(|, )\\{${name}\\}(, )?`), (_match, before: string, after?: string) =>
     before === "(" ? "(" : (after ?? "")
   );
@@ -174,13 +174,18 @@ class Generator {
     for (const name of definition.helpers ?? []) this.addHelper(name);
     const values: Record<string, string> = {};
     let python = definition.python ?? "";
+    const trailing = Object.entries(definition.inputs).filter(([, input]) => input.trailing);
+    for (const [name, input] of trailing.reverse()) {
+      if (JSON.stringify(block.inputs?.[name] ?? null) !== JSON.stringify(input.default)) break;
+      python = withoutArgument(python, name);
+    }
     for (const [name, input] of Object.entries(definition.inputs)) {
       const value = block.inputs?.[name] ?? null;
       if (input.keyword && !input.always && JSON.stringify(value) === JSON.stringify(input.default)) {
         python = withoutArgument(python, name);
         continue;
       }
-      const code = this.input(value, input);
+      const code = input.trailing && value === null ? "None" : this.input(value, input);
       values[name] = input.keyword && !input.positional ? `${input.keyword}=${code}` : code;
     }
     return { definition, python, values };

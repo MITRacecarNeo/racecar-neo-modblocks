@@ -77,3 +77,14 @@ def test_on_library() -> None:
     assert output.count("rc.nav works only on the car.") == 1
     assert output.count("['off', 0]") == 3
     assert set(simulator.log) == {(0.5, 0)}
+
+
+def test_map_points() -> None:
+    source = (CASES / "valid" / "map_points.py").read_text(encoding="utf-8")
+    car, _ = load(source)
+    car.frames(2, press=Button.A)
+    points = [[2, 1], [4, 1, 90], [4, 3, None, 0.5], [0, -1, 180, 1]]
+    assert car.nav.goals == [(points, 0.6)]
+    car.nav.status = car.nav.ARRIVED
+    car.frames(2, press=Button.B)
+    assert car.nav.goals[1:] == [([[1, 2], [3, 4, 90]], None)]

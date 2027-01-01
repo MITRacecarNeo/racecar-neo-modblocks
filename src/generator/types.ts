@@ -3,7 +3,7 @@
 export type Kind = "event" | "statement" | "container" | "value";
 
 /** Types a value block can return and a value input can accept. */
-export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "range" | "named_range" | "area" | "marker" | "object" | "matrix" | "any";
+export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "range" | "named_range" | "area" | "marker" | "object" | "matrix" | "point" | "any";
 
 export type InputType = ValueType | "choice" | "variable" | "function" | "code" | "comment";
 
@@ -37,6 +37,10 @@ export interface InputDefinition {
   always?: boolean;
   /** The argument is written without its name. Only the last of these can lack always. */
   positional?: boolean;
+  /** A last item of a list in Python. It is left out with the later ones when all have their default. */
+  trailing?: boolean;
+  /** Type of the items of a list; any without it. */
+  items?: ValueType;
   /** The text is a color such as #00a0ff. */
   hex?: boolean;
   /** The editor shows the input after the + button of the block is pressed, with this label. */

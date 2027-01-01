@@ -34,7 +34,7 @@ that definition.
 
 Value types are `number`, `boolean`, `text`, `color`, `list`, `image`,
 `contour`, `range` (a color range), `named_range` (a color range with a name), `marker`,
-`object`, `matrix` (a dot matrix pattern), and `any`. A value block connects only to an input of its own type;
+`object`, `matrix` (a dot matrix pattern), `point` (a map point), and `any`. A value block connects only to an input of its own type;
 `any` connects to every type. Other inputs are typed or picked in the block:
 `choice`, `variable`, `function`, `code`, and `comment`.
 
@@ -119,6 +119,11 @@ nothing for 1000:
 
 With `positional`, the argument is written without its name, before those with names. All of these
 except the last one need `always`. A call that gives them by name also becomes the block.
+
+A `trailing` input is a last item of a list in Python. It is left out when it and every later item
+have their default. In front of another item, an empty one is `None`.
+
+A `list` input with `items` takes only values of that type, such as `point`.
 
 A `text` input with `hex` takes a color such as `#00a0ff`.
 
@@ -269,9 +274,6 @@ and the reason:
 | `Racecar.set_start_update`       | Every generated program calls it                                       |
 | `Racecar.go`                     | Every generated program calls it                                       |
 | `Drive.get_max_speed`            | No block yet; a program can keep the value in a variable               |
-| `Nav.follow`                     | No block yet; the go to blocks drive to one point                      |
-| `Nav.get_waypoint`               | No block yet; belongs to follow                                        |
-| `racecar_modules.waypoint_follow` | No block yet                                                          |
 | `racecar_behaviors`              | Calculations for racecar_modules                                       |
 
 ## Operation Blocks
@@ -448,6 +450,9 @@ These work in the simulator and on the car.
 | navigate to x (x) y (y) (m)                        | `statement` | Car      | `Nav.go_to`                    |
 | navigate to x (x) y (y) (m) facing (heading) (degrees) | `statement` | Car  | `Nav.go_to`                    |
 | navigate forward (distance) (m)                    | `statement` | Car      | `Nav.move`                     |
+| map point: x (x) y (y) (m), heading, radius        | `value`     | Both     |                                |
+| navigate through (points) speed (speed) (m/s)      | `statement` | Car      | `Nav.follow`                   |
+| number of current waypoint                         | `value`     | Car      | `Nav.get_waypoint`             |
 | run mission (name)                                 | `statement` | Car      | `Nav.run_mission`              |
 | cancel navigation                                  | `statement` | Car      | `Nav.cancel`                   |
 | navigation has a goal                              | `value`     | Car      | `Nav.is_active`                |
@@ -462,6 +467,9 @@ These work in the simulator and on the car.
 - Navigation needs a loaded map. Positions are map meters, and headings are degrees.
 - A new goal starts only when no other goal is active. The car prints why it refused one.
 - While a goal is active, the program keeps running and the car ignores drive blocks.
+- A map point writes `[x, y]`, `[x, y, heading]`, or `[x, y, heading, radius]`. An empty heading
+  is any, and the radius is the distance in meters that counts as reached.
+- `number of current waypoint` starts at 0.
 - A negative distance in `navigate forward` backs the car up.
 - `distance left to waypoint` gives 0 without a goal, so check `navigation has a goal`
   first.
@@ -482,6 +490,7 @@ These call `racecar_modules`, the behaviors of the RACECAR Neo Modules app. The 
 | Wall Follow: speed, mode, and more settings        | `statement` | `wall_follow`     |
 | Marker Follow: speed, type, ID, and more settings  | `statement` | `marker_follow`   |
 | Car Follow: speed, class, and more settings        | `statement` | `car_follow`      |
+| Waypoint Follow: map points (list), speed          | `statement` | `waypoint_follow` |
 | Instructions: steps (list), speed                  | `statement` | `instruction_follow` |
 | Manual Drive: speed, and the control of each direction | `statement` | `manual_drive` |
 | Stop                                               | `statement` | `stop`            |
@@ -515,7 +524,7 @@ These call `racecar_modules`, the behaviors of the RACECAR Neo Modules app. The 
   a problem.
 - The checks return true or false, for an `if`. The loss checks watch the target of the running
   behavior until a setting behind **+** is filled.
-- `Car Follow` and the blocks for objects, waypoints, localization, images, and recordings work on
+- `Car Follow`, `Waypoint Follow`, and the blocks for objects, waypoints, localization, images, and recordings work on
   the car only. An empty class follows every object, and an empty ID follows
   the largest marker.
 - Each step of `Instructions` is a list with a time in seconds, a speed, and an angle.

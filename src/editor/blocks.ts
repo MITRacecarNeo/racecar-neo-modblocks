@@ -3,6 +3,7 @@ import * as Blockly from "blockly/core";
 
 import { BlockDefinition, CategoryDefinition, InputDefinition, InputType } from "../generator/types";
 import { BRANCHES, joinedBody, registerBranches } from "./branches";
+import { defaultShadow } from "./convert";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
 import { moreSettings, registerSettings, settingRow, SETTINGS } from "./settings";
 
@@ -114,6 +115,14 @@ export function itemInput(index: number): string {
   return `item${index}`;
 }
 
+/** What a new item of a list starts with: the type of item that the block around the list takes. */
+function itemShadow(list: Blockly.Block): Blockly.serialization.blocks.State {
+  const parent = list.getParent();
+  const name = parent?.getInputWithBlock(list)?.name ?? "";
+  const type = parent ? DEFINITIONS.blocks.get(definitionId(parent.type))?.inputs[name]?.items : undefined;
+  return (type && defaultShadow({ type })) || { type: NUMBER, fields: { value: 0 } };
+}
+
 type ListBlock = Blockly.Block & { items: number; resize(items: number, filled: boolean): void };
 
 /** A list value. Its dropdown sets the number of items. */
@@ -139,7 +148,7 @@ const LIST_BLOCK = {
     while (this.items > items) this.removeInput(itemInput(--this.items));
     while (this.items < items) {
       const input = this.appendValueInput(itemInput(this.items++));
-      if (filled) input.connection?.setShadowState({ type: NUMBER, fields: { value: 0 } });
+      if (filled) input.connection?.setShadowState(itemShadow(this));
     }
   },
 

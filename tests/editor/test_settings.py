@@ -147,3 +147,26 @@ def test_empty_choice_and_value_behind_the_button(page: Page) -> None:
     assert 'if modules.marker_lost(1, marker_type="6x6"):\n' in python(page)
     block(page, kind).locator('> [aria-label="Fewer settings"]').click()
     assert "if modules.marker_lost(1):\n" in python(page)
+
+
+def test_map_points(page: Page, tmp_path: Path) -> None:
+    add_below(page, "Modules", "modules.waypoint_follow", block(page, "event.update"))
+    assert "modules.waypoint_follow([[1, 0]])\n" in python(page)
+    block(page, "literal.list").locator("> .blocklyDropdownField").first.click()
+    page.get_by_role("option", name="2", exact=True).click()
+    assert "modules.waypoint_follow([[1, 0], [0, 0]])\n" in python(page)
+    second = block(page, "nav.point")
+    second.locator('> [aria-label="More settings"]').click()
+    settle(page)
+    set_field(page, block(page, "nav.point"), "1", 2)
+    assert "modules.waypoint_follow([[1, 0], [0, 0, None, 1]])\n" in python(page)
+    page.keyboard.press("Control+z")
+    assert "modules.waypoint_follow([[1, 0], [0, 0]])\n" in python(page)
+
+
+def test_map_points_open_and_save(page: Page, tmp_path: Path) -> None:
+    path = CASES / "valid" / "map_points.blocks.json"
+    open_file(page, path)
+    saved = save(page, tmp_path / "again.blocks.json")
+    saved.pop("layout")
+    assert saved == json.loads(path.read_text(encoding="utf-8"))

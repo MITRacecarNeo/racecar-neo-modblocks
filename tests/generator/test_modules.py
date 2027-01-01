@@ -209,3 +209,43 @@ def test_check_cannot_be_a_starting_value(tmp_path: Path) -> None:
     variables = [*STATE["variables"], {"name": "ready", "value": check}]
     _, _, notes = run(minimal(BEGIN, variables=variables), tmp_path / "value.blocks.json")
     assert "A starting value cannot use this block." in notes
+
+
+LINE_CALL = "modules.line_follow(speed=0.6, h_low=95)"
+
+
+@pytest.mark.parametrize(
+    ("points", "code"),
+    [
+        ("[[1, 2]]", False),
+        ("[[-1, 2.5, -90], [1, 2, None, 3]]", False),
+        ("[[x, 2], [1, y, 90, 0.5]]", False),
+        ("[]", False),
+        ("x", False),
+        # The point block writes these in another way.
+        ("[[1, 2, None]]", True),
+        ("[[1, 2, 90, 0.25]]", True),
+        ("[[1, 2, 90, 5]]", True),
+        ("[[1]]", True),
+        ("[(1, 2)]", True),
+    ],
+)
+def test_points(points: str, code: bool, tmp_path: Path) -> None:
+    call = f"modules.waypoint_follow({points}, speed=0.6)"
+    text = FRAME.replace(LINE_CALL, call).replace('state = ""', 'state = ""\nx = 1\ny = 2')
+    status, saved, _ = run(text, tmp_path / "points.py")
+    assert status == 0
+    assert ("python." in saved) == code
+    _, again, _ = run(json.loads(saved), tmp_path / "points.blocks.json")
+    assert f"        {call}\n" in again
+
+
+def test_same_list_in_other_places_stays_a_list(tmp_path: Path) -> None:
+    text = FRAME.replace(LINE_CALL, "print([[1, 2], [3, 4, 90]])")
+    assert "nav.point" not in run(text, tmp_path / "list.py")[1]
+
+
+def test_waypoints_need_points(tmp_path: Path) -> None:
+    follow = {"block": "modules.waypoint_follow", "inputs": {"points": [[1, 2]], "speed": 1}}
+    _, _, notes = run(minimal(BEGIN, follow, **STATE), tmp_path / "points.blocks.json")
+    assert "inputs.points[0]: This slot needs a map point. [bad_value]" in notes

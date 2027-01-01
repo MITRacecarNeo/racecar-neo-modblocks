@@ -1,0 +1,121 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.4-bot",
+  "variables": [
+    {
+      "name": "points",
+      "value": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          4,
+          90
+        ]
+      ]
+    }
+  ],
+  "program": {
+    "start": [],
+    "update": [
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "A"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "nav.follow",
+              "inputs": {
+                "points": [
+                  {
+                    "block": "nav.point",
+                    "inputs": {
+                      "x": 2,
+                      "y": 1,
+                      "heading": null,
+                      "radius": 0.25
+                    }
+                  },
+                  {
+                    "block": "nav.point",
+                    "inputs": {
+                      "x": 4,
+                      "y": 1,
+                      "heading": 90,
+                      "radius": 0.25
+                    }
+                  },
+                  {
+                    "block": "nav.point",
+                    "inputs": {
+                      "x": 4,
+                      "y": 3,
+                      "heading": null,
+                      "radius": 0.5
+                    }
+                  },
+                  {
+                    "block": "nav.point",
+                    "inputs": {
+                      "x": 0,
+                      "y": -1,
+                      "heading": 180,
+                      "radius": 1
+                    }
+                  }
+                ],
+                "speed": 0.6
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "controller.was_pressed",
+            "inputs": {
+              "button": "B"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "nav.follow",
+              "inputs": {
+                "points": {
+                  "block": "variables.get",
+                  "inputs": {
+                    "name": "points"
+                  }
+                },
+                "speed": null
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "text.print",
+        "inputs": {
+          "text": {
+            "block": "nav.waypoint"
+          }
+        }
+      }
+    ],
+    "functions": []
+  }
+}

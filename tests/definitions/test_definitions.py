@@ -83,9 +83,17 @@ def test_definition(block: dict[str, Any]) -> None:
     main = {name for name, slot in block["inputs"].items() if not slot.get("more")}
     assert set(re.findall(r"\{(\w+)\}", block["label"])) == main
     for name in set(block["inputs"]) - main:
-        assert block["inputs"][name]["label"] and "keyword" in block["inputs"][name]
+        assert block["inputs"][name]["label"] and (
+            "keyword" in block["inputs"][name] or block["inputs"][name].get("trailing")
+        )
     assert block.get("needs") in {None, *(other["id"] for other in BLOCKS)}
     assert set(block.get("helpers", [])) <= {helper["name"] for helper in HELPERS}
+
+
+def test_items_that_can_be_left_out_come_last() -> None:
+    for block in BLOCKS:
+        places = [slot.get("trailing", False) for slot in block["inputs"].values()]
+        assert places == sorted(places)
 
 
 def test_arguments_without_a_name_come_first() -> None:

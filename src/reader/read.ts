@@ -1,6 +1,6 @@
 import { generate, ProgramError } from "../generator/generate";
 import { dedent, tabsToSpaces } from "../generator/lines";
-import { Block, BlockDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Problem, Program, Variable } from "../generator/types";
+import { Block, BlockDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Problem, Program, ValueType, Variable } from "../generator/types";
 import { HEX_COLOR, isWhole, mayStayEmpty, RESERVED } from "../generator/validate";
 import { difference, isText, plain, Settings } from "./compare";
 import { EMPTY_SLOT, literal, stringValue } from "./literal";
@@ -278,7 +278,7 @@ class Reader {
         inputs[name] = pattern.fixed[name] as InputValue;
         continue;
       }
-      const setting = input.keyword ? slots.get(name) : undefined;
+      const setting = input.keyword || input.trailing ? slots.get(name) : undefined;
       if (input.keyword && !setting) {
         inputs[name] = input.default as InputValue;
         continue;
@@ -302,6 +302,9 @@ class Reader {
       inputs[name] = found.value;
       cost += found.cost;
     }
+    // The block leaves out a last item with its default.
+    const given = Object.keys(definition.inputs).filter((name) => definition.inputs[name]?.trailing && !(name in pattern.fixed)).pop();
+    if (given && JSON.stringify(inputs[given]) === JSON.stringify(definition.inputs[given]?.default)) return null;
     return { block: { block: definition.id, ...(Object.keys(inputs).length > 0 ? { inputs } : {}) }, cost, slots };
   }
 
@@ -328,11 +331,11 @@ class Reader {
     return this.value(code, input);
   }
 
-  private list(items: Node[]): Found | null {
+  private list(items: Node[], type: ValueType = "any"): Found | null {
     let cost = 0;
     const value: InputValue[] = [];
     for (const item of items) {
-      const found = this.input(item, { type: "any" });
+      const found = this.input(item, { type });
       if (!found) return null;
       value.push(found.value);
       cost += found.cost;
@@ -346,7 +349,7 @@ class Reader {
     const value = code.kind === "list" || fraction ? undefined : literal(code);
     if (value !== undefined && this.accepts(value, input)) return { value, cost: 0 };
     if (code.kind === "list" && (input.type === "list" || input.type === "any")) {
-      const found = this.list(code.children);
+      const found = this.list(code.children, input.items);
       if (found) return found;
     }
     let best: Found | null = null;

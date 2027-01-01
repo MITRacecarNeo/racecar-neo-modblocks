@@ -13,7 +13,7 @@ function entry(definition: BlockDefinition, showOptional: boolean, branches = 0)
     if (["variable", "choice"].includes(input.type) && input.default !== undefined) fields[name] = (input.default ?? NO_CHOICE) as string;
     const shadow = isField(input) ? undefined : defaultShadow(input);
     if (shadow) inputs[name] = { shadow };
-    else if (Array.isArray(input.default)) inputs[name] = { block: listState(input.default as InputValue[]) };
+    else if (Array.isArray(input.default)) inputs[name] = { block: listState(input.default as InputValue[], input.items) };
   }
   return { kind: "block", type: blockType(definition.id, showOptional), fields, inputs, ...(branches > 0 ? { extraState: { branches } } : {}) };
 }

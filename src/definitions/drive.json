@@ -217,6 +217,103 @@
     ]
   },
   {
+    "id": "nav.point",
+    "kind": "value",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "map point: x {x} y {y} (m)",
+    "inputs": {
+      "x": {
+        "type": "number",
+        "unit": "m",
+        "default": 0
+      },
+      "y": {
+        "type": "number",
+        "unit": "m",
+        "default": 0
+      },
+      "heading": {
+        "type": "number",
+        "default": null,
+        "trailing": true,
+        "more": true,
+        "label": "heading (degrees)"
+      },
+      "radius": {
+        "type": "number",
+        "min": 0.25,
+        "max": 3,
+        "default": 0.25,
+        "trailing": true,
+        "more": true,
+        "label": "radius (m)"
+      }
+    },
+    "python": "[{x}, {y}, {heading}, {radius}]",
+    "returns": "point",
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "nav.follow",
+    "kind": "statement",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "navigate through {points} speed {speed} (m/s)",
+    "inputs": {
+      "points": {
+        "type": "list",
+        "items": "point",
+        "default": [
+          {
+            "block": "nav.point",
+            "inputs": {
+              "x": 1,
+              "y": 0,
+              "heading": null,
+              "radius": 0.25
+            }
+          }
+        ]
+      },
+      "speed": {
+        "type": "number",
+        "min": 0.5,
+        "max": 1,
+        "unit": "m/s",
+        "default": null,
+        "keyword": "speed"
+      }
+    },
+    "python": "rc.nav.follow({points}, {speed})",
+    "api": [
+      "nav.Nav.follow"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "nav.waypoint",
+    "kind": "value",
+    "category": "drive",
+    "group": "Navigation",
+    "label": "number of current waypoint",
+    "inputs": {},
+    "python": "rc.nav.get_waypoint()",
+    "returns": "number",
+    "whole": true,
+    "api": [
+      "nav.Nav.get_waypoint"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
     "id": "nav.run_mission",
     "kind": "statement",
     "category": "drive",

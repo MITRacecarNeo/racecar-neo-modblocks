@@ -27,6 +27,7 @@ const SLOT_NEEDS: Partial<Record<InputType, string>> = {
   marker: "a marker",
   object: "an object",
   matrix: "a dot matrix pattern",
+  point: "a map point",
   any: "a value",
 };
 
@@ -52,7 +53,7 @@ export function isWhole(value: unknown, definitions: Definitions): boolean {
 
 /** An optional argument without a value of its own: the library chooses when the slot is empty. */
 export function mayStayEmpty(input: InputDefinition): boolean {
-  return input.keyword !== undefined && input.default === null;
+  return (input.keyword !== undefined || input.trailing === true) && input.default === null;
 }
 
 export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
@@ -359,7 +360,7 @@ class Validator {
       return;
     }
     if (Array.isArray(value) && accepts("list")) {
-      value.forEach((item: unknown, i) => this.checkValue(item, { type: "any" }, `${path}[${i}]`, stack));
+      value.forEach((item: unknown, i) => this.checkValue(item, { type: input.items ?? "any" }, `${path}[${i}]`, stack));
       return;
     }
     this.report(path, "bad_value", `This slot needs ${SLOT_NEEDS[input.type]}.`);
