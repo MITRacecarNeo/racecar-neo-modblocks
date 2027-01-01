@@ -22,6 +22,7 @@ All notable changes to this project. Format: Keep a Changelog
 
 ### Changed
 
+- The editor shows lists and map points inside a list below each other.
 - README: steps to download the repository, commands for Linux and macOS, and the place of the
   sample programs.
 

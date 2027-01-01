@@ -170,3 +170,44 @@ def test_map_points_open_and_save(page: Page, tmp_path: Path) -> None:
     saved = save(page, tmp_path / "again.blocks.json")
     saved.pop("layout")
     assert saved == json.loads(path.read_text(encoding="utf-8"))
+
+
+def places(page: Page, kind: str) -> "list[tuple[float, float]]":
+    found = page.locator(f'.blocklyWorkspace > .blocklyBlockCanvas [class~="{kind}"]:visible')
+    return [(box(item)["x"], box(item)["y"]) for item in found.all()]
+
+
+def test_points_are_below_each_other(page: Page) -> None:
+    open_file(page, CASES / "valid" / "modules_waypoints.blocks.json")
+    settle(page)
+    points = places(page, "nav.point")
+    assert len(points) == 3
+    assert len({round(x) for x, _ in points}) == 1
+    assert [y for _, y in points] == sorted({y for _, y in points})
+
+
+def test_new_points_go_below_each_other(page: Page) -> None:
+    add_below(page, "Modules", "modules.waypoint_follow", block(page, "event.update"))
+
+    def size(items: str) -> None:
+        block(page, "literal.list").locator("> .blocklyDropdownField").first.click()
+        page.get_by_role("option", name=items, exact=True).click()
+        settle(page)
+
+    size("3")
+    (x, first), (_, second), (_, third) = places(page, "nav.point")
+    assert first < second < third
+    page.keyboard.press("Control+z")
+    settle(page)
+    assert "modules.waypoint_follow([[1, 0]])\n" in python(page)
+    assert len(places(page, "nav.point")) == 1
+    page.keyboard.press("Control+Shift+z")
+    assert "modules.waypoint_follow([[1, 0], [0, 0], [0, 0]])\n" in python(page)
+    assert len({y for _, y in places(page, "nav.point")}) == 3
+
+
+def test_plain_lists_stay_on_one_row(page: Page) -> None:
+    drag(page, "Lists", "literal.list", 500, 300, index=1)
+    numbers = places(page, "literal.number")
+    assert len(numbers) == 3
+    assert len({round(y) for _, y in numbers}) == 1

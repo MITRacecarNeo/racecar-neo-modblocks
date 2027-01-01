@@ -748,3 +748,27 @@ ruff, black, mypy, and pytest in two halves with four workers each. One test rea
 ### Conclusion
 
 Every function of `racecar_modules` has a block. Navigation has not run on a car.
+
+---
+
+## Stacked List Rows - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium. No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves. Browser tests compare the positions of list items after
+opening a file, changing the number of items, and undo.
+
+### Observations
+
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 141 passed, 2 failed. The two tests also counted the blocks in the closed
+  toolbox. After a change to these tests, their file passed: 16 of 16.
+- The picture of the map points sample is 1604 pixels wide, and was 3870 before.
+
+### Conclusion
+
+Lists of map points and drive steps grow down instead of to the side.

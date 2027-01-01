@@ -10,11 +10,13 @@ import {
   bodyInput,
   definitionId,
   isField,
+  isStacked,
   itemInput,
   JSON_VALUE,
   LIST,
   NO_CHOICE,
   NUMBER,
+  POINT,
   PYTHON,
   SHARED,
   TEXT,
@@ -25,8 +27,6 @@ import { hasMoreSettings } from "./settings";
 
 type State = Blockly.serialization.blocks.State;
 
-/** The block that a list of map points holds. */
-const POINT = "nav.point";
 const GAP = 32;
 export const MARGIN = 32;
 
@@ -81,8 +81,10 @@ export function defaultShadow(input: InputDefinition): State | undefined {
 }
 
 export function listState(items: InputValue[], type: ValueType = "any"): State {
-  const inputs = Object.fromEntries(items.map((item, i) => [itemInput(i), valueState(item, { type }) ?? {}]));
-  return { type: LIST, extraState: { items: items.length }, inputs };
+  const values = items.map((item) => valueState(item, { type }) ?? {});
+  const inputs = Object.fromEntries(values.map((value, i) => [itemInput(i), value]));
+  const inline = !isStacked(values.map(({ block, shadow }) => (block ?? shadow)?.type));
+  return { type: LIST, inline, extraState: { items: items.length }, inputs };
 }
 
 function valueState(value: InputValue, input: InputDefinition): { shadow?: State; block?: State } | undefined {

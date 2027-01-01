@@ -12,6 +12,8 @@ export const NUMBER = "literal.number";
 export const TEXT = "literal.text";
 export const BOOLEAN = "literal.boolean";
 export const LIST = "literal.list";
+/** The block that a list of map points holds. */
+export const POINT = "nav.point";
 export const JSON_VALUE = "literal.json";
 export const SHARED = "editor.shared";
 /** Code at the top of the file. */
@@ -123,6 +125,11 @@ function itemShadow(list: Blockly.Block): Blockly.serialization.blocks.State {
   return (type && defaultShadow({ type })) || { type: NUMBER, fields: { value: 0 } };
 }
 
+/** Lists and map points in a list go below each other, because side by side they get too wide. */
+export function isStacked(types: (string | undefined)[]): boolean {
+  return types.length > 1 && types.some((type) => type === LIST || type === POINT);
+}
+
 type ListBlock = Blockly.Block & { items: number; resize(items: number, filled: boolean): void };
 
 /** A list value. Its dropdown sets the number of items. */
@@ -149,6 +156,20 @@ const LIST_BLOCK = {
     while (this.items < items) {
       const input = this.appendValueInput(itemInput(this.items++));
       if (filled) input.connection?.setShadowState(itemShadow(this));
+    }
+  },
+
+  onchange(this: ListBlock): void {
+    if ((this.workspace as Blockly.WorkspaceSvg).isDragging()) return;
+    const types = Array.from({ length: this.items }, (_, i) => this.getInputTargetBlock(itemInput(i))?.type);
+    const inline = !isStacked(types);
+    if (inline === this.getInputsInline()) return;
+    // The layout follows from the items, so undo has no step for it.
+    Blockly.Events.disable();
+    try {
+      this.setInputsInline(inline);
+    } finally {
+      Blockly.Events.enable();
     }
   },
 
