@@ -11,9 +11,10 @@ block definitions ------------+
 editor -> saved program -> generator -> .py -> racecar-neo-library -> simulator or car
 ```
 
-The editor in this repository is for testing only. A simulator or car app that shows
-blocks to students builds its own editor. The shared parts are therefore independent of
-any host: block definitions, saved program format, and generated Python.
+The page in this repository is for testing only. A simulator or car app shows blocks to
+students in its own page, with the editor bundle or an editor of its own. The shared parts are
+therefore independent of any host: block definitions, saved program format, and generated
+Python.
 
 - Block rules: [block-standard.md](block-standard.md)
 - File format: [program-format.md](program-format.md)
@@ -24,17 +25,23 @@ any host: block definitions, saved program format, and generated Python.
 | Part                       | Tool                |
 | -------------------------- | ------------------- |
 | Generator                  | TypeScript          |
-| Test editor                | TypeScript, Blockly, Vite |
+| Editor and bundle          | TypeScript, Blockly, Vite |
 | Generated Python checks    | pytest              |
 | Editor checks              | pytest, Playwright, axe-core |
 
-## Test Editor
+## Editor
+
+`src/editor/editor.ts` is the editor inside an element of a page. The test page (`main.ts`) and
+the bundle for host apps (`bundle.ts`, `converter.ts`) both use it. Vite copies Blockly's icons
+and sounds into both builds, because Blockly takes them from its website by default.
 
 `src/editor/blocks.ts` builds each Blockly block from its definition.
 `src/editor/branches.ts` adds `else if` branches to the `if` block, with buttons that add and
 remove them.
 `src/editor/convert.ts` turns the workspace into a saved program and back. After
-every edit, the page runs the same validation and generator as the converter.
+every edit, the editor runs the same validation and generator as the converter. The generator
+also names the part of the program behind each line of Python, which leads from a line to its
+block.
 
 **Open** takes saved programs and Python files. A Python file goes through `src/reader/`
 in the page. The page then lists the code without a block, and each entry goes to the
@@ -63,7 +70,8 @@ values, not these blocks.
 | `src/reader/patterns.ts`   | Block definitions as syntax trees         | `syntax.ts`      |
 | `src/reader/module.ts`     | Parts of a file: imports, variables, functions, and code at the top | `syntax.ts` |
 | `src/reader/read.ts`       | Saved program from Python, and the list of code without a block; compares the result | `module.ts`, `patterns.ts`, generator |
-| `src/editor/`              | Test editor; blocks built from definitions | Generator, reader, Blockly |
+| `src/editor/`              | Editor, its test page, and the bundle; blocks built from definitions | Generator, reader, Blockly |
+| `src/editor/vite.bundle.config.mjs` | Bundle with its license notices and version | Vite       |
 | `scripts/export_pictures.py` | Pictures of programs, saved from the test editor | `src/editor/`, Playwright |
 | `scripts/build_overview.py` | README picture, from `docs/images/overview.html`, its images, and its example program | `export_pictures.py`, `src/cli.ts` |
 | `src/cli.ts`               | `modblocks` converter command             | Generator        |

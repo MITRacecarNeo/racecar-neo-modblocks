@@ -47,9 +47,16 @@ function makeTheme(mode: "light" | "dark"): Blockly.Theme {
 export const LIGHT = makeTheme("light");
 const DARK = makeTheme("dark");
 
-export function currentTheme(): Blockly.Theme {
-  const setting = document.documentElement.dataset.theme;
-  const dark = setting ? setting === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+/** auto follows the setting of the device. */
+export type ThemeSetting = "light" | "dark" | "auto";
+
+/** Sets the colors that blocks.css uses. Gives the theme for Blockly. */
+export function applyTheme(element: HTMLElement, setting: ThemeSetting): Blockly.Theme {
+  const dark = setting === "auto" ? matchMedia("(prefers-color-scheme: dark)").matches : setting === "dark";
+  const { background, text, focus, scrollbar } = COMPONENTS[dark ? "dark" : "light"];
+  for (const [name, color] of Object.entries({ background, text, focus, border: scrollbar })) {
+    element.style.setProperty(`--modblocks-${name}`, color);
+  }
   return dark ? DARK : LIGHT;
 }
 
@@ -57,13 +64,13 @@ export function currentTheme(): Blockly.Theme {
 export function addCategoryStyles(): void {
   const style = document.createElement("style");
   const shadow = `
-      #workspace .blocklyShadow > .blocklyText,
-      #workspace .blocklyShadow > g:not(.blocklyBlock, .blocklyInputField) text { fill: #231F20 !important; }
+      .modblocks .blocklyShadow > .blocklyText,
+      .modblocks .blocklyShadow > g:not(.blocklyBlock, .blocklyInputField) text { fill: #231F20 !important; }
       .blocklyShadow > g:not(.blocklyBlock) image { filter: brightness(0); }`;
   style.textContent = CATEGORIES.map(
     (category) => `
-      #workspace .category-${category.id} > .blocklyText,
-      #workspace .category-${category.id} > g:not(.blocklyBlock, .blocklyInputField) text { fill: ${category.text} !important; }
+      .modblocks .category-${category.id} > .blocklyText,
+      .modblocks .category-${category.id} > g:not(.blocklyBlock, .blocklyInputField) text { fill: ${category.text} !important; }
       ${category.text === "#FFFFFF" ? "" : `.category-${category.id} > .blocklyDropdownField image { filter: brightness(0); }`}
       .toolbox-icon-${category.id} {
         background: ${category.fill} url("${categoryIcon(category, category.text)}") center / 16px no-repeat;

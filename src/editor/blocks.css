@@ -1,0 +1,53 @@
+.modblocks .blocklyInputField text {
+  fill: #231f20 !important;
+}
+
+.modblocks .blocklyIconShape {
+  fill: #ffb84a;
+  stroke: #231f20;
+}
+
+.modblocks .blocklyIconGroup {
+  opacity: 1;
+}
+
+.modblocks .blocklyIconSymbol {
+  fill: #231f20;
+}
+
+/* An empty slot */
+.modblocks .blocklyOutlinePath {
+  fill: #ffffff;
+  stroke: #231f20;
+  stroke-dasharray: 4 3;
+}
+
+.modblocks {
+  --blockly-active-node-color: var(--modblocks-focus);
+  --blockly-active-tree-color: var(--modblocks-focus);
+}
+
+.modblocks .blocklyToolboxCategory {
+  height: auto;
+  border-left: 0 !important;
+  padding: 8px 12px 8px 8px !important;
+}
+
+.modblocks .blocklyToolboxCategoryLabel {
+  color: var(--modblocks-text) !important;
+  font: 500 14px/20px Barlow, Arial, sans-serif;
+}
+
+.modblocks .blocklyToolboxSelected {
+  background: var(--modblocks-background) !important;
+}
+
+.modblocks .toolbox-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border: 1px solid var(--modblocks-border);
+  border-radius: 4px;
+  vertical-align: middle;
+}

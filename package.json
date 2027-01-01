@@ -10,6 +10,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "build:editor": "tsc -p src/editor && vite build src/editor --logLevel warn",
+    "build:bundle": "vite build src/editor --config src/editor/vite.bundle.config.mjs --logLevel warn",
     "editor": "vite src/editor --open"
   },
   "engines": {

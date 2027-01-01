@@ -56,6 +56,13 @@ Test editor, opened in the browser:
 npm run editor
 ```
 
+Editor and converter for the page of another app, in `build/bundle/`. See
+[docs/integration.md](docs/integration.md#editor-bundle).
+
+```bash
+npm run build:bundle
+```
+
 In Windows PowerShell, use `npm.cmd` in place of `npm` if running scripts is
 disabled.
 
@@ -118,6 +125,8 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
 ### [Unreleased]
 
+- Added: editor bundle for host apps, which works without internet.
+- Fixed: the editor loaded its icons and sounds from a website.
 - Changed: setup steps for a new download and for Linux, and sample programs in the README.
 
 ### [0.3.4] - 2026-12-31

@@ -10,6 +10,7 @@ show its own block editor.
 - [Library Calls](#library-calls)
 - [Simulator and Car Differences](#simulator-and-car-differences)
 - [Host Requirements](#host-requirements)
+- [Editor Bundle](#editor-bundle)
 - [Library Updates](#library-updates)
 
 ## Execution Path
@@ -85,8 +86,8 @@ place.
 
 ## Host Requirements
 
-The editor in this repository is a test tool. A simulator or car app that shows blocks to
-students builds its own editor from these parts:
+A simulator or car app that shows blocks to students uses the [editor
+bundle](#editor-bundle), or builds its own editor from these parts:
 
 | Part                        | Use                                                     |
 | --------------------------- | ------------------------------------------------------- |
@@ -104,6 +105,75 @@ A host:
 - marks blocks whose `support` leaves it out
 - runs the exported file with the commands in [Program Launch](#program-launch), and adds no
   other link to the simulator or the car
+
+## Editor Bundle
+
+`npm run build:bundle` writes the editor and the converter to `build/bundle/`. A host serves
+this folder as it is. It needs no Node.js and no internet, and every path inside is relative.
+
+| File             | Content                                                        |
+| ---------------- | -------------------------------------------------------------- |
+| `converter.js`   | Programs to Python and back, without the editor                |
+| `editor.js`      | The editor, and everything in `converter.js`                   |
+| `editor.css`     | Styles of the editor; the host page links it                   |
+| `shared*.js`, `*.woff2`, `media/` | Files that the others load                    |
+| `modblocks.json` | `version` of modblocks and tag of the `library`                |
+| `LICENSES.txt`   | Licenses of modblocks and of the packages in the bundle        |
+
+The scripts are JavaScript modules, so the server sends `.js` files as `text/javascript`.
+
+```html
+<link rel="stylesheet" href="modblocks/editor.css" />
+<div id="blocks" style="height: 600px"></div>
+<script type="module">
+  import { createEditor } from "./modblocks/editor.js";
+
+  const editor = createEditor(document.getElementById("blocks"), {
+    onChange: ({ program, python, problems }) => { /* mark the program as changed */ },
+  });
+  const problems = editor.load(savedProgram);
+</script>
+```
+
+### Converter
+
+| Export               | Result                                                       |
+| -------------------- | ------------------------------------------------------------ |
+| `toPython(program)`  | `python`, or `null` with `problems`                          |
+| `toBlocks(python)`   | `program`, or `null` with `problems`; `kept` lists the code without a block, `advice` the lines that may need a change |
+| `version`, `library` | The values in `modblocks.json`                               |
+
+### Editor
+
+`createEditor(element, options)` fills an element that has a height. A page can hold more
+than one editor.
+
+| Option     | Values                                                                 |
+| ---------- | ---------------------------------------------------------------------- |
+| `readOnly` | `true` shows a program without a toolbox and without changes           |
+| `theme`    | `"light"`, `"dark"`, or `"auto"`, the setting of the device (default)  |
+| `onChange` | Runs with the state after each change by a person, not after a load    |
+
+| Method                              | Result                                            |
+| ----------------------------------- | ------------------------------------------------- |
+| `load(program)`, `loadPython(python)` | Opens a program. Returns the problems of a file that cannot open, and then changes nothing |
+| `getState()`                        | The state, described below                        |
+| `clear()`, `hasBlocks()`            | Opens an empty program; true when a person would lose blocks |
+| `undo()`, `redo()`                  |                                                   |
+| `blockAtLine(line)`                 | Id of the block that wrote a line of the Python, counted from 1 |
+| `showBlock(id)`                     | Moves to a block and selects it                   |
+| `picture()`                         | PNG of every block                                |
+| `setTheme(theme)`, `dispose()`      |                                                   |
+
+| State      | Content                                                                |
+| ---------- | ---------------------------------------------------------------------- |
+| `program`  | The saved program. Blocks that are not connected to a stack are left out |
+| `python`   | The Python to run, or `null` while there are problems                  |
+| `preview`  | The Python to show, with `_____` in empty slots                        |
+| `problems` | `message`, `code`, and `path`, with `blockId` and `blockName`          |
+| `kept`, `advice` | Notes about the Python that was opened                           |
+
+`toBlocks` and `loadPython` place the stacks in columns, because Python holds no positions.
 
 ## Library Updates
 
