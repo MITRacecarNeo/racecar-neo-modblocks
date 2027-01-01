@@ -58,7 +58,6 @@ async function blocksSvg(workspace: Blockly.WorkspaceSvg): Promise<{ svg: SVGSVG
 
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  svg.dataset.theme = "light";
   const style = document.createElementNS(SVG, "style");
   style.textContent = await pageStyles();
   const background = document.createElementNS(SVG, "rect");
@@ -66,7 +65,7 @@ async function blocksSvg(workspace: Blockly.WorkspaceSvg): Promise<{ svg: SVGSVG
   background.setAttribute("height", "100%");
   background.setAttribute("fill", "#FFFFFF");
   const page = document.createElementNS(SVG, "g");
-  page.id = "workspace";
+  page.setAttribute("class", "modblocks");
   const injection = document.createElementNS(SVG, "g");
   injection.setAttribute("class", classes);
   injection.append(blocks);

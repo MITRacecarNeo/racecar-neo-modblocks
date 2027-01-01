@@ -619,3 +619,28 @@ of RacecarSim v2.9.7 with the same library files. No car.
 ### Conclusion
 
 The blocks match library `v0.9.4-bot`. The color blocks have not run on a car.
+
+---
+
+## Editor Bundle - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest. The bundle tests serve `build/bundle/` under a prefix. They fail on
+a request to another address, a missing file, or a console error.
+
+### Observations
+
+- pytest: 1074 passed, 0 failed, 0 skipped (968 without a browser, 106 in the browser).
+- Every saved case gives the same Python as the converter command.
+- Two read-only views on one page keep their programs after clicks and the Delete key.
+- Scripts: 191 KB for the converter, 896 KB more for the editor, before compression.
+
+### Conclusion
+
+The bundle works without internet in Chromium. It has not run in Safari, on a tablet, or on a car.

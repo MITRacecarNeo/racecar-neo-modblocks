@@ -1,5 +1,5 @@
 import { indent } from "./lines";
-import { Block, BodyDefinition, Definitions, InputDefinition, InputValue, Problem, Program } from "./types";
+import { Block, BodyDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Problem, Program, Variable } from "./types";
 import { isBlock, validate, ValidateOptions } from "./validate";
 
 const INDENT = "    ";
@@ -18,6 +18,28 @@ const FORMAT_LIMITS = /^\{|\blambda\b|:=/;
 const HIGHEST_ORDER = 9;
 /** Code that gives the same value each time: a name, a part of an object, or an item. */
 const PLAIN = /^[A-Za-z_][\w.]*(\[[\w.]+\])*$/;
+
+/** The part of the saved program that a line of Python comes from. The program itself is the code at the top. */
+export type Owner = Block | Variable | FunctionStack | Program;
+
+interface Line {
+  text: string;
+  owner?: Owner | undefined;
+}
+
+export interface Generated {
+  python: string;
+  /** For each line of the Python, its part of the program. */
+  owners: (Owner | undefined)[];
+}
+
+function toLines(texts: string[], owner?: Owner): Line[] {
+  return texts.map((text) => ({ text, owner }));
+}
+
+function indentLines(lines: Line[]): Line[] {
+  return indent(lines.map((line) => line.text)).map((text, i) => ({ text, owner: lines[i]?.owner }));
+}
 
 export class ProgramError extends Error {
   constructor(readonly problems: Problem[]) {
@@ -56,46 +78,54 @@ class Generator {
     this.globals = new Set(file.variables.map((variable) => variable.name));
   }
 
-  generate(): string {
+  generate(): Generated {
     const { start, update, update_slow: updateSlow, functions } = this.file.program;
-    const stacks = functions.map((entry) => this.stack("event.function", entry.body, { name: entry.name }));
+    const stacks = functions.map((entry) => this.stack("event.function", entry.body, { name: entry.name }, entry));
     stacks.push(this.stack("event.start", start), this.stack("event.update", update));
     if (updateSlow) stacks.push(this.stack("event.update_slow", updateSlow));
 
     const top = this.file.python?.replace(/\r\n?/g, "\n").trimEnd();
     const topLines = (top ?? "").split("\n").map((line) => line.replace(/\s+#.*$/, "").trimEnd().replace(/(\S)\s+/g, "$1 "));
     const has = (line: string): boolean => topLines.includes(line);
-    const sections: string[][] = [has(CREATE) ? [] : [CREATE]];
+    const sections: Line[][] = [has(CREATE) ? [] : toLines([CREATE])];
     const helpers = [...this.definitions.helpers.values()].filter((helper) => this.helpers.has(helper.name));
     const isFunction = (lines: string[]): boolean => (lines[0] ?? "").startsWith("def ");
-    const setup = sections[0] as string[];
-    for (const helper of helpers.filter((entry) => !isFunction(entry.python))) setup.push("", ...helper.python);
-    if (this.file.variables.length > 0) setup.push("");
-    for (const variable of this.file.variables) setup.push(`${variable.name} = ${this.value(variable.value)}`);
-    for (const helper of helpers.filter((entry) => isFunction(entry.python))) sections.push(helper.python);
-    if (setup[0] === "") setup.shift();
+    const setup = sections[0] as Line[];
+    for (const helper of helpers.filter((entry) => !isFunction(entry.python))) setup.push(...toLines(["", ...helper.python]));
+    if (this.file.variables.length > 0) setup.push({ text: "" });
+    for (const variable of this.file.variables) {
+      setup.push({ text: `${variable.name} = ${this.value(variable.value)}`, owner: variable });
+    }
+    for (const helper of helpers.filter((entry) => isFunction(entry.python))) sections.push(toLines(helper.python));
+    if (setup[0]?.text === "") setup.shift();
     if (setup.length === 0) sections.shift();
     sections.push(...stacks);
-    sections.push([
-      'if __name__ == "__main__":',
-      `${INDENT}rc.set_start_update(start, update${updateSlow ? ", update_slow" : ""})`,
-      `${INDENT}rc.go()`,
-    ]);
-    const code = sections.map((lines) => lines.join("\n")).join("\n\n\n") + "\n";
+    sections.push(
+      toLines([
+        'if __name__ == "__main__":',
+        `${INDENT}rc.set_start_update(start, update${updateSlow ? ", update_slow" : ""})`,
+        `${INDENT}rc.go()`,
+      ])
+    );
+    const lines = sections.flatMap((section, i) => (i === 0 ? section : [...toLines(["", ""]), ...section]));
+    const code = lines.map((line) => line.text).join("\n");
     const imports = has(CORE) ? [] : [CORE];
     const uses = (name: keyof typeof OPTIONAL_IMPORTS): boolean => new RegExp(`\\b${name}\\.`).test(`${top}\n${code}`);
     if (uses("rc_utils") && !has(OPTIONAL_IMPORTS.rc_utils)) imports.push(OPTIONAL_IMPORTS.rc_utils);
     if (uses("cv") && !has(OPTIONAL_IMPORTS.cv)) imports.unshift(OPTIONAL_IMPORTS.cv, "");
-    const header = [top ?? "", imports.join("\n").trimEnd()].filter((part) => part !== "").join("\n\n");
+    const header = top ? toLines(top.split("\n"), this.file) : [];
+    const added = imports.join("\n").trimEnd();
+    if (added !== "") header.push(...toLines(`${header.length > 0 ? "\n" : ""}${added}`.split("\n")));
     // Without a setup section, a function comes first.
-    return `${header}${setup.length > 0 ? "\n\n" : "\n\n\n"}${code}`;
+    const all = [...header, ...toLines(setup.length > 0 ? [""] : ["", ""]), ...lines];
+    return { python: all.map((line) => `${line.text}\n`).join(""), owners: all.map((line) => line.owner) };
   }
 
-  private stack(event: string, blocks: Block[], inputs: Record<string, string> = {}): string[] {
+  private stack(event: string, blocks: Block[], inputs: Record<string, string> = {}, owner?: Owner): Line[] {
     const body = this.body(blocks);
     const assigned = [...this.globals].filter((name) => this.assigns(blocks, name));
-    if (assigned.length > 0) body.unshift(`global ${assigned.join(", ")}`);
-    return [fill(this.definitions.blocks.get(event)?.python ?? "", inputs), ...indent(body)];
+    if (assigned.length > 0) body.unshift({ text: `global ${assigned.join(", ")}` });
+    return [{ text: fill(this.definitions.blocks.get(event)?.python ?? "", inputs), owner }, ...indentLines(body)];
   }
 
   /** A code block that mentions a shared variable counts, because it may assign it. */
@@ -110,24 +140,27 @@ class Generator {
     );
   }
 
-  private body(blocks: Block[]): string[] {
+  private body(blocks: Block[]): Line[] {
     const lines = blocks.flatMap((block) => this.statement(block));
-    return lines.some(isExecutable) ? lines : [...lines, "pass"];
+    return lines.some((line) => isExecutable(line.text)) ? lines : [...lines, { text: "pass" }];
   }
 
-  private statement(block: Block): string[] {
+  private statement(block: Block): Line[] {
     const { definition, python, values } = this.resolve(block);
-    return definition.bodies ? this.bodies(block, definition.bodies, values) : fill(python, values).split("\n");
+    return definition.bodies ? this.bodies(block, definition.bodies, values) : toLines(fill(python, values).split("\n"), block);
   }
 
   /** first is the line above the first stack, when it is not the one in the definition. */
-  private bodies(block: Block, bodies: BodyDefinition[], values: Record<string, string>, first?: string): string[] {
+  private bodies(block: Block, bodies: BodyDefinition[], values: Record<string, string>, first?: string): Line[] {
     return bodies.flatMap((body, i) => {
       const blocks = block.bodies?.[body.name];
       if (!blocks) return [];
       const joined = joinedBlock(block, body);
       if (joined) return this.bodies(joined, bodies, this.resolve(joined).values, body.joined?.python);
-      return [fill(i === 0 && first ? first : body.python, values), ...indent(this.body(blocks))];
+      return [
+        { text: fill(i === 0 && first ? first : body.python, values), owner: block },
+        ...indentLines(this.body(blocks)),
+      ];
     });
   }
 
@@ -225,6 +258,11 @@ export function inputCode(value: InputValue, input: InputDefinition, definitions
 
 /** Turns a saved program into Python. Throws ProgramError when the program has problems. */
 export function generate(file: unknown, definitions: Definitions, options: ValidateOptions = {}): string {
+  return generateLines(file, definitions, options).python;
+}
+
+/** The same Python, with the part of the program that each line comes from. */
+export function generateLines(file: unknown, definitions: Definitions, options: ValidateOptions = {}): Generated {
   const problems = validate(file, definitions, options);
   if (problems.length > 0) throw new ProgramError(problems);
   return new Generator(file as Program, definitions).generate();

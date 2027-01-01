@@ -36,10 +36,11 @@ def main() -> int:
         print(f"Install Node.js 22.12 or later. Found {node or 'none'}.", file=sys.stderr)
         return 1
     python = [sys.executable, "-m"]
-    # The tests need both builds and the pinned library.
+    # The tests need the builds and the pinned library.
     setup = [
         [npm, "run", "build"],
         [npm, "run", "build:editor"],
+        [npm, "run", "build:bundle"],
         [sys.executable, "scripts/fetch_library.py"],
     ]
     with ThreadPoolExecutor() as pool:

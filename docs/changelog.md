@@ -5,10 +5,20 @@ All notable changes to this project. Format: Keep a Changelog
 
 ## [Unreleased]
 
+### Added
+
+- Editor bundle for host apps: `npm run build:bundle`. It holds the editor, a read-only view, and
+  the converter, works without internet, and is described in `docs/integration.md`.
+- Link from each line of Python to the block that wrote it.
+
 ### Changed
 
 - README: steps to download the repository, commands for Linux and macOS, and the place of the
   sample programs.
+
+### Fixed
+
+- The editor loaded its icons and sounds from Blockly's website.
 
 ## [0.3.4] - 2026-12-31
 

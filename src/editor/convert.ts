@@ -1,7 +1,7 @@
 import * as Blockly from "blockly/core";
 
 import { LIBRARY } from "../generator/definitions";
-import { joinedBlock } from "../generator/generate";
+import { joinedBlock, Owner } from "../generator/generate";
 import { Block, BlockDefinition, FunctionStack, InputDefinition, InputValue, Program, Variable } from "../generator/types";
 import {
   blockType,
@@ -172,12 +172,15 @@ export interface Snapshot {
   program: Program;
   /** Location in the saved program to workspace block id. */
   blocks: Map<string, string>;
+  /** Part of the saved program to workspace block id. */
+  owners: Map<Owner, string>;
   /** Blocks outside every stack. The saved program does not hold them. */
   loose: Blockly.BlockSvg[];
 }
 
 class Reader {
   readonly blocks = new Map<string, string>();
+  readonly owners = new Map<Owner, string>();
 
   stack(first: Blockly.Block | null, path: string): Block[] {
     const result: Block[] = [];
@@ -192,6 +195,7 @@ class Reader {
     this.blocks.set(path, block.id);
     const definition = definitionOf(definitionId(block.type));
     const result: Block = { block: definition.id };
+    this.owners.set(result, block.id);
     const place = (name: string): string => (part === 0 ? name : branchInput(part - 1, name));
     const names = Object.keys(definition.inputs);
     if (names.length > 0) {
@@ -274,7 +278,9 @@ export function readWorkspace(workspace: Blockly.WorkspaceSvg, library: string):
     } else if (block.type === "event.function") {
       const path = `program.functions[${functions.length}]`;
       reader.blocks.set(path, block.id);
-      functions.push({ name, body: reader.stack(next, `${path}.body`) });
+      const entry = { name, body: reader.stack(next, `${path}.body`) };
+      reader.owners.set(entry, block.id);
+      functions.push(entry);
       place(`functions.${name}`);
     } else if (block.type === PYTHON) {
       reader.blocks.set("python", block.id);
@@ -283,7 +289,9 @@ export function readWorkspace(workspace: Blockly.WorkspaceSvg, library: string):
     } else if (block.type === SHARED) {
       const path = `variables[${variables.length}]`;
       reader.blocks.set(path, block.id);
-      variables.push({ name, value: reader.value(block.getInputTargetBlock("value"), `${path}.value`) });
+      const entry = { name, value: reader.value(block.getInputTargetBlock("value"), `${path}.value`) };
+      reader.owners.set(entry, block.id);
+      variables.push(entry);
       place(`variables.${name}`);
     } else {
       loose.push(block);
@@ -301,7 +309,9 @@ export function readWorkspace(workspace: Blockly.WorkspaceSvg, library: string):
     program: { start, update, ...(updateSlow ? { update_slow: updateSlow } : {}), functions },
     layout,
   };
-  return { program: result, blocks: reader.blocks, loose };
+  const code = reader.blocks.get("python");
+  if (code) reader.owners.set(result, code);
+  return { program: result, blocks: reader.blocks, owners: reader.owners, loose };
 }
 
 /** The innermost block that holds a problem's location. */
