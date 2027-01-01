@@ -80,31 +80,7 @@
     "reason": "No block yet; belongs to follow"
   },
   {
-    "api": "racecar_modules.wall_follow",
-    "reason": "No block yet"
-  },
-  {
-    "api": "racecar_modules.marker_follow",
-    "reason": "No block yet"
-  },
-  {
-    "api": "racecar_modules.car_follow",
-    "reason": "No block yet"
-  },
-  {
     "api": "racecar_modules.waypoint_follow",
-    "reason": "No block yet"
-  },
-  {
-    "api": "racecar_modules.instruction_follow",
-    "reason": "No block yet"
-  },
-  {
-    "api": "racecar_modules.manual_drive",
-    "reason": "No block yet"
-  },
-  {
-    "api": "racecar_modules.stop",
     "reason": "No block yet"
   },
   {

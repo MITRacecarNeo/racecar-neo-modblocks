@@ -1,5 +1,6 @@
 """Modules blocks: their import, the name they use, and the frame that the Modules app exports."""
 
+import ast
 import json
 from pathlib import Path
 from typing import Any
@@ -73,7 +74,7 @@ def test_exported_frame_opens_as_blocks(tmp_path: Path) -> None:
 
 def test_only_modules_programs_import_modules(tmp_path: Path) -> None:
     for path in (CASES / "valid").glob("*.py"):
-        assert (IMPORT in path.read_text(encoding="utf-8")) == (path.stem == "modules")
+        assert (IMPORT in path.read_text(encoding="utf-8")) == path.stem.startswith("modules")
     kept = {"block": "python.code", "inputs": {"code": "modules.other()"}}
     assert IMPORT in run(minimal(kept), tmp_path / "kept.blocks.json")[1]
 
@@ -97,3 +98,55 @@ def test_name_is_taken_in_a_modules_program(tmp_path: Path) -> None:
     code, _, notes = run(program, tmp_path / "taken.blocks.json")
     assert code == 1
     assert "[reserved_name]" in notes
+
+
+BEGIN = {"block": "modules.begin", "inputs": {"state": "state"}}
+STOP = {"block": "modules.stop"}
+STATE = {"variables": [{"name": "state", "value": ""}]}
+FIRST = 'Put "begin Modules pass" first in "on update". [missing_block]'
+
+
+@pytest.mark.parametrize(
+    ("start", "update", "message"),
+    [
+        ([], [BEGIN, STOP, STOP], ""),
+        ([], [STOP, STOP], f"program.update[0]: {FIRST}"),
+        ([], [STOP, BEGIN], f"program.update[0]: {FIRST}"),
+        ([STOP], [BEGIN], 'program.start[0]: Move this block to "on update". [wrong_stack]'),
+        ([], [{"block": "python.code", "inputs": {"code": "modules.begin(rc, state)"}}, STOP], ""),
+    ],
+)
+def test_begin_comes_first(start: Any, update: Any, message: str, tmp_path: Path) -> None:
+    program = minimal(*update, **STATE)
+    program["program"]["start"] = start
+    code, _, notes = run(program, tmp_path / "order.blocks.json")
+    assert code == bool(message)
+    assert notes.strip().endswith(message)
+    assert notes.count("[") == (2 if message else 0)
+
+
+@pytest.mark.parametrize("in_function", [[BEGIN, STOP], [STOP]])
+def test_begin_and_functions(in_function: Any, tmp_path: Path) -> None:
+    go = {"block": "functions.run", "inputs": {"name": "go"}}
+    program = minimal(go, **STATE)
+    program["program"]["functions"] = [{"name": "go", "body": in_function}]
+    _, _, notes = run(program, tmp_path / "function.blocks.json")
+    assert (FIRST in notes) == (BEGIN not in in_function)
+
+
+def test_long_calls_of_the_app_become_blocks(tmp_path: Path) -> None:
+    """The app breaks long calls into lines. The blocks write the same call on one line."""
+    call = """modules.instruction_follow(
+            [
+                [2, 0.5, 0],
+                [1, 0.5, -1],
+            ],
+            speed=0.5,
+        )"""
+    line = "modules.line_follow(speed=0.6, h_low=95)"
+    text = FRAME.replace(line, call)
+    _, saved, notes = run(text, tmp_path / "long.py")
+    assert notes == ""
+    assert "python." not in saved
+    _, again, _ = run(json.loads(saved), tmp_path / "long.blocks.json")
+    assert ast.dump(ast.parse(again)) == ast.dump(ast.parse(text))

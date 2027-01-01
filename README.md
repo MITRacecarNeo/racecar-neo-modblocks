@@ -126,7 +126,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 ### [Unreleased]
 
 - Added: editor bundle for host apps, which works without internet.
-- Added: first blocks for the Modules app's functions, with a **+** button for more settings.
+- Added: blocks for the Modules app's behaviors, with a **+** button for more settings.
 - Fixed: the editor loaded its icons and sounds from a website.
 - Changed: setup steps for a new download and for Linux, and sample programs in the README.
 

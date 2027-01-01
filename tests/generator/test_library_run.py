@@ -30,10 +30,12 @@ def test_same_commands_as_fake_car(button: Button) -> None:
     assert "Error" not in output
 
 
-def test_modules_program_runs() -> None:
-    with FakeSimulator(CASES / "valid" / "modules.py") as simulator:
-        simulator.frames(60)
-        simulator.frames(60, press=Button.A)
+@pytest.mark.parametrize("name", ["modules", "modules_behaviors"])
+def test_modules_program_runs(name: str) -> None:
+    with FakeSimulator(CASES / "valid" / f"{name}.py") as simulator:
+        for _ in range(9):
+            simulator.frames(10)
+            simulator.frames(10, press=Button.A)
         output = simulator.exit()
     assert simulator.log
     assert "Error" not in output

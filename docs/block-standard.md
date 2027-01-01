@@ -91,6 +91,7 @@ One JSON object per block, in `src/definitions/`:
 | `whole`    | `true` when a number has no fraction, `"inputs"` when that depends on the inputs |
 | `api`      | Library methods the block uses; tests check that they exist      |
 | `helpers`  | Support code the generator adds to the program once              |
+| `needs`    | Block that must run before this one in `on update`               |
 | `support`  | Where the block has an effect: `sim`, `car`, or both             |
 
 A `choice` input lists its `options`. Its `python` map gives the code for each
@@ -473,14 +474,25 @@ These call `racecar_modules`, the behaviors of the RACECAR Neo Modules app. The 
 | set safety stop to (distance) (m)                  | `statement` | `set_safety_stop` |
 | set map to (name)                                  | `statement` | `set_map`         |
 | Line Follow: speed, hue, and more settings         | `statement` | `line_follow`     |
+| Wall Follow: speed, mode, and more settings        | `statement` | `wall_follow`     |
+| Marker Follow: speed, type, ID, and more settings  | `statement` | `marker_follow`   |
+| Car Follow: speed, class, and more settings        | `statement` | `car_follow`      |
+| Instructions: steps (list), speed                  | `statement` | `instruction_follow` |
+| Manual Drive: speed, and the control of each direction | `statement` | `manual_drive` |
+| Stop                                               | `statement` | `stop`            |
 
 - A program keeps the name of its state in a shared variable, and picks the behavior with
-  `if` and `else if`. `begin Modules pass` comes first in `on update`.
+  `if` and `else if`. `begin Modules pass` comes first in `on update`, and a behavior without it is
+  a problem.
+- `Car Follow` works on the car only. An empty class follows every object, and an empty ID follows
+  the largest marker.
+- Each step of `Instructions` is a list with a time in seconds, a speed, and an angle.
 - Times and distances of a state start from 0 when the variable changes. `restart state` starts
   them again when a state goes back to itself.
 - `modules` cannot be the name of a variable in a program with these blocks.
 
-`tests/cases/valid/modules.blocks.json` switches between two lines with button A.
+`tests/cases/valid/modules.blocks.json` switches between two lines with button A, and
+`tests/cases/valid/modules_behaviors.blocks.json` goes through the other behaviors.
 
 ## Generated Program
 

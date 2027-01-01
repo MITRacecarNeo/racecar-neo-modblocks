@@ -670,3 +670,29 @@ undo, copy, collapse, save, and reopen.
 ### Conclusion
 
 Five `racecar_modules` functions have blocks. Line Follow has not run in RacecarSim or on a car.
+
+---
+
+## Modules Behavior Blocks - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves with four workers each. One test runs
+`tests/cases/valid/modules_behaviors.py` on the library against the fake simulator and presses
+button A nine times, which goes through every state.
+
+### Observations
+
+- pytest without a browser: 1042 passed, 0 failed.
+- pytest in the browser: 119 passed, 3 failed. The three tests expected no problem for a behavior
+  without `begin Modules pass`. After a change to these tests, their file passed: 10 of 10.
+- A call that the Modules app breaks into lines opens as a block, and comes back on one line.
+
+### Conclusion
+
+Every behavior except `waypoint_follow` has a block. None has run in RacecarSim or on a car.

@@ -130,8 +130,9 @@ program.update[0].inputs.speed: Enter a number from -1 to 1. [out_of_range]
 
 Codes: `bad_choice`, `bad_connection`, `bad_format`, `bad_library`, `bad_name`,
 `bad_type`, `bad_value`, `bad_version`, `duplicate_name`, `empty_slot`,
-`function_loop`, `missing_body`, `missing_input`, `out_of_range`, `reserved_name`,
-`unknown_block`, `unknown_field`, `unknown_function`, `unknown_variable`.
+`function_loop`, `missing_block`, `missing_body`, `missing_input`, `out_of_range`, `reserved_name`,
+`unknown_block`, `unknown_field`, `unknown_function`, `unknown_variable`,
+`wrong_stack`.
 
 Limits apply to literal numbers only. A variable's value is not known until the
 program runs.

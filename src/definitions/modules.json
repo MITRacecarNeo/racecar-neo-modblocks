@@ -208,8 +208,562 @@
       }
     },
     "python": "modules.line_follow({speed}, {h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area}, {angle_kp}, {angle_kd}, {speed_kp})",
+    "needs": "modules.begin",
     "api": [
       "racecar_modules.line_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.wall_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Wall Follow: speed {speed} mode {mode}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "mode": {
+        "type": "choice",
+        "options": [
+          "dynamic",
+          "static"
+        ],
+        "python": {
+          "dynamic": "\"dynamic\"",
+          "static": "\"static\""
+        },
+        "default": "dynamic",
+        "keyword": "mode"
+      },
+      "kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.5,
+        "keyword": "kp",
+        "more": true,
+        "label": "kp"
+      },
+      "kd": {
+        "type": "number",
+        "min": 0,
+        "max": 20,
+        "default": 4,
+        "keyword": "kd",
+        "more": true,
+        "label": "kd"
+      },
+      "speed_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0,
+        "keyword": "speed_kp",
+        "more": true,
+        "label": "speed kp"
+      },
+      "speed_kd": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0,
+        "keyword": "speed_kd",
+        "more": true,
+        "label": "speed kd"
+      },
+      "window": {
+        "type": "number",
+        "min": 1,
+        "max": 90,
+        "default": 10,
+        "keyword": "window",
+        "more": true,
+        "label": "window (degrees)"
+      },
+      "lookahead": {
+        "type": "number",
+        "min": 0.1,
+        "max": 12,
+        "default": 3,
+        "keyword": "lookahead",
+        "more": true,
+        "label": "lookahead (m)"
+      },
+      "look_angle": {
+        "type": "number",
+        "min": 1,
+        "max": 179,
+        "default": 55,
+        "keyword": "look_angle",
+        "more": true,
+        "label": "look angle (degrees)"
+      },
+      "width": {
+        "type": "number",
+        "min": 2,
+        "max": 180,
+        "default": 80,
+        "keyword": "width",
+        "more": true,
+        "label": "width (degrees)"
+      },
+      "side_weight": {
+        "type": "number",
+        "min": -1,
+        "max": 1,
+        "default": 0,
+        "keyword": "side_weight",
+        "more": true,
+        "label": "side weight"
+      }
+    },
+    "python": "modules.wall_follow({speed}, {mode}, {kp}, {kd}, {speed_kp}, {speed_kd}, {window}, {lookahead}, {look_angle}, {width}, {side_weight})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.wall_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.marker_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Marker Follow: speed {speed} type {marker_type} ID {marker_id}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "marker_type": {
+        "type": "choice",
+        "options": [
+          "5x5",
+          "6x6"
+        ],
+        "python": {
+          "5x5": "\"5x5\"",
+          "6x6": "\"6x6\""
+        },
+        "default": "5x5",
+        "keyword": "marker_type",
+        "always": true
+      },
+      "marker_id": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 249,
+        "default": null,
+        "keyword": "marker_id"
+      },
+      "angle_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 1,
+        "keyword": "angle_kp",
+        "more": true,
+        "label": "angle kp"
+      },
+      "angle_kd": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.1,
+        "keyword": "angle_kd",
+        "more": true,
+        "label": "angle kd"
+      },
+      "speed_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed_kp",
+        "more": true,
+        "label": "speed kp"
+      },
+      "stop_size": {
+        "type": "number",
+        "min": 0,
+        "max": 640,
+        "default": 100,
+        "keyword": "stop_size",
+        "more": true,
+        "label": "stop size (pixels)"
+      },
+      "target_hold": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.7,
+        "keyword": "target_hold",
+        "more": true,
+        "label": "target hold (s)"
+      }
+    },
+    "python": "modules.marker_follow({speed}, {marker_type}, {marker_id}, {angle_kp}, {angle_kd}, {speed_kp}, {stop_size}, {target_hold})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.marker_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.car_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Car Follow: speed {speed} class {target_class}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "target_class": {
+        "type": "text",
+        "default": null,
+        "keyword": "target_class"
+      },
+      "score_threshold": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.5,
+        "keyword": "score_threshold",
+        "more": true,
+        "label": "score threshold"
+      },
+      "max_detections": {
+        "type": "number",
+        "integer": true,
+        "min": 1,
+        "max": 100,
+        "default": 5,
+        "keyword": "max_detections",
+        "more": true,
+        "label": "max detections"
+      },
+      "angle_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 1,
+        "keyword": "angle_kp",
+        "more": true,
+        "label": "angle kp"
+      },
+      "angle_kd": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.1,
+        "keyword": "angle_kd",
+        "more": true,
+        "label": "angle kd"
+      },
+      "speed_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed_kp",
+        "more": true,
+        "label": "speed kp"
+      },
+      "stop_size": {
+        "type": "number",
+        "min": 0,
+        "max": 640,
+        "default": 215,
+        "keyword": "stop_size",
+        "more": true,
+        "label": "stop size (pixels)"
+      },
+      "target_hold": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.7,
+        "keyword": "target_hold",
+        "more": true,
+        "label": "target hold (s)"
+      }
+    },
+    "python": "modules.car_follow({speed}, {target_class}, {score_threshold}, {max_detections}, {angle_kp}, {angle_kd}, {speed_kp}, {stop_size}, {target_hold})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.car_follow"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.instruction_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Instructions: steps {steps} speed {speed}",
+    "inputs": {
+      "steps": {
+        "type": "list",
+        "default": [
+          [
+            1,
+            0.5,
+            0
+          ]
+        ]
+      },
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      }
+    },
+    "python": "modules.instruction_follow({steps}, {speed})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.instruction_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.manual_drive",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Manual Drive: speed {speed}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "forward": {
+        "type": "choice",
+        "options": [
+          "left stick up",
+          "left stick down",
+          "left stick left",
+          "left stick right",
+          "right stick up",
+          "right stick down",
+          "right stick left",
+          "right stick right",
+          "left trigger",
+          "right trigger",
+          "button A",
+          "button B",
+          "button X",
+          "button Y",
+          "left stick button",
+          "right stick button"
+        ],
+        "python": {
+          "left stick up": "\"left_stick_up\"",
+          "left stick down": "\"left_stick_down\"",
+          "left stick left": "\"left_stick_left\"",
+          "left stick right": "\"left_stick_right\"",
+          "right stick up": "\"right_stick_up\"",
+          "right stick down": "\"right_stick_down\"",
+          "right stick left": "\"right_stick_left\"",
+          "right stick right": "\"right_stick_right\"",
+          "left trigger": "\"left_trigger\"",
+          "right trigger": "\"right_trigger\"",
+          "button A": "\"A\"",
+          "button B": "\"B\"",
+          "button X": "\"X\"",
+          "button Y": "\"Y\"",
+          "left stick button": "\"left_stick_button\"",
+          "right stick button": "\"right_stick_button\""
+        },
+        "default": "left stick up",
+        "keyword": "forward",
+        "more": true,
+        "label": "forward"
+      },
+      "backward": {
+        "type": "choice",
+        "options": [
+          "left stick up",
+          "left stick down",
+          "left stick left",
+          "left stick right",
+          "right stick up",
+          "right stick down",
+          "right stick left",
+          "right stick right",
+          "left trigger",
+          "right trigger",
+          "button A",
+          "button B",
+          "button X",
+          "button Y",
+          "left stick button",
+          "right stick button"
+        ],
+        "python": {
+          "left stick up": "\"left_stick_up\"",
+          "left stick down": "\"left_stick_down\"",
+          "left stick left": "\"left_stick_left\"",
+          "left stick right": "\"left_stick_right\"",
+          "right stick up": "\"right_stick_up\"",
+          "right stick down": "\"right_stick_down\"",
+          "right stick left": "\"right_stick_left\"",
+          "right stick right": "\"right_stick_right\"",
+          "left trigger": "\"left_trigger\"",
+          "right trigger": "\"right_trigger\"",
+          "button A": "\"A\"",
+          "button B": "\"B\"",
+          "button X": "\"X\"",
+          "button Y": "\"Y\"",
+          "left stick button": "\"left_stick_button\"",
+          "right stick button": "\"right_stick_button\""
+        },
+        "default": "left stick down",
+        "keyword": "backward",
+        "more": true,
+        "label": "backward"
+      },
+      "left": {
+        "type": "choice",
+        "options": [
+          "left stick up",
+          "left stick down",
+          "left stick left",
+          "left stick right",
+          "right stick up",
+          "right stick down",
+          "right stick left",
+          "right stick right",
+          "left trigger",
+          "right trigger",
+          "button A",
+          "button B",
+          "button X",
+          "button Y",
+          "left stick button",
+          "right stick button"
+        ],
+        "python": {
+          "left stick up": "\"left_stick_up\"",
+          "left stick down": "\"left_stick_down\"",
+          "left stick left": "\"left_stick_left\"",
+          "left stick right": "\"left_stick_right\"",
+          "right stick up": "\"right_stick_up\"",
+          "right stick down": "\"right_stick_down\"",
+          "right stick left": "\"right_stick_left\"",
+          "right stick right": "\"right_stick_right\"",
+          "left trigger": "\"left_trigger\"",
+          "right trigger": "\"right_trigger\"",
+          "button A": "\"A\"",
+          "button B": "\"B\"",
+          "button X": "\"X\"",
+          "button Y": "\"Y\"",
+          "left stick button": "\"left_stick_button\"",
+          "right stick button": "\"right_stick_button\""
+        },
+        "default": "right stick left",
+        "keyword": "left",
+        "more": true,
+        "label": "left"
+      },
+      "right": {
+        "type": "choice",
+        "options": [
+          "left stick up",
+          "left stick down",
+          "left stick left",
+          "left stick right",
+          "right stick up",
+          "right stick down",
+          "right stick left",
+          "right stick right",
+          "left trigger",
+          "right trigger",
+          "button A",
+          "button B",
+          "button X",
+          "button Y",
+          "left stick button",
+          "right stick button"
+        ],
+        "python": {
+          "left stick up": "\"left_stick_up\"",
+          "left stick down": "\"left_stick_down\"",
+          "left stick left": "\"left_stick_left\"",
+          "left stick right": "\"left_stick_right\"",
+          "right stick up": "\"right_stick_up\"",
+          "right stick down": "\"right_stick_down\"",
+          "right stick left": "\"right_stick_left\"",
+          "right stick right": "\"right_stick_right\"",
+          "left trigger": "\"left_trigger\"",
+          "right trigger": "\"right_trigger\"",
+          "button A": "\"A\"",
+          "button B": "\"B\"",
+          "button X": "\"X\"",
+          "button Y": "\"Y\"",
+          "left stick button": "\"left_stick_button\"",
+          "right stick button": "\"right_stick_button\""
+        },
+        "default": "right stick right",
+        "keyword": "right",
+        "more": true,
+        "label": "right"
+      }
+    },
+    "python": "modules.manual_drive({speed}, {forward}, {backward}, {left}, {right})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.manual_drive"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.stop",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Stop",
+    "inputs": {},
+    "python": "modules.stop()",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.stop"
     ],
     "support": [
       "sim",

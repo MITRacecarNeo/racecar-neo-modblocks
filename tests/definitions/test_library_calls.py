@@ -166,6 +166,10 @@ def test_car_only_blocks_match_the_simulator() -> None:
         for function in owner.body:
             if isinstance(function, ast.FunctionDef) and "self.__warn()" in ast.unparse(function):
                 car_only.add(f"{module}.{name}.{function.name}")
+    for function in tree("racecar_modules.py").body:
+        if isinstance(function, ast.FunctionDef):
+            if "The simulator has no" in (ast.get_docstring(function) or ""):
+                car_only.add(f"racecar_modules.{function.name}")
     for block in BLOCKS:
         called = {api for api, _ in library_calls(code(block))}
         if called:

@@ -69,10 +69,15 @@ class Validator {
   private readonly functions = new Set<string>();
   /** Code at the top of the file, which can define names. */
   private python = "";
+  /** Blocks that need another one before them, and the blocks that they need, in the order they run. */
+  private readonly order: { id: string; needs?: string | undefined; path: string }[] = [];
+  private readonly needed: Set<string>;
   /** Names that support code of this program defines. */
   private readonly helpers = new Set<string>();
 
-  constructor(private readonly definitions: Definitions, private readonly allowEmpty: boolean) {}
+  constructor(private readonly definitions: Definitions, private readonly allowEmpty: boolean) {
+    this.needed = new Set([...definitions.blocks.values()].flatMap((block) => block.needs ?? []));
+  }
 
   private report(path: string, code: string, message: string): void {
     this.problems.push({ path, code, message });
@@ -158,6 +163,7 @@ class Validator {
     });
     for (const { stack } of stacks) this.checkNames(stack);
     this.checkCycles(stacks);
+    if (!this.allowEmpty && !stacks.some(({ stack }) => stack.hasCode)) this.checkOrder();
     this.checkLayout(file.layout);
   }
 
@@ -239,6 +245,7 @@ class Validator {
       this.report(path, "unknown_block", `Unknown block "${block.block}".`);
       return null;
     }
+    if (definition.needs || this.needed.has(definition.id)) this.order.push({ id: definition.id, needs: definition.needs, path });
     this.checkKeys(block, definition.bodies ? ["block", "inputs", "bodies"] : ["block", "inputs"], path);
 
     const inputs = block.inputs === undefined ? {} : block.inputs;
@@ -360,6 +367,21 @@ class Validator {
       if (!stack.sets.has(name) && !this.globals.has(name) && !this.inPython(name)) {
         this.report(path, "unknown_variable", `Set "${name}" in this stack first.`);
       }
+    }
+  }
+
+  /** Reports the first block in each stack that runs before the one it needs. Code and functions can hold that one too. */
+  private checkOrder(): void {
+    for (const id of this.needed) {
+      const places = this.order.filter((entry) => entry.id === id).map((entry) => entry.path);
+      if (this.inPython(id) || places.some((path) => path.startsWith("program.functions"))) continue;
+      const users = this.order.filter((entry) => entry.needs === id);
+      const label = (this.definitions.blocks.get(id)?.label ?? id).split(":")[0];
+      const start = users.find((entry) => entry.path.startsWith("program.start["));
+      if (start && !places.some((path) => path.startsWith("program.start["))) this.report(start.path, "wrong_stack", 'Move this block to "on update".');
+      const first = this.order.find((entry) => entry.path.startsWith("program.update[") && (entry.id === id || entry.needs === id));
+      const user = first ?? users.find((entry) => entry !== start && !entry.path.startsWith("program.start["));
+      if (user && user.id !== id) this.report(user.path, "missing_block", `Put "${label}" first in "on update".`);
     }
   }
 

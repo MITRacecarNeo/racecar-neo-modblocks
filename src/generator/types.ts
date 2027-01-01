@@ -67,6 +67,8 @@ export interface BlockDefinition {
   /** The number is always whole, or is whole when every input is. */
   whole?: true | "inputs";
   helpers?: string[];
+  /** Id of a block that runs before this one in each update. */
+  needs?: string;
   /** Library methods the block calls, as module.Class.method. */
   api?: string[];
   support: ("sim" | "car")[];

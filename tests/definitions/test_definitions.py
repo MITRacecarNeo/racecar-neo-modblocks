@@ -84,6 +84,7 @@ def test_definition(block: dict[str, Any]) -> None:
     assert set(re.findall(r"\{(\w+)\}", block["label"])) == main
     for name in set(block["inputs"]) - main:
         assert block["inputs"][name]["label"] and "keyword" in block["inputs"][name]
+    assert block.get("needs") in {None, *(other["id"] for other in BLOCKS)}
     assert set(block.get("helpers", [])) <= {helper["name"] for helper in HELPERS}
 
 
@@ -169,7 +170,7 @@ def test_choice_code_covers_every_option() -> None:
             if "python" in choice:
                 assert list(choice["python"]) == choice["options"]
             if "default" in choice and choice["type"] == "choice":
-                assert choice["default"] == choice["options"][0]
+                assert choice["default"] in choice["options"]
 
 
 @pytest.mark.parametrize(

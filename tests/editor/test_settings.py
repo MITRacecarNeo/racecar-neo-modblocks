@@ -75,7 +75,7 @@ def test_block_in_a_hidden_setting_stays_in_the_workspace(page: Page) -> None:
     assert any("Connect this block to a stack." in text for text in problems(page))
     page.keyboard.press("Control+z")
     assert "s_low=0 + 0" in python(page)
-    assert problems(page) == []
+    assert not any("Connect" in text for text in problems(page))
 
 
 def test_changed_settings_are_visible_in_an_opened_file(page: Page, tmp_path: Path) -> None:
@@ -118,3 +118,17 @@ def test_settings_by_keyboard(page: Page) -> None:
 def test_begin_starts_with_state(page: Page) -> None:
     add_below(page, "Modules", "modules.begin", block(page, "event.update"))
     assert problems(page) == ['begin Modules pass: Set "state" in this stack first.']
+
+
+def test_choices_start_with_their_default(page: Page) -> None:
+    add_below(page, "Modules", "modules.manual_drive", block(page, "event.update"))
+    assert "modules.manual_drive()\n" in python(page)
+
+
+def test_empty_setting_is_no_problem(page: Page) -> None:
+    marker = add_below(page, "Modules", "modules.marker_follow", block(page, "event.update"))
+    assert 'modules.marker_follow(marker_type="5x5")\n' in python(page)
+    assert problems(page) == ['Marker Follow: Put "begin Modules pass" first in "on update".']
+    slot = box(marker.locator(PATH))
+    drag(page, "Math", "literal.number", slot["x"] + slot["width"] - 50, slot["y"] + 8)
+    assert 'modules.marker_follow(marker_type="5x5", marker_id=0)\n' in python(page)
