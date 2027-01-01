@@ -35,6 +35,10 @@ export interface InputDefinition {
   keyword?: string;
   /** The keyword is written even when the value is the default. */
   always?: boolean;
+  /** The argument is written without its name. Only the last of these can lack always. */
+  positional?: boolean;
+  /** The text is a color such as #00a0ff. */
+  hex?: boolean;
   /** The editor shows the input after the + button of the block is pressed, with this label. */
   more?: boolean;
   label?: string;

@@ -1,7 +1,7 @@
 import { generate, ProgramError } from "../generator/generate";
 import { dedent, tabsToSpaces } from "../generator/lines";
 import { Block, BlockDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Problem, Program, Variable } from "../generator/types";
-import { isWhole, mayStayEmpty, RESERVED } from "../generator/validate";
+import { HEX_COLOR, isWhole, mayStayEmpty, RESERVED } from "../generator/validate";
 import { difference, isText, plain, Settings } from "./compare";
 import { EMPTY_SLOT, literal, stringValue } from "./literal";
 import { isHeader, KeepPython, Layout, mentions, setsOutside, splitModule, targetNames } from "./module";
@@ -383,6 +383,7 @@ class Reader {
     if (value === null) return true;
     const type = typeof value === "string" ? "text" : typeof value;
     if (input.type !== "any" && input.type !== type) return false;
+    if (input.hex && !HEX_COLOR.test(String(value))) return false;
     if (typeof value !== "number") return true;
     if (input.integer && !Number.isInteger(value)) return false;
     return value >= (input.min ?? -Infinity) && value <= (input.max ?? Infinity);

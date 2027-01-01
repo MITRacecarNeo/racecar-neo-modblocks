@@ -2,7 +2,7 @@
 
 import { inputCode } from "../generator/generate";
 import { BlockDefinition, Definitions, InputValue } from "../generator/types";
-import { difference, plain, Settings, text as textOf } from "./compare";
+import { argumentName, CallSettings, difference, plain, Settings, text as textOf } from "./compare";
 import { EMPTY_SLOT } from "./literal";
 import { Node, parsePython, PythonError } from "./syntax";
 
@@ -67,14 +67,17 @@ function parseValue(code: string): Node {
 /** Adds the optional arguments of a block's call, in the order that the block writes them. */
 function addSettings(definition: BlockDefinition, call: Node, definitions: Definitions, patterns: Patterns): void {
   const target = plain(call.children[0] as Node);
+  const names = Object.values(definition.inputs).flatMap((input) => (input.positional && input.keyword ? [input.keyword] : []));
+  const fixed = call.children.filter((part) => settingOf(part, definition) === undefined).length - 1;
   for (const part of call.children) {
     const name = settingOf(part, definition);
     const input = name === undefined ? undefined : definition.inputs[name];
     if (!target || !input?.keyword) continue;
-    const defaults = patterns.settings.get(target) ?? new Map<string, Node>();
+    const found: CallSettings = patterns.settings.get(target) ?? { defaults: new Map(), positional: names, fixed };
     // An empty slot leaves the argument out, and the library then uses None.
     const code = input.default === null ? "None" : inputCode(input.default as InputValue, input, definitions);
-    patterns.settings.set(target, defaults.set(input.keyword, parseValue(code)));
+    found.defaults.set(input.keyword, parseValue(code));
+    patterns.settings.set(target, found);
     if (input.type !== "choice") continue;
     const options = (input.options ?? []).map((option): [string, Node] => [option, parseValue(inputCode(option, input, definitions))]);
     patterns.options.set(`${definition.id} ${name}`, options);
@@ -121,14 +124,21 @@ function matchesCall(pattern: Node, code: Node, definition: BlockDefinition, slo
   const settings = pattern.children.filter((part) => settingOf(part, definition) !== undefined);
   const fixed = pattern.children.filter((part) => !settings.includes(part));
   const given = code.children.slice(fixed.length);
-  const places = given.map((part) => (part.kind === "keyword" ? settings.findIndex((setting) => setting.text === part.text) : -1));
+  const positional = Object.values(definition.inputs).flatMap((input) => (input.positional && input.keyword ? [input.keyword] : []));
+  const places = given.map((part, i) => {
+    const name = argumentName(part, i, { defaults: new Map(), positional, fixed: 0 });
+    return settings.findIndex((setting) => setting.text === name);
+  });
   if (code.children.length < fixed.length || places.includes(-1) || new Set(places).size < places.length) return false;
   // The block writes its own order, which would change the order of the calls inside.
   const sorted = places.every((place, i) => i === 0 || place > (places[i - 1] as number));
   if (!sorted && given.filter(hasCall).length > 1) return false;
   return (
     fixed.every((part, i) => matches(part, code.children[i] as Node, definition, slots)) &&
-    given.every((part, i) => matches(settings[places[i] as number] as Node, part, definition, slots))
+    given.every((part, i) => {
+      const setting = settings[places[i] as number] as Node;
+      return part.kind === "keyword" ? matches(setting, part, definition, slots) : matches(setting.children[0] as Node, part, definition, slots);
+    })
   );
 }
 

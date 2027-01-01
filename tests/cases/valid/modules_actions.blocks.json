@@ -1,0 +1,218 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.4-bot",
+  "variables": [
+    {
+      "name": "state",
+      "value": ""
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "state",
+          "value": "Hallway"
+        }
+      },
+      {
+        "block": "modules.restart"
+      },
+      {
+        "block": "drive.set_max_speed",
+        "inputs": {
+          "speed": 0.25
+        }
+      },
+      {
+        "block": "modules.set_safety_stop",
+        "inputs": {
+          "distance": 0.3
+        }
+      },
+      {
+        "block": "modules.record",
+        "inputs": {
+          "preset": "state"
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "modules.begin",
+        "inputs": {
+          "state": "state"
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "text.equals",
+            "inputs": {
+              "a": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "state"
+                }
+              },
+              "state": "is",
+              "b": "Hallway"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.wall_follow",
+              "inputs": {
+                "speed": 0.8,
+                "mode": "dynamic",
+                "kp": 0.5,
+                "kd": 4,
+                "speed_kp": 0,
+                "speed_kd": 0,
+                "window": 10,
+                "lookahead": 3,
+                "look_angle": 55,
+                "width": 80,
+                "side_weight": 0
+              }
+            },
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Walls"
+              }
+            },
+            {
+              "block": "modules.led_pattern",
+              "inputs": {
+                "pattern": "chase",
+                "color": "#ff8000",
+                "speed": 2
+              }
+            },
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "modules.distance_driven",
+                  "inputs": {
+                    "meters": 1.5
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "variables.set",
+                    "inputs": {
+                      "name": "state",
+                      "value": "Look"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "else": [
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "text.equals",
+                  "inputs": {
+                    "a": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "state"
+                      }
+                    },
+                    "state": "is",
+                    "b": "Look"
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "modules.stop"
+                  },
+                  {
+                    "block": "modules.capture_image",
+                    "inputs": {
+                      "image": "lidar",
+                      "when": "exit",
+                      "dataset": null
+                    }
+                  },
+                  {
+                    "block": "logic.if",
+                    "inputs": {
+                      "condition": {
+                        "block": "modules.time_passed",
+                        "inputs": {
+                          "seconds": 2
+                        }
+                      }
+                    },
+                    "bodies": {
+                      "do": [
+                        {
+                          "block": "variables.set",
+                          "inputs": {
+                            "name": "state",
+                            "value": "Done"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "block": "logic.if",
+                    "inputs": {
+                      "condition": {
+                        "block": "text.equals",
+                        "inputs": {
+                          "a": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "state"
+                            }
+                          },
+                          "state": "is",
+                          "b": "Done"
+                        }
+                      }
+                    },
+                    "bodies": {
+                      "do": [
+                        {
+                          "block": "modules.stop"
+                        },
+                        {
+                          "block": "modules.stop_recording"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "block": "modules.stop"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": []
+  }
+}

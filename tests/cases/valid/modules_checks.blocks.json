@@ -1,0 +1,695 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.4-bot",
+  "variables": [
+    {
+      "name": "state",
+      "value": "Look"
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "modules.restart"
+      },
+      {
+        "block": "modules.record",
+        "inputs": {
+          "preset": "state"
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "modules.begin",
+        "inputs": {
+          "state": "state"
+        }
+      },
+      {
+        "block": "modules.stop"
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.marker_seen",
+            "inputs": {
+              "marker_id": null,
+              "size": 80,
+              "marker_type": "5x5"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.marker_seen",
+            "inputs": {
+              "marker_id": 7,
+              "size": 120,
+              "marker_type": "6x6"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.object_seen",
+            "inputs": {
+              "target_class": null,
+              "size": 80,
+              "score_threshold": 0.5
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.object_seen",
+            "inputs": {
+              "target_class": "car",
+              "size": 80,
+              "score_threshold": 0.7
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.line_seen",
+            "inputs": {
+              "h_low": 0,
+              "h_high": 179,
+              "s_low": 0,
+              "s_high": 255,
+              "v_low": 0,
+              "v_high": 255,
+              "crop_top": 0.6,
+              "crop_bottom": 1,
+              "min_area": 30
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.line_seen",
+            "inputs": {
+              "h_low": 95,
+              "h_high": 179,
+              "s_low": 100,
+              "s_high": 255,
+              "v_low": 0,
+              "v_high": 255,
+              "crop_top": 0.6,
+              "crop_bottom": 1,
+              "min_area": 30
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.line_lost",
+            "inputs": {
+              "seconds": 1,
+              "h_low": null,
+              "h_high": null,
+              "s_low": null,
+              "s_high": null,
+              "v_low": null,
+              "v_high": null,
+              "crop_top": null,
+              "crop_bottom": null,
+              "min_area": null
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.line_lost",
+            "inputs": {
+              "seconds": 2,
+              "h_low": 95,
+              "h_high": null,
+              "s_low": null,
+              "s_high": null,
+              "v_low": null,
+              "v_high": null,
+              "crop_top": null,
+              "crop_bottom": null,
+              "min_area": 50
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.marker_lost",
+            "inputs": {
+              "seconds": 1,
+              "marker_id": null,
+              "marker_type": null
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.marker_lost",
+            "inputs": {
+              "seconds": 1,
+              "marker_id": 7,
+              "marker_type": "5x5"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.object_lost",
+            "inputs": {
+              "seconds": 1,
+              "target_class": null,
+              "score_threshold": null
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.object_lost",
+            "inputs": {
+              "seconds": 1,
+              "target_class": "car",
+              "score_threshold": null
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.safety_stopped",
+            "inputs": {
+              "distance": 0.8
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.path_clear",
+            "inputs": {
+              "distance": 1,
+              "seconds": 1
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.time_passed",
+            "inputs": {
+              "seconds": 3
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.distance_driven",
+            "inputs": {
+              "meters": 1
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.turned",
+            "inputs": {
+              "degrees": 90,
+              "direction": "either"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.turned",
+            "inputs": {
+              "degrees": 45,
+              "direction": "left"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.button_pressed",
+            "inputs": {
+              "button": "A"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.car_stuck",
+            "inputs": {
+              "seconds": 1
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.steps_finished"
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.waypoints_finished"
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.waypoint_unreachable"
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.at_waypoint",
+            "inputs": {
+              "x": 0,
+              "y": 0,
+              "radius": 0.5,
+              "heading": null,
+              "tolerance": 30
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.at_waypoint",
+            "inputs": {
+              "x": 1,
+              "y": 2.5,
+              "radius": 1,
+              "heading": 90,
+              "tolerance": 20
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.localization_lost",
+            "inputs": {
+              "seconds": 3
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "modules.localization_found"
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.show_text",
+              "inputs": {
+                "text": "Yes"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "block": "modules.led_pattern",
+        "inputs": {
+          "pattern": "solid",
+          "color": "#00a0ff",
+          "speed": 1
+        }
+      },
+      {
+        "block": "modules.led_pattern",
+        "inputs": {
+          "pattern": "rainbow",
+          "color": "#00a0ff",
+          "speed": 1
+        }
+      },
+      {
+        "block": "modules.led_pattern",
+        "inputs": {
+          "pattern": "blink",
+          "color": "#ff0000",
+          "speed": 2
+        }
+      },
+      {
+        "block": "modules.capture_image",
+        "inputs": {
+          "image": "color",
+          "when": "enter",
+          "dataset": null
+        }
+      },
+      {
+        "block": "modules.capture_image",
+        "inputs": {
+          "image": "depth",
+          "when": "exit",
+          "dataset": "hall"
+        }
+      },
+      {
+        "block": "modules.stop_recording"
+      }
+    ],
+    "functions": []
+  }
+}

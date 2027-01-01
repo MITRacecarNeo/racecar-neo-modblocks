@@ -44,15 +44,16 @@ class SettingsChange extends Blockly.Events.BlockChange {
   }
 }
 
-/** Gives each setting its default. A block in a setting goes beside this block. */
+/** Gives each setting its default. A block in a setting goes beside this block; a plain value is deleted. */
 function resetSettings(block: SettingsBlock): void {
   for (const [name, input] of settingsOf(block)) {
     if (block.getField(name)) {
-      block.setFieldValue(String(input.default), name);
+      block.setFieldValue(String(input.default ?? ""), name);
       continue;
     }
     const child = block.getInputTargetBlock(name) as Blockly.BlockSvg | null;
-    if (child && !child.isShadow()) {
+    if (child && !child.isShadow() && child.type.startsWith("literal.")) child.dispose(false);
+    else if (child && !child.isShadow()) {
       child.unplug();
       child.moveBy(block.width, 0);
     }

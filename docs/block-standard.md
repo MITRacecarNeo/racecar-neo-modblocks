@@ -117,6 +117,11 @@ nothing for 1000:
 "range": {"type": "number", "default": 1000, "keyword": "max_range"}
 ```
 
+With `positional`, the argument is written without its name, before those with names. All of these
+except the last one need `always`. A call that gives them by name also becomes the block.
+
+A `text` input with `hex` takes a color such as `#00a0ff`.
+
 With `null` as its default, such an input may stay empty. The argument is then left out.
 
 An input with `more` is not in the block's label. It has a `label` of its own, and the editor
@@ -266,7 +271,7 @@ and the reason:
 | `Drive.get_max_speed`            | No block yet; a program can keep the value in a variable               |
 | `Nav.follow`                     | No block yet; the go to blocks drive to one point                      |
 | `Nav.get_waypoint`               | No block yet; belongs to follow                                        |
-| Other functions of `racecar_modules` | No block yet                                                       |
+| `racecar_modules.waypoint_follow` | No block yet                                                          |
 | `racecar_behaviors`              | Calculations for racecar_modules                                       |
 
 ## Operation Blocks
@@ -480,11 +485,38 @@ These call `racecar_modules`, the behaviors of the RACECAR Neo Modules app. The 
 | Instructions: steps (list), speed                  | `statement` | `instruction_follow` |
 | Manual Drive: speed, and the control of each direction | `statement` | `manual_drive` |
 | Stop                                               | `statement` | `stop`            |
+| On AR Marker Detect: type, ID, size (pixels) | `value` | `marker_seen` |
+| On Object Detect: class, size (pixels), and more settings | `value` | `object_seen` |
+| On Line Detect: hue, and more settings | `value` | `line_seen` |
+| On Line Loss: time (s), and more settings | `value` | `line_lost` |
+| On AR Marker Loss: time (s), and more settings | `value` | `marker_lost` |
+| On Object Loss: time (s), and more settings | `value` | `object_lost` |
+| On Obstacle Detect: distance (m) | `value` | `safety_stopped` |
+| On Path Clear: distance (m), time (s) | `value` | `path_clear` |
+| On Time Elapsed: time (s) | `value` | `time_passed` |
+| On Distance Driven: distance (m) | `value` | `distance_driven` |
+| On Turn Angle: angle (degrees), direction | `value` | `turned` |
+| On Button Press: button | `value` | `button_pressed` |
+| On Car Stuck: time (s) | `value` | `car_stuck` |
+| On Finish: Instructions | `value` | `steps_finished` |
+| On Finish: Waypoint Follow | `value` | `waypoints_finished` |
+| On Waypoint Unreachable | `value` | `waypoint_unreachable` |
+| On Waypoint Reached: x, y (m), and more settings | `value` | `at_waypoint` |
+| On Localization Loss: time (s) | `value` | `localization_lost` |
+| On Localization Found | `value` | `localization_found` |
+| Dot Matrix: text | `statement` | `show_text` |
+| LED Strip: pattern, color, and speed | `statement` | `led_pattern` |
+| Capture Image: image, when, and dataset | `statement` | `capture_image` |
+| Record Data: preset | `statement` | `record` |
+| Stop Recording | `statement` | `stop_recording` |
 
 - A program keeps the name of its state in a shared variable, and picks the behavior with
   `if` and `else if`. `begin Modules pass` comes first in `on update`, and a behavior without it is
   a problem.
-- `Car Follow` works on the car only. An empty class follows every object, and an empty ID follows
+- The checks return true or false, for an `if`. The loss checks watch the target of the running
+  behavior until a setting behind **+** is filled.
+- `Car Follow` and the blocks for objects, waypoints, localization, images, and recordings work on
+  the car only. An empty class follows every object, and an empty ID follows
   the largest marker.
 - Each step of `Instructions` is a list with a time in seconds, a speed, and an angle.
 - Times and distances of a state start from 0 when the variable changes. `restart state` starts

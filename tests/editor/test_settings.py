@@ -132,3 +132,18 @@ def test_empty_setting_is_no_problem(page: Page) -> None:
     slot = box(marker.locator(PATH))
     drag(page, "Math", "literal.number", slot["x"] + slot["width"] - 50, slot["y"] + 8)
     assert 'modules.marker_follow(marker_type="5x5", marker_id=0)\n' in python(page)
+
+
+def test_empty_choice_and_value_behind_the_button(page: Page) -> None:
+    kind = "modules.marker_lost"
+    add_below(page, "Logic", "logic.if", block(page, "event.update"))
+    slot = box(block(page, "logic.if").locator(PATH))
+    drag(page, "Modules", kind, slot["x"] + 50, slot["y"] + 6)
+    assert "if modules.marker_lost(1):\n" in python(page)
+    block(page, kind).locator('> [aria-label="More settings"]').click()
+    assert "if modules.marker_lost(1):\n" in python(page)
+    block(page, kind).locator("> .blocklyDropdownField").click()
+    page.get_by_role("option", name="6x6").click()
+    assert 'if modules.marker_lost(1, marker_type="6x6"):\n' in python(page)
+    block(page, kind).locator('> [aria-label="Fewer settings"]').click()
+    assert "if modules.marker_lost(1):\n" in python(page)

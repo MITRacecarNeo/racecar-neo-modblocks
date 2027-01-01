@@ -166,6 +166,20 @@ def test_car_only_blocks_match_the_simulator() -> None:
         for function in owner.body:
             if isinstance(function, ast.FunctionDef) and "self.__warn()" in ast.unparse(function):
                 car_only.add(f"{module}.{name}.{function.name}")
+    car_only |= {
+        f"racecar_modules.{name}"
+        for name in (
+            "at_waypoint",
+            "capture_image",
+            "localization_found",
+            "localization_lost",
+            "object_lost",
+            "record",
+            "stop_recording",
+            "waypoint_unreachable",
+            "waypoints_finished",
+        )
+    }
     for function in tree("racecar_modules.py").body:
         if isinstance(function, ast.FunctionDef):
             if "The simulator has no" in (ast.get_docstring(function) or ""):

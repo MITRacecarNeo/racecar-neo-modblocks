@@ -10,6 +10,7 @@ from modblocks import CASES
 PROGRAM = CASES / "valid" / "lab_d.py"
 # Longer than the longest obstacle, Maze.
 FRAMES = 3400
+MODULES = sorted(path.stem for path in (CASES / "valid").glob("modules*.py"))
 
 
 @pytest.mark.parametrize("button", [Button.A, Button.B, Button.X, Button.Y], ids=lambda b: b.name)
@@ -30,7 +31,7 @@ def test_same_commands_as_fake_car(button: Button) -> None:
     assert "Error" not in output
 
 
-@pytest.mark.parametrize("name", ["modules", "modules_behaviors"])
+@pytest.mark.parametrize("name", MODULES)
 def test_modules_program_runs(name: str) -> None:
     with FakeSimulator(CASES / "valid" / f"{name}.py") as simulator:
         for _ in range(9):

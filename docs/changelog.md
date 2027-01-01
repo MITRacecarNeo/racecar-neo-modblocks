@@ -11,11 +11,12 @@ All notable changes to this project. Format: Keep a Changelog
   the converter, works without internet, and is described in `docs/integration.md`.
 - Link from each line of Python to the block that wrote it.
 - Modules category with blocks for `racecar_modules`: `begin`, `restart`, `set_safety_stop`,
-  `set_map`, and the behaviors except `waypoint_follow`. Programs get `import racecar_modules as modules` when they need it,
+  `set_map`, the behaviors except `waypoint_follow`, 19 checks, and 5 actions. Programs get `import racecar_modules as modules` when they need it,
   and Python files with this import open as blocks.
 - **+** button on blocks with many settings. Definition fields `more` and `label` mark these
   settings.
 - Problem for a behavior without `begin Modules pass` before it. Definition field `needs`.
+- Definition fields `positional` and `hex`.
 - Optional arguments that may stay empty: `null` as the default of an input with `keyword`.
 
 ### Changed

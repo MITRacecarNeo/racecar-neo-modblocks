@@ -150,3 +150,62 @@ def test_long_calls_of_the_app_become_blocks(tmp_path: Path) -> None:
     assert "python." not in saved
     _, again, _ = run(json.loads(saved), tmp_path / "long.blocks.json")
     assert ast.dump(ast.parse(again)) == ast.dump(ast.parse(text))
+
+
+@pytest.mark.parametrize(
+    ("line", "written"),
+    [
+        ("modules.time_passed()", "modules.time_passed(3)"),
+        ("modules.time_passed(seconds=2)", "modules.time_passed(2)"),
+        ("modules.path_clear(seconds=2)", "modules.path_clear(1, 2)"),
+        ("modules.path_clear(seconds=2, distance=3)", "modules.path_clear(3, 2)"),
+        ('modules.turned(90, "either")', "modules.turned(90)"),
+        ('modules.turned(45, direction="left")', 'modules.turned(45, "left")'),
+        ("modules.line_lost(2, h_low=None)", "modules.line_lost(2)"),
+        ('modules.led_pattern("solid", "#00a0ff")', 'modules.led_pattern("solid")'),
+        ('modules.led_pattern("blink", speed=2)', 'modules.led_pattern("blink", speed=2)'),
+    ],
+)
+def test_other_ways_to_give_an_argument(line: str, written: str, tmp_path: Path) -> None:
+    # A check is a value, and an action is a statement.
+    place = "{}" if "led_pattern" in line else "print({})"
+    text = FRAME.replace("modules.line_follow(speed=0.6, h_low=95)", place.format(line))
+    _, saved, notes = run(text, tmp_path / "other.py")
+    assert notes == ""
+    _, again, _ = run(json.loads(saved), tmp_path / "other.blocks.json")
+    assert f"        {place.format(written)}\n" in again
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "modules.time_passed(1, 2)",
+        "modules.time_passed(1, seconds=2)",
+        "modules.time_passed(*values)",
+        'modules.turned(90, "up")',
+        'modules.marker_seen("7")',
+        'modules.led_pattern("solid", "red")',
+    ],
+)
+def test_other_arguments_stay_code(line: str, tmp_path: Path) -> None:
+    text = FRAME.replace("modules.line_follow(speed=0.6, h_low=95)", f"print({line})")
+    _, saved, _ = run(text, tmp_path / "other.py")
+    assert "python." in saved
+    _, again, _ = run(json.loads(saved), tmp_path / "other.blocks.json")
+    assert line in again
+
+
+def test_led_color_is_checked(tmp_path: Path) -> None:
+    led = {
+        "block": "modules.led_pattern",
+        "inputs": {"pattern": "blink", "color": "red", "speed": 1},
+    }
+    _, _, notes = run(minimal(BEGIN, led, **STATE), tmp_path / "led.blocks.json")
+    assert "Enter a color such as #00a0ff. [bad_value]" in notes
+
+
+def test_check_cannot_be_a_starting_value(tmp_path: Path) -> None:
+    check = {"block": "modules.localization_found"}
+    variables = [*STATE["variables"], {"name": "ready", "value": check}]
+    _, _, notes = run(minimal(BEGIN, variables=variables), tmp_path / "value.blocks.json")
+    assert "A starting value cannot use this block." in notes

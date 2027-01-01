@@ -55,6 +55,8 @@ export function mayStayEmpty(input: InputDefinition): boolean {
   return input.keyword !== undefined && input.default === null;
 }
 
+export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
 interface Stack {
   path: string;
   sets: Set<string>;
@@ -321,7 +323,7 @@ class Validator {
       const definition = this.checkBlock(value, path, stack);
       if (!definition) return;
       // The generator writes support functions below the variables.
-      if (path.startsWith("variables") && definition.helpers) {
+      if (path.startsWith("variables") && (definition.helpers || definition.needs)) {
         this.report(path, "bad_value", "A starting value cannot use this block.");
       }
       const fits = input.type === "any" || definition.returns === "any" || definition.returns === input.type;
@@ -347,7 +349,10 @@ class Validator {
       return;
     }
     if (typeof value === "boolean" && accepts("boolean")) return;
-    if (typeof value === "string" && accepts("text")) return;
+    if (typeof value === "string" && accepts("text")) {
+      if (input.hex && !HEX_COLOR.test(value)) this.report(path, "bad_value", "Enter a color such as #00a0ff.");
+      return;
+    }
     if (Array.isArray(value) && input.type === "color") {
       const valid = value.length === 3 && value.every((part) => Number.isInteger(part) && part >= 0 && part <= 255);
       if (!valid) this.report(path, "bad_value", "A color has three whole numbers from 0 to 255.");

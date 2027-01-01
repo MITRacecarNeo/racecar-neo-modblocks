@@ -181,7 +181,7 @@ class Generator {
         continue;
       }
       const code = this.input(value, input);
-      values[name] = input.keyword ? `${input.keyword}=${code}` : code;
+      values[name] = input.keyword && !input.positional ? `${input.keyword}=${code}` : code;
     }
     return { definition, python, values };
   }

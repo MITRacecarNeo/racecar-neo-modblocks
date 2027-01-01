@@ -769,5 +769,959 @@
       "sim",
       "car"
     ]
+  },
+  {
+    "id": "modules.marker_seen",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On AR Marker Detect: type {marker_type} ID {marker_id} size {size} (pixels)",
+    "inputs": {
+      "marker_id": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 249,
+        "default": null,
+        "keyword": "marker_id"
+      },
+      "size": {
+        "type": "number",
+        "min": 0,
+        "max": 640,
+        "default": 80,
+        "keyword": "size"
+      },
+      "marker_type": {
+        "type": "choice",
+        "options": [
+          "5x5",
+          "6x6"
+        ],
+        "python": {
+          "5x5": "\"5x5\"",
+          "6x6": "\"6x6\""
+        },
+        "default": "5x5",
+        "keyword": "marker_type",
+        "always": true
+      }
+    },
+    "python": "modules.marker_seen({marker_id}, {size}, {marker_type})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.marker_seen"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.object_seen",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Object Detect: class {target_class} size {size} (pixels)",
+    "inputs": {
+      "target_class": {
+        "type": "text",
+        "default": null,
+        "keyword": "target_class"
+      },
+      "size": {
+        "type": "number",
+        "min": 0,
+        "max": 640,
+        "default": 80,
+        "keyword": "size"
+      },
+      "score_threshold": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.5,
+        "keyword": "score_threshold",
+        "more": true,
+        "label": "score threshold"
+      }
+    },
+    "python": "modules.object_seen({target_class}, {size}, {score_threshold})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.object_seen"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.line_seen",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Line Detect: hue {h_low} to {h_high}",
+    "inputs": {
+      "h_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": 0,
+        "keyword": "h_low"
+      },
+      "h_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": 179,
+        "keyword": "h_high"
+      },
+      "s_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "keyword": "s_low",
+        "more": true,
+        "label": "saturation low"
+      },
+      "s_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 255,
+        "keyword": "s_high",
+        "more": true,
+        "label": "saturation high"
+      },
+      "v_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "keyword": "v_low",
+        "more": true,
+        "label": "value low"
+      },
+      "v_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 255,
+        "keyword": "v_high",
+        "more": true,
+        "label": "value high"
+      },
+      "crop_top": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.6,
+        "keyword": "crop_top",
+        "more": true,
+        "label": "crop top"
+      },
+      "crop_bottom": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "crop_bottom",
+        "more": true,
+        "label": "crop bottom"
+      },
+      "min_area": {
+        "type": "number",
+        "integer": true,
+        "min": 1,
+        "max": 100000,
+        "default": 30,
+        "keyword": "min_area",
+        "more": true,
+        "label": "min area"
+      }
+    },
+    "python": "modules.line_seen({h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.line_seen"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.line_lost",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Line Loss: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      },
+      "h_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": null,
+        "keyword": "h_low",
+        "more": true,
+        "label": "hue low"
+      },
+      "h_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": null,
+        "keyword": "h_high",
+        "more": true,
+        "label": "hue high"
+      },
+      "s_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": null,
+        "keyword": "s_low",
+        "more": true,
+        "label": "saturation low"
+      },
+      "s_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": null,
+        "keyword": "s_high",
+        "more": true,
+        "label": "saturation high"
+      },
+      "v_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": null,
+        "keyword": "v_low",
+        "more": true,
+        "label": "value low"
+      },
+      "v_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": null,
+        "keyword": "v_high",
+        "more": true,
+        "label": "value high"
+      },
+      "crop_top": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": null,
+        "keyword": "crop_top",
+        "more": true,
+        "label": "crop top"
+      },
+      "crop_bottom": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": null,
+        "keyword": "crop_bottom",
+        "more": true,
+        "label": "crop bottom"
+      },
+      "min_area": {
+        "type": "number",
+        "integer": true,
+        "min": 1,
+        "max": 100000,
+        "default": null,
+        "keyword": "min_area",
+        "more": true,
+        "label": "min area"
+      }
+    },
+    "python": "modules.line_lost({seconds}, {h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.line_lost"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.marker_lost",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On AR Marker Loss: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      },
+      "marker_id": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 249,
+        "default": null,
+        "keyword": "marker_id",
+        "more": true,
+        "label": "ID"
+      },
+      "marker_type": {
+        "type": "choice",
+        "options": [
+          "5x5",
+          "6x6"
+        ],
+        "python": {
+          "5x5": "\"5x5\"",
+          "6x6": "\"6x6\""
+        },
+        "default": null,
+        "keyword": "marker_type",
+        "more": true,
+        "label": "type"
+      }
+    },
+    "python": "modules.marker_lost({seconds}, {marker_id}, {marker_type})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.marker_lost"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.object_lost",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Object Loss: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      },
+      "target_class": {
+        "type": "text",
+        "default": null,
+        "keyword": "target_class",
+        "more": true,
+        "label": "class"
+      },
+      "score_threshold": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": null,
+        "keyword": "score_threshold",
+        "more": true,
+        "label": "score threshold"
+      }
+    },
+    "python": "modules.object_lost({seconds}, {target_class}, {score_threshold})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.object_lost"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.safety_stopped",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Obstacle Detect: {distance} (m)",
+    "inputs": {
+      "distance": {
+        "type": "number",
+        "min": 0.05,
+        "max": 10,
+        "default": 0.8,
+        "keyword": "distance",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.safety_stopped({distance})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.safety_stopped"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.path_clear",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Path Clear: {distance} (m) for {seconds} (s)",
+    "inputs": {
+      "distance": {
+        "type": "number",
+        "min": 0.05,
+        "max": 10,
+        "default": 1,
+        "keyword": "distance",
+        "always": true,
+        "positional": true
+      },
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.path_clear({distance}, {seconds})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.path_clear"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.time_passed",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Time Elapsed: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 3,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.time_passed({seconds})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.time_passed"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.distance_driven",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Distance Driven: {meters} (m)",
+    "inputs": {
+      "meters": {
+        "type": "number",
+        "min": 0.01,
+        "max": 1000,
+        "default": 1,
+        "keyword": "meters",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.distance_driven({meters})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.distance_driven"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.turned",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Turn Angle: {degrees} (degrees) direction {direction}",
+    "inputs": {
+      "degrees": {
+        "type": "number",
+        "min": 1,
+        "max": 3600,
+        "default": 90,
+        "keyword": "degrees",
+        "always": true,
+        "positional": true
+      },
+      "direction": {
+        "type": "choice",
+        "options": [
+          "either",
+          "left",
+          "right"
+        ],
+        "python": {
+          "either": "\"either\"",
+          "left": "\"left\"",
+          "right": "\"right\""
+        },
+        "default": "either",
+        "keyword": "direction",
+        "positional": true
+      }
+    },
+    "python": "modules.turned({degrees}, {direction})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.turned"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.button_pressed",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Button Press: {button}",
+    "inputs": {
+      "button": {
+        "type": "choice",
+        "options": [
+          "A",
+          "B",
+          "X",
+          "Y"
+        ],
+        "python": {
+          "A": "\"A\"",
+          "B": "\"B\"",
+          "X": "\"X\"",
+          "Y": "\"Y\""
+        },
+        "default": "A",
+        "keyword": "button",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.button_pressed({button})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.button_pressed"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.car_stuck",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Car Stuck: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.car_stuck({seconds})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.car_stuck"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.steps_finished",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Finish: Instructions",
+    "inputs": {},
+    "python": "modules.steps_finished()",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.steps_finished"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.waypoints_finished",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Finish: Waypoint Follow",
+    "inputs": {},
+    "python": "modules.waypoints_finished()",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.waypoints_finished"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.waypoint_unreachable",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Waypoint Unreachable",
+    "inputs": {},
+    "python": "modules.waypoint_unreachable()",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.waypoint_unreachable"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.at_waypoint",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Waypoint Reached: x {x} y {y} (m)",
+    "inputs": {
+      "x": {
+        "type": "number",
+        "min": -10000,
+        "max": 10000,
+        "unit": "m",
+        "default": 0
+      },
+      "y": {
+        "type": "number",
+        "min": -10000,
+        "max": 10000,
+        "unit": "m",
+        "default": 0
+      },
+      "radius": {
+        "type": "number",
+        "min": 0.1,
+        "max": 5,
+        "default": 0.5,
+        "keyword": "radius",
+        "more": true,
+        "label": "radius (m)"
+      },
+      "heading": {
+        "type": "number",
+        "min": 0,
+        "max": 360,
+        "default": null,
+        "keyword": "heading",
+        "more": true,
+        "label": "heading (degrees)"
+      },
+      "tolerance": {
+        "type": "number",
+        "min": 1,
+        "max": 180,
+        "default": 30,
+        "keyword": "tolerance",
+        "more": true,
+        "label": "heading tolerance (degrees)"
+      }
+    },
+    "python": "modules.at_waypoint({x}, {y}, {radius}, {heading}, {tolerance})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.at_waypoint"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.localization_lost",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Localization Loss: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 3,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.localization_lost({seconds})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.localization_lost"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.localization_found",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Localization Found",
+    "inputs": {},
+    "python": "modules.localization_found()",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.localization_found"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.show_text",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "Dot Matrix: {text}",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "default": "text"
+      }
+    },
+    "python": "modules.show_text({text})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.show_text"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.led_pattern",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "LED Strip: {pattern} color {color}",
+    "inputs": {
+      "pattern": {
+        "type": "choice",
+        "options": [
+          "solid",
+          "blink",
+          "breathe",
+          "chase",
+          "rainbow"
+        ],
+        "python": {
+          "solid": "\"solid\"",
+          "blink": "\"blink\"",
+          "breathe": "\"breathe\"",
+          "chase": "\"chase\"",
+          "rainbow": "\"rainbow\""
+        },
+        "default": "solid",
+        "keyword": "pattern",
+        "always": true,
+        "positional": true
+      },
+      "color": {
+        "type": "text",
+        "hex": true,
+        "default": "#00a0ff",
+        "keyword": "color",
+        "positional": true
+      },
+      "speed": {
+        "type": "number",
+        "min": 0.1,
+        "max": 3,
+        "default": 1,
+        "keyword": "speed",
+        "more": true,
+        "label": "speed (Hz)"
+      }
+    },
+    "python": "modules.led_pattern({pattern}, {color}, {speed})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.led_pattern"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.capture_image",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "Capture Image: {image} when {when}",
+    "inputs": {
+      "image": {
+        "type": "choice",
+        "options": [
+          "color",
+          "depth",
+          "lidar"
+        ],
+        "python": {
+          "color": "\"color\"",
+          "depth": "\"depth\"",
+          "lidar": "\"lidar\""
+        },
+        "default": "color",
+        "keyword": "image",
+        "always": true,
+        "positional": true
+      },
+      "when": {
+        "type": "choice",
+        "options": [
+          "enter",
+          "exit"
+        ],
+        "python": {
+          "enter": "\"enter\"",
+          "exit": "\"exit\""
+        },
+        "default": "enter",
+        "keyword": "when"
+      },
+      "dataset": {
+        "type": "text",
+        "default": null,
+        "keyword": "dataset",
+        "more": true,
+        "label": "dataset"
+      }
+    },
+    "python": "modules.capture_image({image}, {when}, {dataset})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.capture_image"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.record",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "Record Data: {preset}",
+    "inputs": {
+      "preset": {
+        "type": "text",
+        "default": "state"
+      }
+    },
+    "python": "modules.record({preset})",
+    "api": [
+      "racecar_modules.record"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.stop_recording",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "Stop Recording",
+    "inputs": {},
+    "python": "modules.stop_recording()",
+    "api": [
+      "racecar_modules.stop_recording"
+    ],
+    "support": [
+      "car"
+    ]
   }
 ]

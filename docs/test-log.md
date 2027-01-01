@@ -696,3 +696,31 @@ button A nine times, which goes through every state.
 ### Conclusion
 
 Every behavior except `waypoint_follow` has a block. None has run in RacecarSim or on a car.
+
+---
+
+## Modules Check and Action Blocks - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves with four workers each. The five Modules cases run on
+the library against the fake simulator.
+
+### Observations
+
+- pytest in the browser: 132 passed, 0 failed.
+- pytest without a browser: 1181 passed, 4 failed. The four failures were in tests: a wrong index,
+  an action used as a value in two samples, and a gamepad test that read the input of a Modules
+  check. After changes to these tests, their folders passed: 1016 of 1016.
+- The Stop and Go and Actions programs open with no code block. Their Python differs only in empty
+  lines.
+
+### Conclusion
+
+Every function of `racecar_modules` except `waypoint_follow` has a block. The car-only blocks have
+not run on a car.
