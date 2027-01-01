@@ -80,7 +80,10 @@ def test_definition(block: dict[str, Any]) -> None:
     templates = [block["python"]] if "python" in block else [b["python"] for b in block["bodies"]]
     used = set(re.findall(r"\{(\w+)\}", " ".join(templates)))
     assert used == set(block["inputs"])
-    assert set(re.findall(r"\{(\w+)\}", block["label"])) == set(block["inputs"])
+    main = {name for name, slot in block["inputs"].items() if not slot.get("more")}
+    assert set(re.findall(r"\{(\w+)\}", block["label"])) == main
+    for name in set(block["inputs"]) - main:
+        assert block["inputs"][name]["label"] and "keyword" in block["inputs"][name]
     assert set(block.get("helpers", [])) <= {helper["name"] for helper in HELPERS}
 
 
@@ -105,7 +108,7 @@ def public_functions(module: str) -> set[str]:
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
     functions = {f"{module}.{name}" for name in names if name[0] != "_"}
     for node in tree.body:
-        if isinstance(node, ast.ClassDef):
+        if isinstance(node, ast.ClassDef) and node.name[0] != "_":
             methods = [n.name for n in node.body if isinstance(n, ast.FunctionDef)]
             functions |= {f"{module}.{node.name}.{name}" for name in methods if name[0] != "_"}
     return functions

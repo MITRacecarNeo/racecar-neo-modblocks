@@ -47,7 +47,7 @@ def follow(**changed: Any) -> dict[str, Any]:
 
 
 def seen(**changed: Any) -> dict[str, Any]:
-    return {"block": "test.seen", "inputs": {"marker": 0, "distance": 100, **changed}}
+    return {"block": "test.seen", "inputs": {"marker": None, "distance": 100, **changed}}
 
 
 def source(line: str) -> str:
@@ -67,6 +67,7 @@ LINES: list[tuple[dict[str, Any], str]] = [
     ),
     (follow(until=seen()), "robot.follow(size=6, until=robot.seen())"),
     (follow(until=seen(distance=50)), "robot.follow(size=6, until=robot.seen(distance=50))"),
+    (follow(until=seen(marker=0)), "robot.follow(size=6, until=robot.seen(marker_id=0))"),
     (follow(speed=None, mode=None), "robot.follow(size=6, speed=_____, mode=_____)"),
 ]
 
@@ -144,7 +145,7 @@ def test_settings_match_library(block: dict[str, Any]) -> None:
         if "keyword" not in slot:
             assert "always" not in slot
             continue
-        assert "default" in slot and slot["default"] is not None
+        assert "default" in slot
         assert f"{{{name}}}" in block["python"]
         if defaults:
             code = slot.get("python", {}).get(slot["default"]) if "python" in slot else None
@@ -152,3 +153,10 @@ def test_settings_match_library(block: dict[str, Any]) -> None:
             assert ast.literal_eval(defaults[slot["keyword"]]) == (
                 ast.literal_eval(code) if code else value
             )
+
+
+def test_none_is_an_empty_setting() -> None:
+    lines = ["robot.follow(size=6, until=robot.seen(marker_id=None, distance=50))"]
+    base = source("pass")
+    texts = [base.replace("    pass\n\n\nif", f"    {line}\n\n\nif") for line in lines]
+    assert convert_all(texts) == [program(follow(until=seen(distance=50)))]

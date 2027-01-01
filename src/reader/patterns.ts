@@ -72,7 +72,9 @@ function addSettings(definition: BlockDefinition, call: Node, definitions: Defin
     const input = name === undefined ? undefined : definition.inputs[name];
     if (!target || !input?.keyword) continue;
     const defaults = patterns.settings.get(target) ?? new Map<string, Node>();
-    patterns.settings.set(target, defaults.set(input.keyword, parseValue(inputCode(input.default as InputValue, input, definitions))));
+    // An empty slot leaves the argument out, and the library then uses None.
+    const code = input.default === null ? "None" : inputCode(input.default as InputValue, input, definitions);
+    patterns.settings.set(target, defaults.set(input.keyword, parseValue(code)));
     if (input.type !== "choice") continue;
     const options = (input.options ?? []).map((option): [string, Node] => [option, parseValue(inputCode(option, input, definitions))]);
     patterns.options.set(`${definition.id} ${name}`, options);

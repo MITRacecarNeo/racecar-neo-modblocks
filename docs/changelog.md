@@ -10,6 +10,12 @@ All notable changes to this project. Format: Keep a Changelog
 - Editor bundle for host apps: `npm run build:bundle`. It holds the editor, a read-only view, and
   the converter, works without internet, and is described in `docs/integration.md`.
 - Link from each line of Python to the block that wrote it.
+- Modules category with blocks for `racecar_modules`: `begin`, `restart`, `set_safety_stop`,
+  `set_map`, and `line_follow`. Programs get `import racecar_modules as modules` when they need it,
+  and Python files with this import open as blocks.
+- **+** button on blocks with many settings. Definition fields `more` and `label` mark these
+  settings.
+- Optional arguments that may stay empty: `null` as the default of an input with `keyword`.
 
 ### Changed
 

@@ -8,12 +8,14 @@ import { CATEGORIES, DEFINITIONS } from "./definitions";
 
 function entry(definition: BlockDefinition, showOptional: boolean, branches = 0): object {
   const inputs: Record<string, object> = {};
+  const fields: Record<string, string> = {};
   for (const [name, input] of Object.entries(definition.inputs)) {
+    if (input.type === "variable" && typeof input.default === "string") fields[name] = input.default;
     const shadow = isField(input) ? undefined : defaultShadow(input);
     if (shadow) inputs[name] = { shadow };
     else if (Array.isArray(input.default)) inputs[name] = { block: listState(input.default as InputValue[]) };
   }
-  return { kind: "block", type: blockType(definition.id, showOptional), inputs, ...(branches > 0 ? { extraState: { branches } } : {}) };
+  return { kind: "block", type: blockType(definition.id, showOptional), fields, inputs, ...(branches > 0 ? { extraState: { branches } } : {}) };
 }
 
 /** Blocks without a definition, at the top of their category. */

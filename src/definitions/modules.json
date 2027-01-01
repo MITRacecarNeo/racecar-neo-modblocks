@@ -1,0 +1,219 @@
+[
+  {
+    "id": "modules.begin",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Program",
+    "label": "begin Modules pass: state {state}",
+    "inputs": {
+      "state": {
+        "type": "variable",
+        "default": "state"
+      }
+    },
+    "python": "modules.begin(rc, {state})",
+    "api": [
+      "racecar_modules.begin"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.restart",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Program",
+    "label": "restart state",
+    "inputs": {},
+    "python": "modules.restart()",
+    "api": [
+      "racecar_modules.restart"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.set_safety_stop",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Program",
+    "label": "set safety stop to {distance} (m)",
+    "inputs": {
+      "distance": {
+        "type": "number",
+        "min": 0,
+        "max": 5,
+        "unit": "m",
+        "default": 0
+      }
+    },
+    "python": "modules.set_safety_stop({distance})",
+    "api": [
+      "racecar_modules.set_safety_stop"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.set_map",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Program",
+    "label": "set map to {name}",
+    "inputs": {
+      "name": {
+        "type": "text",
+        "default": "map"
+      }
+    },
+    "python": "modules.set_map({name})",
+    "api": [
+      "racecar_modules.set_map"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.line_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Line Follow: speed {speed} hue {h_low} to {h_high}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "h_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": 0,
+        "keyword": "h_low"
+      },
+      "h_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": 179,
+        "keyword": "h_high"
+      },
+      "s_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "keyword": "s_low",
+        "more": true,
+        "label": "saturation low"
+      },
+      "s_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 255,
+        "keyword": "s_high",
+        "more": true,
+        "label": "saturation high"
+      },
+      "v_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "keyword": "v_low",
+        "more": true,
+        "label": "value low"
+      },
+      "v_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 255,
+        "keyword": "v_high",
+        "more": true,
+        "label": "value high"
+      },
+      "crop_top": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.6,
+        "keyword": "crop_top",
+        "more": true,
+        "label": "crop top"
+      },
+      "crop_bottom": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "crop_bottom",
+        "more": true,
+        "label": "crop bottom"
+      },
+      "min_area": {
+        "type": "number",
+        "integer": true,
+        "min": 1,
+        "max": 100000,
+        "default": 30,
+        "keyword": "min_area",
+        "more": true,
+        "label": "min area"
+      },
+      "angle_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 1,
+        "keyword": "angle_kp",
+        "more": true,
+        "label": "angle kp"
+      },
+      "angle_kd": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0,
+        "keyword": "angle_kd",
+        "more": true,
+        "label": "angle kd"
+      },
+      "speed_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0,
+        "keyword": "speed_kp",
+        "more": true,
+        "label": "speed kp"
+      }
+    },
+    "python": "modules.line_follow({speed}, {h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area}, {angle_kp}, {angle_kd}, {speed_kp})",
+    "api": [
+      "racecar_modules.line_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  }
+]

@@ -14,6 +14,7 @@ Target library: racecar-neo-library `v0.9.4-bot`.
 - [Data Processing Blocks](#data-processing-blocks)
 - [Display Blocks](#display-blocks)
 - [Control Blocks](#control-blocks)
+- [Modules Blocks](#modules-blocks)
 - [Generated Program](#generated-program)
 - [Simulator and Car Support](#simulator-and-car-support)
 
@@ -115,6 +116,11 @@ nothing for 1000:
 "range": {"type": "number", "default": 1000, "keyword": "max_range"}
 ```
 
+With `null` as its default, such an input may stay empty. The argument is then left out.
+
+An input with `more` is not in the block's label. It has a `label` of its own, and the editor
+shows it after **+** is pressed. **-** gives these inputs their defaults and hides them.
+
 A stack in `bodies` can have a `joined` template and label. They are used when the stack
 holds only one block, with the same `id` as the block around it. This is how `else` with
 only an `if` becomes `elif`.
@@ -147,6 +153,7 @@ A released `id` is never renamed or reused.
 | Sensors          | `sensor`   | `#19686C` | `#FFFFFF` | 6.49:1 |
 | Images           | `image`    | `#19686C` | `#FFFFFF` | 6.49:1 |
 | Display          | `display`  | `#505166` | `#FFFFFF` | 7.75:1 |
+| Modules          | `modules`  | `#2F4B8F` | `#FFFFFF` | 8.32:1 |
 | Logic            | `logic`    | `#E3E3EB` | `#231F20` | 12.77:1 |
 | Math             | `math`     | `#E3E3EB` | `#231F20` | 12.77:1 |
 | Variables        | `variable` | `#E3E3EB` | `#231F20` | 12.77:1 |
@@ -258,7 +265,7 @@ and the reason:
 | `Drive.get_max_speed`            | No block yet; a program can keep the value in a variable               |
 | `Nav.follow`                     | No block yet; the go to blocks drive to one point                      |
 | `Nav.get_waypoint`               | No block yet; belongs to follow                                        |
-| `racecar_modules`                | Functions of the Modules app; no blocks yet                            |
+| Other functions of `racecar_modules` | No block yet                                                       |
 | `racecar_behaviors`              | Calculations for racecar_modules                                       |
 
 ## Operation Blocks
@@ -453,6 +460,27 @@ These work in the simulator and on the car.
 - `distance left to waypoint` gives 0 without a goal, so check `navigation has a goal`
   first.
 - `navigation path` is a list of points, each with x and y.
+
+## Modules Blocks
+
+These call `racecar_modules`, the behaviors of the RACECAR Neo Modules app. The generator adds
+`import racecar_modules as modules` to a program that needs it.
+
+| Block                                              | Kind        | Library Function  |
+| -------------------------------------------------- | ----------- | ----------------- |
+| begin Modules pass: state (name)                   | `statement` | `begin`           |
+| restart state                                      | `statement` | `restart`         |
+| set safety stop to (distance) (m)                  | `statement` | `set_safety_stop` |
+| set map to (name)                                  | `statement` | `set_map`         |
+| Line Follow: speed, hue, and more settings         | `statement` | `line_follow`     |
+
+- A program keeps the name of its state in a shared variable, and picks the behavior with
+  `if` and `else if`. `begin Modules pass` comes first in `on update`.
+- Times and distances of a state start from 0 when the variable changes. `restart state` starts
+  them again when a state goes back to itself.
+- `modules` cannot be the name of a variable in a program with these blocks.
+
+`tests/cases/valid/modules.blocks.json` switches between two lines with button A.
 
 ## Generated Program
 

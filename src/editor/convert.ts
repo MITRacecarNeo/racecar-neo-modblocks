@@ -3,6 +3,7 @@ import * as Blockly from "blockly/core";
 import { LIBRARY } from "../generator/definitions";
 import { joinedBlock, Owner } from "../generator/generate";
 import { Block, BlockDefinition, FunctionStack, InputDefinition, InputValue, Program, Variable } from "../generator/types";
+import { mayStayEmpty } from "../generator/validate";
 import {
   blockType,
   BOOLEAN,
@@ -20,6 +21,7 @@ import {
 } from "./blocks";
 import { BranchBlock, branchInput, joinedBody } from "./branches";
 import { DEFINITIONS } from "./definitions";
+import { hasMoreSettings } from "./settings";
 
 type State = Blockly.serialization.blocks.State;
 
@@ -78,7 +80,8 @@ export function listState(items: InputValue[]): State {
 function valueState(value: InputValue, input: InputDefinition): { shadow?: State; block?: State } | undefined {
   if (value === null) return undefined;
   if (Array.isArray(value) && input.type !== "color") return { shadow: defaultShadow(input), block: listState(value) };
-  if (isLiteral(value)) return { shadow: literalState(value) };
+  // A person can take a block out of its slot, but not a shadow.
+  if (isLiteral(value)) return mayStayEmpty(input) ? { block: literalState(value) } : { shadow: literalState(value) };
   return { shadow: defaultShadow(input), block: blockState(value as Block) };
 }
 
@@ -92,6 +95,7 @@ export function blockState(block: Block): State {
   const showOptional = (definition.bodies ?? []).some((body) => body.optional && last.bodies?.[body.name]);
   const state: State = { type: blockType(block.block, showOptional), fields: {}, inputs: {} };
   if (chain.length > 1) state.extraState = { branches: chain.length - 1 };
+  if (hasMoreSettings(definition, block.inputs)) state.extraState = { more: true };
   const inputs = state.inputs as Record<string, object>;
   chain.forEach((part, i) => {
     const place = (name: string): string => (i === 0 ? name : branchInput(i - 1, name));

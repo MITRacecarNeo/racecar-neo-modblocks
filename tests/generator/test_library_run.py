@@ -1,4 +1,4 @@
-"""Generated Lab D on the real library, against a fake simulator."""
+"""Generated programs on the real library, against a fake simulator."""
 
 from itertools import groupby
 
@@ -27,4 +27,13 @@ def test_same_commands_as_fake_car(button: Button) -> None:
     for (_, seconds), (_, target) in zip(driven[:-1], expected[:-1]):
         assert seconds == pytest.approx(target, abs=1.5 * FRAME)
     assert "Lab D: A zigzag, B spiral, X hallway, Y maze" in output
+    assert "Error" not in output
+
+
+def test_modules_program_runs() -> None:
+    with FakeSimulator(CASES / "valid" / "modules.py") as simulator:
+        simulator.frames(60)
+        simulator.frames(60, press=Button.A)
+        output = simulator.exit()
+    assert simulator.log
     assert "Error" not in output

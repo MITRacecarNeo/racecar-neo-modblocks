@@ -113,7 +113,7 @@ slot is then written as `_____`, as in the lab files.
 - Python keywords, `rc`, `start`, `update`, `update_slow`, and the Python functions
   that blocks call, such as `round`, are reserved.
 - A support code name such as `queue` is reserved only in a program with a block that uses
-  that code.
+  that code. `modules` is reserved only in a program with a Modules block.
 - A variable belongs to its stack unless `variables` lists it.
 - A starting value can hold value blocks. It uses only variables listed above it, and no
   block that needs support code.

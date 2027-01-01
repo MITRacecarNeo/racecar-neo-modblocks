@@ -7,7 +7,8 @@ import { isText } from "./compare";
 import { columnOf, Comment, lineOf, Module, Node, PythonError } from "./syntax";
 
 /** Imports that the generator writes when a program needs them. */
-const IMPORTS = ["import cv2 as cv", "import racecar_core", "import racecar_utils as rc_utils"];
+const CORE = "import racecar_core";
+const IMPORTS = ["import cv2 as cv", CORE, "import racecar_modules as modules", "import racecar_utils as rc_utils"];
 const CREATE = "rc = racecar_core.create_racecar()";
 const REGISTER = "rc.set_start_update(start, update)";
 const EVENTS = ["start", "update", "update_slow"];
@@ -91,7 +92,7 @@ class Splitter {
     if (!create) this.fail({ from: 0 }, "missing_line", `Add this line: ${CREATE}`);
 
     const known = statements.map((statement) => IMPORTS.includes(this.text(statement)));
-    let first = statements.findIndex((statement) => this.text(statement) === IMPORTS[1]);
+    let first = statements.findIndex((statement) => this.text(statement) === CORE);
     while (first > 0 && known[first - 1]) first--;
     const start = first < 0 ? 0 : (statements[first] as Node).from;
 

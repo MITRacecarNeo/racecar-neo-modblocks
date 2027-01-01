@@ -28,10 +28,16 @@ export interface InputDefinition {
   /** What the block does to a variable; without it, the block only reads the variable. */
   access?: "set" | "change";
   default?: unknown;
-  /** Python name of an optional argument. It is written as name=value, and left out when the value is the default. */
+  /**
+   * Python name of an optional argument. It is written as name=value, and left out when the value is the default.
+   * With null as the default, the slot may stay empty.
+   */
   keyword?: string;
   /** The keyword is written even when the value is the default. */
   always?: boolean;
+  /** The editor shows the input after the + button of the block is pressed, with this label. */
+  more?: boolean;
+  label?: string;
 }
 
 export interface BodyDefinition {

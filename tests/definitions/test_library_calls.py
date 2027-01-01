@@ -89,13 +89,15 @@ def code(block: dict[str, Any]) -> str:
 
 
 def library_calls(source: str) -> Iterator[tuple[str, ast.Call]]:
-    """Calls on rc and rc_utils, with the library's name for each."""
+    """Calls on rc, rc_utils, and modules, with the library's name for each."""
     for node in ast.walk(ast.parse(source)):
         if not isinstance(node, ast.Call):
             continue
         root, *names = ast.unparse(node.func).split(".")
         if root == "rc_utils":
             yield f"racecar_utils.{names[0]}", node
+        elif root == "modules":
+            yield f"racecar_modules.{names[0]}", node
         elif root == "rc" and len(names) == 1:
             yield f"racecar_core.Racecar.{names[0]}", node
         elif root == "rc":

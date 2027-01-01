@@ -1,7 +1,7 @@
 import { generate, ProgramError } from "../generator/generate";
 import { dedent, tabsToSpaces } from "../generator/lines";
 import { Block, BlockDefinition, Definitions, FunctionStack, InputDefinition, InputValue, Problem, Program, Variable } from "../generator/types";
-import { isWhole, RESERVED } from "../generator/validate";
+import { isWhole, mayStayEmpty, RESERVED } from "../generator/validate";
 import { difference, isText, plain, Settings } from "./compare";
 import { EMPTY_SLOT, literal, stringValue } from "./literal";
 import { isHeader, KeepPython, Layout, mentions, setsOutside, splitModule, targetNames } from "./module";
@@ -281,6 +281,10 @@ class Reader {
       const setting = input.keyword ? slots.get(name) : undefined;
       if (input.keyword && !setting) {
         inputs[name] = input.default as InputValue;
+        continue;
+      }
+      if (setting && !Array.isArray(setting) && mayStayEmpty(input) && setting.kind === "constant" && setting.text === "None") {
+        inputs[name] = null;
         continue;
       }
       if (input.keyword && input.type === "choice") {

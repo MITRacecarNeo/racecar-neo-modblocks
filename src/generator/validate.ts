@@ -50,6 +50,11 @@ export function isWhole(value: unknown, definitions: Definitions): boolean {
   return Object.keys(definition.inputs).every((name) => isWhole(inputs[name], definitions));
 }
 
+/** An optional argument without a value of its own: the library chooses when the slot is empty. */
+export function mayStayEmpty(input: InputDefinition): boolean {
+  return input.keyword !== undefined && input.default === null;
+}
+
 interface Stack {
   path: string;
   sets: Set<string>;
@@ -108,6 +113,8 @@ class Validator {
       this.definitions.helpers.get(name)?.requires.forEach(add);
     };
     names.forEach(add);
+    // Only these blocks need the name, so other programs can use it for a variable.
+    if (typeof value.block === "string" && this.definitions.blocks.get(value.block)?.python?.startsWith("modules.")) this.helpers.add("modules");
     Object.values(value).forEach((item) => this.findHelpers(item));
   }
 
@@ -272,7 +279,7 @@ class Validator {
 
   private checkValue(value: unknown, input: InputDefinition, path: string, stack: Stack): void {
     if (value === null && input.type !== "code" && input.type !== "comment") {
-      if (!this.allowEmpty) this.report(path, "empty_slot", "Fill in this empty slot.");
+      if (!this.allowEmpty && !mayStayEmpty(input)) this.report(path, "empty_slot", "Fill in this empty slot.");
       return;
     }
     switch (input.type) {

@@ -1,0 +1,186 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.4-bot",
+  "variables": [
+    {
+      "name": "state",
+      "value": ""
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "state",
+          "value": "Blue Line"
+        }
+      },
+      {
+        "block": "modules.restart"
+      },
+      {
+        "block": "drive.set_max_speed",
+        "inputs": {
+          "speed": 0.25
+        }
+      },
+      {
+        "block": "modules.set_safety_stop",
+        "inputs": {
+          "distance": 0.3
+        }
+      },
+      {
+        "block": "modules.set_map",
+        "inputs": {
+          "name": "classroom"
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "modules.begin",
+        "inputs": {
+          "state": "state"
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "text.equals",
+            "inputs": {
+              "a": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "state"
+                }
+              },
+              "state": "is",
+              "b": "Blue Line"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.line_follow",
+              "inputs": {
+                "speed": 0.6,
+                "h_low": 95,
+                "h_high": 125,
+                "s_low": 100,
+                "s_high": 255,
+                "v_low": 0,
+                "v_high": 255,
+                "crop_top": 0.6,
+                "crop_bottom": 1,
+                "min_area": 30,
+                "angle_kp": 1,
+                "angle_kd": 0,
+                "speed_kp": 0
+              }
+            },
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "controller.was_pressed",
+                  "inputs": {
+                    "button": "A"
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "variables.set",
+                    "inputs": {
+                      "name": "state",
+                      "value": "Any Line"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "else": [
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "text.equals",
+                  "inputs": {
+                    "a": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "state"
+                      }
+                    },
+                    "state": "is",
+                    "b": "Any Line"
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "modules.line_follow",
+                    "inputs": {
+                      "speed": 1,
+                      "h_low": 0,
+                      "h_high": 179,
+                      "s_low": 0,
+                      "s_high": 255,
+                      "v_low": 0,
+                      "v_high": 255,
+                      "crop_top": 0.6,
+                      "crop_bottom": 1,
+                      "min_area": 30,
+                      "angle_kp": 1,
+                      "angle_kd": 0,
+                      "speed_kp": 0
+                    }
+                  },
+                  {
+                    "block": "logic.if",
+                    "inputs": {
+                      "condition": {
+                        "block": "controller.was_pressed",
+                        "inputs": {
+                          "button": "A"
+                        }
+                      }
+                    },
+                    "bodies": {
+                      "do": [
+                        {
+                          "block": "variables.set",
+                          "inputs": {
+                            "name": "state",
+                            "value": "Any Line"
+                          }
+                        },
+                        {
+                          "block": "modules.restart"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "block": "drive.stop"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": []
+  }
+}

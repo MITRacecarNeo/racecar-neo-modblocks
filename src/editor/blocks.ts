@@ -4,6 +4,7 @@ import * as Blockly from "blockly/core";
 import { BlockDefinition, CategoryDefinition, InputDefinition, InputType } from "../generator/types";
 import { BRANCHES, joinedBody, registerBranches } from "./branches";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
+import { moreSettings, registerSettings, settingRow, SETTINGS } from "./settings";
 
 /** Blocks that exist only in the editor. The saved program holds their values. */
 export const NUMBER = "literal.number";
@@ -61,15 +62,17 @@ function field(name: string, input: InputDefinition): object {
   }
 }
 
+function argument(name: string, input: InputDefinition): object {
+  return isField(input) ? field(name, input) : { type: "input_value", name, check: input.type === "any" ? null : input.type };
+}
+
 function toBlockly(definition: BlockDefinition, showOptional: boolean): object {
   const category = CATEGORIES.find((entry) => entry.id === definition.category);
   if (!category) throw new Error(`Block "${definition.id}" has unknown category "${definition.category}".`);
   const args: object[] = [{ type: "field_image", src: categoryIcon(category, category.text), width: 18, height: 18, alt: "" }];
   const message = definition.label.replace(/\{(\w+)\}/g, (_match, name: string) => {
     const input = definition.inputs[name] as InputDefinition;
-    args.push(
-      isField(input) ? field(name, input) : { type: "input_value", name, check: input.type === "any" ? null : input.type }
-    );
+    args.push(argument(name, input));
     return `%${args.length}`;
   });
   const json: Record<string, unknown> = {
@@ -83,6 +86,11 @@ function toBlockly(definition: BlockDefinition, showOptional: boolean): object {
   if (!definition.support.includes("sim")) json.tooltip = "Car only";
   if (joinedBody(definition)) json.mutator = BRANCHES;
   let line = 1;
+  for (const [name, input] of moreSettings(definition)) {
+    json.mutator = SETTINGS;
+    json[`message${line}`] = `${input.label} %1 %2`;
+    json[`args${line++}`] = [argument(name, input), { type: "input_end_row", name: settingRow(name) }];
+  }
   for (const body of definition.bodies ?? []) {
     if (body.optional && !showOptional) continue;
     if (body.label) {
@@ -149,6 +157,7 @@ const LIST_BLOCK = {
 export function defineBlocks(): void {
   registerFieldMultilineInput();
   registerBranches();
+  registerSettings();
   for (const category of CATEGORIES) {
     Blockly.Extensions.register(`category_${category.id}`, function (this: Blockly.Block) {
       if (this instanceof Blockly.BlockSvg) this.addClass(`category-${category.id}`);

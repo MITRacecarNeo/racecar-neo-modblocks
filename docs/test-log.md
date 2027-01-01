@@ -644,3 +644,29 @@ a request to another address, a missing file, or a console error.
 ### Conclusion
 
 The bundle works without internet in Chromium. It has not run in Safari, on a tablet, or on a car.
+
+---
+
+## Modules Program Blocks - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+`python scripts/check.py`. One test runs `tests/cases/valid/modules.py` on the library for 120
+frames against the fake simulator. Browser tests press the **+** button by mouse and keyboard, then
+undo, copy, collapse, save, and reopen.
+
+### Observations
+
+- pytest: 1118 passed, 0 failed, 0 skipped.
+- The lines around the states of a Modules export open with no code block. The Python differs only
+  in empty lines.
+- The Python of the earlier cases did not change.
+
+### Conclusion
+
+Five `racecar_modules` functions have blocks. Line Follow has not run in RacecarSim or on a car.
