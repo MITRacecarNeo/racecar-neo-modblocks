@@ -793,3 +793,66 @@ ruff, black, mypy, and pytest in two halves, after changes to block labels and m
 ### Conclusion
 
 The new labels do not change the Python of any test case.
+
+---
+
+## Driver Exports as Blocks - 2027-01-01
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium. Exporter
+`module_code.to_python` from racecar_neo_ros2_driver `v0.9.4` and from its v0.9.5 work.
+No simulator or car.
+
+### Method
+
+Generated 1189 Modules programs with random settings, and the shipped Stop and Go program. Each
+export went through the bundle's converter to blocks and back. The comparison used the syntax trees,
+without unused `global` names and an LED color equal to the default. ruff, black, mypy, and pytest
+in two halves, one after the other.
+
+### Observations
+
+- The exports call all 36 functions of `racecar_modules`. 1190 of 1190 opened without kept code and
+  kept their meaning. Both versions of the exporter wrote the same Python.
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 144 passed, 0 failed.
+
+### Conclusion
+
+Python from the driver's Modules app opens as blocks in the bundle.
+
+---
+
+## Modules Blocks in RacecarSim - 2027-01-01
+
+### Setup
+
+Windows 11, Python 3.9, racecar-neo-library `v0.9.4-bot`, and a pre-release build of RacecarSim
+v2.9.8. No car.
+
+### Method
+
+Four exported programs, one at a time, for about 40 s each. A script pressed A and moved the left
+stick. Each run recorded the program's state, the commands, the car's path, and screenshots.
+
+### Observations
+
+| Program | Level | States | Units driven |
+| --- | --- | --- | --- |
+| Drive steps, manual drive, safety check | Warehouse | `Wait`, `Steps`, `Manual`, `Near`, `Wait` | 3.5 |
+| Line Follow, blue line | Lab 2a | `Line`, `Lost` | 6.5 |
+| Wall Follow, both modes | Long Hallway Sandbox | `Open`, `Same` | 31.2 |
+| Marker Follow | Lab 5 | `Look`, `Follow` | 0.9 |
+
+- No program stopped or printed a Python error.
+- The drive steps took 4.0 s, as set. `Near` ended after 3.0 s, as set.
+- Marker Follow stopped the car in front of the marker.
+- Wall Follow with the default settings hit a wall at a right-angle bend in Lab 4b after 6.4 units,
+  and left the course at the first bend in Lab I.
+- Line Follow without a hue range took an orange cone for a line in Lab 2a.
+
+### Conclusion
+
+The exported Modules programs run in the simulator. Wall Follow needs other settings for sharp bends.
+Car Follow, Waypoint Follow, image capture, and recording still need a run on a car.
