@@ -9,10 +9,13 @@ const EMPTY_SLOT = "_____";
 /** Imports that a program gets when its code uses the name. */
 const OPTIONAL_IMPORTS = {
   cv: "import cv2 as cv",
+  modules: "import racecar_modules as modules",
   rc_utils: "import racecar_utils as rc_utils",
 };
 const SPREAD_ORDER = 6;
 const NEGATIVE_NUMBER_ORDER = 8;
+/** A program's own variable, function, or import with the name that Modules blocks use. */
+const OWN_MODULES = /^\s*(global\b.*\bmodules\b|modules\s*=(?!=)|for\b.*\bmodules\b.*\bin\b|def\s+modules\b|(from|import)\b.*\bmodules\b)/m;
 /** Code that needs parentheses inside an f-string. */
 const FORMAT_LIMITS = /^\{|\blambda\b|:=/;
 const HIGHEST_ORDER = 9;
@@ -52,8 +55,8 @@ function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_match, name: string) => values[name] ?? "");
 }
 
-/** Takes an argument out of a call, with one of the commas around it. */
-function withoutArgument(template: string, name: string): string {
+/** Takes an argument out of a call, or an item out of a list, with one of the commas around it. */
+export function withoutArgument(template: string, name: string): string {
   return template.replace(new RegExp(`(\\(|, )\\{${name}\\}(, )?`), (_match, before: string, after?: string) =>
     before === "(" ? "(" : (after ?? "")
   );
@@ -111,6 +114,7 @@ class Generator {
     const code = lines.map((line) => line.text).join("\n");
     const imports = has(CORE) ? [] : [CORE];
     const uses = (name: keyof typeof OPTIONAL_IMPORTS): boolean => new RegExp(`\\b${name}\\.`).test(`${top}\n${code}`);
+    if (uses("modules") && !OWN_MODULES.test(`${top}\n${code}`)) imports.push(OPTIONAL_IMPORTS.modules);
     if (uses("rc_utils") && !has(OPTIONAL_IMPORTS.rc_utils)) imports.push(OPTIONAL_IMPORTS.rc_utils);
     if (uses("cv") && !has(OPTIONAL_IMPORTS.cv)) imports.unshift(OPTIONAL_IMPORTS.cv, "");
     const header = top ? toLines(top.split("\n"), this.file) : [];
@@ -170,14 +174,19 @@ class Generator {
     for (const name of definition.helpers ?? []) this.addHelper(name);
     const values: Record<string, string> = {};
     let python = definition.python ?? "";
+    const trailing = Object.entries(definition.inputs).filter(([, input]) => input.trailing);
+    for (const [name, input] of trailing.reverse()) {
+      if (JSON.stringify(block.inputs?.[name] ?? null) !== JSON.stringify(input.default)) break;
+      python = withoutArgument(python, name);
+    }
     for (const [name, input] of Object.entries(definition.inputs)) {
       const value = block.inputs?.[name] ?? null;
       if (input.keyword && !input.always && JSON.stringify(value) === JSON.stringify(input.default)) {
         python = withoutArgument(python, name);
         continue;
       }
-      const code = this.input(value, input);
-      values[name] = input.keyword ? `${input.keyword}=${code}` : code;
+      const code = input.trailing && value === null ? "None" : this.input(value, input);
+      values[name] = input.keyword && !input.positional ? `${input.keyword}=${code}` : code;
     }
     return { definition, python, values };
   }

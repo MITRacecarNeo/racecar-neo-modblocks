@@ -644,3 +644,240 @@ a request to another address, a missing file, or a console error.
 ### Conclusion
 
 The bundle works without internet in Chromium. It has not run in Safari, on a tablet, or on a car.
+
+---
+
+## Modules Program Blocks - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+`python scripts/check.py`. One test runs `tests/cases/valid/modules.py` on the library for 120
+frames against the fake simulator. Browser tests press the **+** button by mouse and keyboard, then
+undo, copy, collapse, save, and reopen.
+
+### Observations
+
+- pytest: 1118 passed, 0 failed, 0 skipped.
+- The lines around the states of a Modules export open with no code block. The Python differs only
+  in empty lines.
+- The Python of the earlier cases did not change.
+
+### Conclusion
+
+Five `racecar_modules` functions have blocks. Line Follow has not run in RacecarSim or on a car.
+
+---
+
+## Modules Behavior Blocks - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves with four workers each. One test runs
+`tests/cases/valid/modules_behaviors.py` on the library against the fake simulator and presses
+button A nine times, which goes through every state.
+
+### Observations
+
+- pytest without a browser: 1042 passed, 0 failed.
+- pytest in the browser: 119 passed, 3 failed. The three tests expected no problem for a behavior
+  without `begin Modules pass`. After a change to these tests, their file passed: 10 of 10.
+- A call that the Modules app breaks into lines opens as a block, and comes back on one line.
+
+### Conclusion
+
+Every behavior except `waypoint_follow` has a block. None has run in RacecarSim or on a car.
+
+---
+
+## Modules Check and Action Blocks - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves with four workers each. The five Modules cases run on
+the library against the fake simulator.
+
+### Observations
+
+- pytest in the browser: 132 passed, 0 failed.
+- pytest without a browser: 1181 passed, 4 failed. The four failures were in tests: a wrong index,
+  an action used as a value in two samples, and a gamepad test that read the input of a Modules
+  check. After changes to these tests, their folders passed: 1016 of 1016.
+- The Stop and Go and Actions programs open with no code block. Their Python differs only in empty
+  lines.
+
+### Conclusion
+
+Every function of `racecar_modules` except `waypoint_follow` has a block. The car-only blocks have
+not run on a car.
+
+---
+
+## Map Point Blocks - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium,
+racecar-neo-library `v0.9.4-bot` (6833aa0). No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves with four workers each. One test reads the points that
+`Nav.follow` gets on the fake car.
+
+### Observations
+
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 140 passed, 0 failed.
+- The Waypoints program opens with no code block. Its Python differs only in empty lines.
+
+### Conclusion
+
+Every function of `racecar_modules` has a block. Navigation has not run on a car.
+
+---
+
+## Stacked List Rows - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium. No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves. Browser tests compare the positions of list items after
+opening a file, changing the number of items, and undo.
+
+### Observations
+
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 141 passed, 2 failed. The two tests also counted the blocks in the closed
+  toolbox. After a change to these tests, their file passed: 16 of 16.
+- The picture of the map points sample is 1604 pixels wide, and was 3870 before.
+
+### Conclusion
+
+Lists of map points and drive steps grow down instead of to the side.
+
+---
+
+## Modules and Navigation Text - 2026-12-31
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium. No simulator or car.
+
+### Method
+
+ruff, black, mypy, and pytest in two halves, after changes to block labels and messages.
+
+### Observations
+
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 143 passed, 0 failed.
+
+### Conclusion
+
+The new labels do not change the Python of any test case.
+
+---
+
+## Driver Exports as Blocks - 2027-01-01
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium. Exporter
+`module_code.to_python` from racecar_neo_ros2_driver `v0.9.4` and from its v0.9.5 work.
+No simulator or car.
+
+### Method
+
+Generated 1189 Modules programs with random settings, and the shipped Stop and Go program. Each
+export went through the bundle's converter to blocks and back. The comparison used the syntax trees,
+without unused `global` names and an LED color equal to the default. ruff, black, mypy, and pytest
+in two halves, one after the other.
+
+### Observations
+
+- The exports call all 36 functions of `racecar_modules`. 1190 of 1190 opened without kept code and
+  kept their meaning. Both versions of the exporter wrote the same Python.
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 144 passed, 0 failed.
+
+### Conclusion
+
+Python from the driver's Modules app opens as blocks in the bundle.
+
+---
+
+## Modules Blocks in RacecarSim - 2027-01-01
+
+### Setup
+
+Windows 11, Python 3.9, racecar-neo-library `v0.9.4-bot`, and a pre-release build of RacecarSim
+v2.9.8. No car.
+
+### Method
+
+Four exported programs, one at a time, for about 40 s each. A script pressed A and moved the left
+stick. Each run recorded the program's state, the commands, the car's path, and screenshots.
+
+### Observations
+
+| Program | Level | States | Units driven |
+| --- | --- | --- | --- |
+| Drive steps, manual drive, safety check | Warehouse | `Wait`, `Steps`, `Manual`, `Near`, `Wait` | 3.5 |
+| Line Follow, blue line | Lab 2a | `Line`, `Lost` | 6.5 |
+| Wall Follow, both modes | Long Hallway Sandbox | `Open`, `Same` | 31.2 |
+| Marker Follow | Lab 5 | `Look`, `Follow` | 0.9 |
+
+- No program stopped or printed a Python error.
+- The drive steps took 4.0 s, as set. `Near` ended after 3.0 s, as set.
+- Marker Follow stopped the car in front of the marker.
+- Wall Follow with the default settings hit a wall at a right-angle bend in Lab 4b after 6.4 units,
+  and left the course at the first bend in Lab I.
+- Line Follow without a hue range took an orange cone for a line in Lab 2a.
+
+### Conclusion
+
+The exported Modules programs run in the simulator. Wall Follow needs other settings for sharp bends.
+Car Follow, Waypoint Follow, image capture, and recording still need a run on a car.
+
+---
+
+## Keyboard Focus After a Drop - 2027-01-02
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium.
+
+### Method
+
+`test_settings_by_keyboard` failed once in CI (Python 3.9, Ubuntu 24.04). A copy of this test ran with
+late timers and frames: 7 settings, 8 runs each, before and after the change in `src/editor/focus.ts`.
+
+### Observations
+
+- Before: 37 of 56 runs failed. The dropped block lost the focus when Blockly reordered its elements
+  in the next frame.
+- After: 56 of 56 runs passed.
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 145 passed, 0 failed.
+
+### Conclusion
+
+A dropped block keeps the keyboard focus, also when frames are late.

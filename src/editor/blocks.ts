@@ -3,13 +3,17 @@ import * as Blockly from "blockly/core";
 
 import { BlockDefinition, CategoryDefinition, InputDefinition, InputType } from "../generator/types";
 import { BRANCHES, joinedBody, registerBranches } from "./branches";
+import { defaultShadow } from "./convert";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
+import { moreSettings, registerSettings, settingRow, SETTINGS } from "./settings";
 
 /** Blocks that exist only in the editor. The saved program holds their values. */
 export const NUMBER = "literal.number";
 export const TEXT = "literal.text";
 export const BOOLEAN = "literal.boolean";
 export const LIST = "literal.list";
+/** The block that a list of waypoints holds. */
+export const POINT = "nav.point";
 export const JSON_VALUE = "literal.json";
 export const SHARED = "editor.shared";
 /** Code at the top of the file. */
@@ -61,15 +65,17 @@ function field(name: string, input: InputDefinition): object {
   }
 }
 
+function argument(name: string, input: InputDefinition): object {
+  return isField(input) ? field(name, input) : { type: "input_value", name, check: input.type === "any" ? null : input.type };
+}
+
 function toBlockly(definition: BlockDefinition, showOptional: boolean): object {
   const category = CATEGORIES.find((entry) => entry.id === definition.category);
   if (!category) throw new Error(`Block "${definition.id}" has unknown category "${definition.category}".`);
   const args: object[] = [{ type: "field_image", src: categoryIcon(category, category.text), width: 18, height: 18, alt: "" }];
   const message = definition.label.replace(/\{(\w+)\}/g, (_match, name: string) => {
     const input = definition.inputs[name] as InputDefinition;
-    args.push(
-      isField(input) ? field(name, input) : { type: "input_value", name, check: input.type === "any" ? null : input.type }
-    );
+    args.push(argument(name, input));
     return `%${args.length}`;
   });
   const json: Record<string, unknown> = {
@@ -83,6 +89,11 @@ function toBlockly(definition: BlockDefinition, showOptional: boolean): object {
   if (!definition.support.includes("sim")) json.tooltip = "Car only";
   if (joinedBody(definition)) json.mutator = BRANCHES;
   let line = 1;
+  for (const [name, input] of moreSettings(definition)) {
+    json.mutator = SETTINGS;
+    json[`message${line}`] = `${input.label} %1 %2`;
+    json[`args${line++}`] = [argument(name, input), { type: "input_end_row", name: settingRow(name) }];
+  }
   for (const body of definition.bodies ?? []) {
     if (body.optional && !showOptional) continue;
     if (body.label) {
@@ -104,6 +115,19 @@ function literal(type: string, category: string, output: string | null, args0: o
 
 export function itemInput(index: number): string {
   return `item${index}`;
+}
+
+/** What a new item of a list starts with: the type of item that the block around the list takes. */
+function itemShadow(list: Blockly.Block): Blockly.serialization.blocks.State {
+  const parent = list.getParent();
+  const name = parent?.getInputWithBlock(list)?.name ?? "";
+  const type = parent ? DEFINITIONS.blocks.get(definitionId(parent.type))?.inputs[name]?.items : undefined;
+  return (type && defaultShadow({ type })) || { type: NUMBER, fields: { value: 0 } };
+}
+
+/** Lists and waypoints in a list go below each other, because side by side they get too wide. */
+export function isStacked(types: (string | undefined)[]): boolean {
+  return types.length > 1 && types.some((type) => type === LIST || type === POINT);
 }
 
 type ListBlock = Blockly.Block & { items: number; resize(items: number, filled: boolean): void };
@@ -131,7 +155,21 @@ const LIST_BLOCK = {
     while (this.items > items) this.removeInput(itemInput(--this.items));
     while (this.items < items) {
       const input = this.appendValueInput(itemInput(this.items++));
-      if (filled) input.connection?.setShadowState({ type: NUMBER, fields: { value: 0 } });
+      if (filled) input.connection?.setShadowState(itemShadow(this));
+    }
+  },
+
+  onchange(this: ListBlock): void {
+    if ((this.workspace as Blockly.WorkspaceSvg).isDragging()) return;
+    const types = Array.from({ length: this.items }, (_, i) => this.getInputTargetBlock(itemInput(i))?.type);
+    const inline = !isStacked(types);
+    if (inline === this.getInputsInline()) return;
+    // The layout follows from the items, so undo has no step for it.
+    Blockly.Events.disable();
+    try {
+      this.setInputsInline(inline);
+    } finally {
+      Blockly.Events.enable();
     }
   },
 
@@ -149,6 +187,7 @@ const LIST_BLOCK = {
 export function defineBlocks(): void {
   registerFieldMultilineInput();
   registerBranches();
+  registerSettings();
   for (const category of CATEGORIES) {
     Blockly.Extensions.register(`category_${category.id}`, function (this: Blockly.Block) {
       if (this instanceof Blockly.BlockSvg) this.addClass(`category-${category.id}`);

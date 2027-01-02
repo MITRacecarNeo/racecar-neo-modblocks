@@ -113,7 +113,7 @@ slot is then written as `_____`, as in the lab files.
 - Python keywords, `rc`, `start`, `update`, `update_slow`, and the Python functions
   that blocks call, such as `round`, are reserved.
 - A support code name such as `queue` is reserved only in a program with a block that uses
-  that code.
+  that code. `modules` is reserved only in a program with a Modules block.
 - A variable belongs to its stack unless `variables` lists it.
 - A starting value can hold value blocks. It uses only variables listed above it, and no
   block that needs support code.
@@ -130,8 +130,9 @@ program.update[0].inputs.speed: Enter a number from -1 to 1. [out_of_range]
 
 Codes: `bad_choice`, `bad_connection`, `bad_format`, `bad_library`, `bad_name`,
 `bad_type`, `bad_value`, `bad_version`, `duplicate_name`, `empty_slot`,
-`function_loop`, `missing_body`, `missing_input`, `out_of_range`, `reserved_name`,
-`unknown_block`, `unknown_field`, `unknown_function`, `unknown_variable`.
+`function_loop`, `missing_block`, `missing_body`, `missing_input`, `out_of_range`, `reserved_name`,
+`unknown_block`, `unknown_field`, `unknown_function`, `unknown_variable`,
+`wrong_stack`.
 
 Limits apply to literal numbers only. A variable's value is not known until the
 program runs.

@@ -1,19 +1,21 @@
 import * as Blockly from "blockly/core";
 
 import { BlockDefinition, InputValue } from "../generator/types";
-import { blockType, BOOLEAN, isField, NUMBER, PYTHON, SHARED, TEXT } from "./blocks";
+import { blockType, BOOLEAN, isField, NO_CHOICE, NUMBER, PYTHON, SHARED, TEXT } from "./blocks";
 import { joinedBody } from "./branches";
 import { defaultShadow, listState } from "./convert";
 import { CATEGORIES, DEFINITIONS } from "./definitions";
 
 function entry(definition: BlockDefinition, showOptional: boolean, branches = 0): object {
   const inputs: Record<string, object> = {};
+  const fields: Record<string, string> = {};
   for (const [name, input] of Object.entries(definition.inputs)) {
+    if (["variable", "choice"].includes(input.type) && input.default !== undefined) fields[name] = (input.default ?? NO_CHOICE) as string;
     const shadow = isField(input) ? undefined : defaultShadow(input);
     if (shadow) inputs[name] = { shadow };
-    else if (Array.isArray(input.default)) inputs[name] = { block: listState(input.default as InputValue[]) };
+    else if (Array.isArray(input.default)) inputs[name] = { block: listState(input.default as InputValue[], input.items) };
   }
-  return { kind: "block", type: blockType(definition.id, showOptional), inputs, ...(branches > 0 ? { extraState: { branches } } : {}) };
+  return { kind: "block", type: blockType(definition.id, showOptional), fields, inputs, ...(branches > 0 ? { extraState: { branches } } : {}) };
 }
 
 /** Blocks without a definition, at the top of their category. */

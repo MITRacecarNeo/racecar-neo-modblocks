@@ -13,8 +13,17 @@ function active(body: Node): Node[] {
   return body.children.filter((statement) => !["pass", "global"].includes(statement.kind) && !isText(statement));
 }
 
-/** Optional arguments of each function that a block writes as name=value, with their default values. */
-export type Settings = Map<string, Map<string, Node>>;
+export interface CallSettings {
+  /** Default values by name, in the order that a block writes them. */
+  defaults: Map<string, Node>;
+  /** Names of the arguments that can come without a name, after the fixed ones. */
+  positional: string[];
+  /** Number of arguments before the optional ones. */
+  fixed: number;
+}
+
+/** Optional arguments of each function that a block calls with them. */
+export type Settings = Map<string, CallSettings>;
 
 const NO_SETTINGS: Settings = new Map();
 
@@ -37,14 +46,25 @@ export function plain(node: Node): string | null {
   return node.kind === "attribute" ? `${start}.${node.text}` : `${start}[${item}]`;
 }
 
+/** The name of an optional argument, which its place can give. index counts the arguments from 0. */
+export function argumentName(part: Node, index: number, { positional, fixed }: CallSettings): string | undefined {
+  if (part.kind === "keyword") return part.text;
+  return part.kind === "star" ? undefined : positional[index - fixed];
+}
+
 /** The parts of a call, without optional arguments that have their default, and with the others in one order. */
 function withoutDefaults(node: Node, settings: Settings): Node[] {
-  const defaults = settings.get(plain(node.children[0] as Node) ?? "");
-  if (!defaults) return node.children;
+  const found = settings.get(plain(node.children[0] as Node) ?? "");
+  if (!found) return node.children;
+  const { defaults } = found;
+  const parts = node.children.map((part, i): Node => {
+    const name = i > 0 && part.kind !== "keyword" ? argumentName(part, i - 1, found) : undefined;
+    return name === undefined ? part : { ...part, kind: "keyword", text: name, children: [part] };
+  });
   const order = [...defaults.keys()];
   const isSetting = (part: Node): boolean => part.kind === "keyword" && defaults.has(part.text);
-  const changed = node.children.filter((part) => isSetting(part) && difference(part.children[0] as Node, defaults.get(part.text)));
-  return [...node.children.filter((part) => !isSetting(part)), ...changed.sort((a, b) => order.indexOf(a.text) - order.indexOf(b.text))];
+  const changed = parts.filter((part) => isSetting(part) && difference(part.children[0] as Node, defaults.get(part.text)));
+  return [...parts.filter((part) => !isSetting(part)), ...changed.sort((a, b) => order.indexOf(a.text) - order.indexOf(b.text))];
 }
 
 /** The parts of a call, without arguments that change nothing. */

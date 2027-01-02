@@ -80,8 +80,29 @@ def test_definition(block: dict[str, Any]) -> None:
     templates = [block["python"]] if "python" in block else [b["python"] for b in block["bodies"]]
     used = set(re.findall(r"\{(\w+)\}", " ".join(templates)))
     assert used == set(block["inputs"])
-    assert set(re.findall(r"\{(\w+)\}", block["label"])) == set(block["inputs"])
+    main = {name for name, slot in block["inputs"].items() if not slot.get("more")}
+    assert set(re.findall(r"\{(\w+)\}", block["label"])) == main
+    for name in set(block["inputs"]) - main:
+        assert block["inputs"][name]["label"] and (
+            "keyword" in block["inputs"][name] or block["inputs"][name].get("trailing")
+        )
+    assert block.get("needs") in {None, *(other["id"] for other in BLOCKS)}
     assert set(block.get("helpers", [])) <= {helper["name"] for helper in HELPERS}
+
+
+def test_items_that_can_be_left_out_come_last() -> None:
+    for block in BLOCKS:
+        places = [slot.get("trailing", False) for slot in block["inputs"].values()]
+        assert places == sorted(places)
+
+
+def test_arguments_without_a_name_come_first() -> None:
+    """One that can be left out would shift the place of every later one."""
+    for block in BLOCKS:
+        slots = [slot for slot in block["inputs"].values() if "keyword" in slot]
+        places = [slot.get("positional", False) for slot in slots]
+        assert places == sorted(places, reverse=True)
+        assert all(slot.get("always") for slot in slots[: max(0, sum(places) - 1)])
 
 
 @pytest.mark.parametrize("helper", HELPERS, ids=lambda h: h["name"])
@@ -105,7 +126,7 @@ def public_functions(module: str) -> set[str]:
     names = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
     functions = {f"{module}.{name}" for name in names if name[0] != "_"}
     for node in tree.body:
-        if isinstance(node, ast.ClassDef):
+        if isinstance(node, ast.ClassDef) and node.name[0] != "_":
             methods = [n.name for n in node.body if isinstance(n, ast.FunctionDef)]
             functions |= {f"{module}.{node.name}.{name}" for name in methods if name[0] != "_"}
     return functions
@@ -166,7 +187,9 @@ def test_choice_code_covers_every_option() -> None:
             if "python" in choice:
                 assert list(choice["python"]) == choice["options"]
             if "default" in choice and choice["type"] == "choice":
-                assert choice["default"] == choice["options"][0]
+                # Without a default of its own, an optional argument starts empty.
+                empty = [None] if "keyword" in choice else []
+                assert choice["default"] in choice["options"] + empty
 
 
 @pytest.mark.parametrize(
@@ -182,7 +205,9 @@ def test_controller_names_match_library(name: str, field: str, fake: type[IntEnu
         for t in n.targets
         if isinstance(t, ast.Name)
     ]
-    choices = [b["inputs"][field] for b in BLOCKS if field in b["inputs"]]
+    # Modules checks take four of the buttons, as text.
+    blocks = [b for b in BLOCKS if b["category"] != "modules"]
+    choices = [b["inputs"][field] for b in blocks if field in b["inputs"]]
     assert choices
     for choice in choices:
         code = list(choice.get("python", {}).values()) or choice["options"]

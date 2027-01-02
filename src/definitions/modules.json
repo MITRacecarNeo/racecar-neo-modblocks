@@ -1,0 +1,1766 @@
+[
+  {
+    "id": "modules.begin",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Program",
+    "label": "begin Modules: state {state}",
+    "inputs": {
+      "state": {
+        "type": "variable",
+        "default": "state"
+      }
+    },
+    "python": "modules.begin(rc, {state})",
+    "api": [
+      "racecar_modules.begin"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.restart",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Program",
+    "label": "restart state",
+    "inputs": {},
+    "python": "modules.restart()",
+    "api": [
+      "racecar_modules.restart"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.set_safety_stop",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Program",
+    "label": "set safety stop to {distance} (m)",
+    "inputs": {
+      "distance": {
+        "type": "number",
+        "min": 0,
+        "max": 5,
+        "unit": "m",
+        "default": 0
+      }
+    },
+    "python": "modules.set_safety_stop({distance})",
+    "api": [
+      "racecar_modules.set_safety_stop"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.set_map",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Program",
+    "label": "waypoints are on map {name}",
+    "inputs": {
+      "name": {
+        "type": "text",
+        "default": "map"
+      }
+    },
+    "python": "modules.set_map({name})",
+    "api": [
+      "racecar_modules.set_map"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.line_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Line Follow: speed {speed} hue {h_low} to {h_high}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "h_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": 0,
+        "keyword": "h_low"
+      },
+      "h_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": 179,
+        "keyword": "h_high"
+      },
+      "s_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "keyword": "s_low",
+        "more": true,
+        "label": "saturation low"
+      },
+      "s_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 255,
+        "keyword": "s_high",
+        "more": true,
+        "label": "saturation high"
+      },
+      "v_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "keyword": "v_low",
+        "more": true,
+        "label": "value low"
+      },
+      "v_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 255,
+        "keyword": "v_high",
+        "more": true,
+        "label": "value high"
+      },
+      "crop_top": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.6,
+        "keyword": "crop_top",
+        "more": true,
+        "label": "crop top"
+      },
+      "crop_bottom": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "crop_bottom",
+        "more": true,
+        "label": "crop bottom"
+      },
+      "min_area": {
+        "type": "number",
+        "integer": true,
+        "min": 1,
+        "max": 100000,
+        "default": 30,
+        "keyword": "min_area",
+        "more": true,
+        "label": "min area (pixels)"
+      },
+      "angle_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 1,
+        "keyword": "angle_kp",
+        "more": true,
+        "label": "angle kp"
+      },
+      "angle_kd": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0,
+        "keyword": "angle_kd",
+        "more": true,
+        "label": "angle kd"
+      },
+      "speed_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0,
+        "keyword": "speed_kp",
+        "more": true,
+        "label": "speed kp"
+      }
+    },
+    "python": "modules.line_follow({speed}, {h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area}, {angle_kp}, {angle_kd}, {speed_kp})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.line_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.wall_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Wall Follow: speed {speed} mode {mode}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "mode": {
+        "type": "choice",
+        "options": [
+          "dynamic",
+          "static"
+        ],
+        "python": {
+          "dynamic": "\"dynamic\"",
+          "static": "\"static\""
+        },
+        "default": "dynamic",
+        "keyword": "mode"
+      },
+      "kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.5,
+        "keyword": "kp",
+        "more": true,
+        "label": "kp"
+      },
+      "kd": {
+        "type": "number",
+        "min": 0,
+        "max": 20,
+        "default": 4,
+        "keyword": "kd",
+        "more": true,
+        "label": "kd"
+      },
+      "speed_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0,
+        "keyword": "speed_kp",
+        "more": true,
+        "label": "speed kp"
+      },
+      "speed_kd": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0,
+        "keyword": "speed_kd",
+        "more": true,
+        "label": "speed kd"
+      },
+      "window": {
+        "type": "number",
+        "min": 1,
+        "max": 90,
+        "default": 10,
+        "keyword": "window",
+        "more": true,
+        "label": "window (degrees)"
+      },
+      "lookahead": {
+        "type": "number",
+        "min": 0.1,
+        "max": 12,
+        "default": 3,
+        "keyword": "lookahead",
+        "more": true,
+        "label": "lookahead (m)"
+      },
+      "look_angle": {
+        "type": "number",
+        "min": 1,
+        "max": 179,
+        "default": 55,
+        "keyword": "look_angle",
+        "more": true,
+        "label": "look angle (degrees)"
+      },
+      "width": {
+        "type": "number",
+        "min": 2,
+        "max": 180,
+        "default": 80,
+        "keyword": "width",
+        "more": true,
+        "label": "width (degrees)"
+      },
+      "side_weight": {
+        "type": "number",
+        "min": -1,
+        "max": 1,
+        "default": 0,
+        "keyword": "side_weight",
+        "more": true,
+        "label": "side weight"
+      }
+    },
+    "python": "modules.wall_follow({speed}, {mode}, {kp}, {kd}, {speed_kp}, {speed_kd}, {window}, {lookahead}, {look_angle}, {width}, {side_weight})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.wall_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.marker_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Marker Follow: speed {speed} type {marker_type} ID {marker_id}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "marker_type": {
+        "type": "choice",
+        "options": [
+          "5x5",
+          "6x6"
+        ],
+        "python": {
+          "5x5": "\"5x5\"",
+          "6x6": "\"6x6\""
+        },
+        "default": "5x5",
+        "keyword": "marker_type",
+        "always": true
+      },
+      "marker_id": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 249,
+        "default": null,
+        "keyword": "marker_id"
+      },
+      "angle_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 1,
+        "keyword": "angle_kp",
+        "more": true,
+        "label": "angle kp"
+      },
+      "angle_kd": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.1,
+        "keyword": "angle_kd",
+        "more": true,
+        "label": "angle kd"
+      },
+      "speed_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed_kp",
+        "more": true,
+        "label": "speed kp"
+      },
+      "stop_size": {
+        "type": "number",
+        "min": 0,
+        "max": 640,
+        "default": 100,
+        "keyword": "stop_size",
+        "more": true,
+        "label": "stop size (pixels)"
+      },
+      "target_hold": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.7,
+        "keyword": "target_hold",
+        "more": true,
+        "label": "target hold (s)"
+      }
+    },
+    "python": "modules.marker_follow({speed}, {marker_type}, {marker_id}, {angle_kp}, {angle_kd}, {speed_kp}, {stop_size}, {target_hold})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.marker_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.car_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Car Follow: speed {speed} class {target_class}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "target_class": {
+        "type": "text",
+        "default": null,
+        "keyword": "target_class"
+      },
+      "score_threshold": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.5,
+        "keyword": "score_threshold",
+        "more": true,
+        "label": "score threshold"
+      },
+      "max_detections": {
+        "type": "number",
+        "integer": true,
+        "min": 1,
+        "max": 100,
+        "default": 5,
+        "keyword": "max_detections",
+        "more": true,
+        "label": "max detections"
+      },
+      "angle_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 1,
+        "keyword": "angle_kp",
+        "more": true,
+        "label": "angle kp"
+      },
+      "angle_kd": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.1,
+        "keyword": "angle_kd",
+        "more": true,
+        "label": "angle kd"
+      },
+      "speed_kp": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed_kp",
+        "more": true,
+        "label": "speed kp"
+      },
+      "stop_size": {
+        "type": "number",
+        "min": 0,
+        "max": 640,
+        "default": 215,
+        "keyword": "stop_size",
+        "more": true,
+        "label": "stop size (pixels)"
+      },
+      "target_hold": {
+        "type": "number",
+        "min": 0,
+        "max": 10,
+        "default": 0.7,
+        "keyword": "target_hold",
+        "more": true,
+        "label": "target hold (s)"
+      }
+    },
+    "python": "modules.car_follow({speed}, {target_class}, {score_threshold}, {max_detections}, {angle_kp}, {angle_kd}, {speed_kp}, {stop_size}, {target_hold})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.car_follow"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.waypoint_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Waypoint Follow: {points} speed {speed}",
+    "inputs": {
+      "points": {
+        "type": "list",
+        "items": "point",
+        "default": [
+          {
+            "block": "nav.point",
+            "inputs": {
+              "x": 1,
+              "y": 0,
+              "heading": null,
+              "radius": 0.25
+            }
+          }
+        ]
+      },
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      }
+    },
+    "python": "modules.waypoint_follow({points}, {speed})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.waypoint_follow"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.instruction_follow",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Instructions: steps {steps} speed {speed}",
+    "inputs": {
+      "steps": {
+        "type": "list",
+        "default": [
+          [
+            1,
+            0.5,
+            0
+          ]
+        ]
+      },
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      }
+    },
+    "python": "modules.instruction_follow({steps}, {speed})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.instruction_follow"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.manual_drive",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Manual Drive: speed {speed}",
+    "inputs": {
+      "speed": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "speed"
+      },
+      "forward": {
+        "type": "choice",
+        "options": [
+          "left stick up",
+          "left stick down",
+          "left stick left",
+          "left stick right",
+          "right stick up",
+          "right stick down",
+          "right stick left",
+          "right stick right",
+          "left trigger",
+          "right trigger",
+          "button A",
+          "button B",
+          "button X",
+          "button Y",
+          "left stick button",
+          "right stick button"
+        ],
+        "python": {
+          "left stick up": "\"left_stick_up\"",
+          "left stick down": "\"left_stick_down\"",
+          "left stick left": "\"left_stick_left\"",
+          "left stick right": "\"left_stick_right\"",
+          "right stick up": "\"right_stick_up\"",
+          "right stick down": "\"right_stick_down\"",
+          "right stick left": "\"right_stick_left\"",
+          "right stick right": "\"right_stick_right\"",
+          "left trigger": "\"left_trigger\"",
+          "right trigger": "\"right_trigger\"",
+          "button A": "\"A\"",
+          "button B": "\"B\"",
+          "button X": "\"X\"",
+          "button Y": "\"Y\"",
+          "left stick button": "\"left_stick_button\"",
+          "right stick button": "\"right_stick_button\""
+        },
+        "default": "left stick up",
+        "keyword": "forward",
+        "more": true,
+        "label": "forward"
+      },
+      "backward": {
+        "type": "choice",
+        "options": [
+          "left stick up",
+          "left stick down",
+          "left stick left",
+          "left stick right",
+          "right stick up",
+          "right stick down",
+          "right stick left",
+          "right stick right",
+          "left trigger",
+          "right trigger",
+          "button A",
+          "button B",
+          "button X",
+          "button Y",
+          "left stick button",
+          "right stick button"
+        ],
+        "python": {
+          "left stick up": "\"left_stick_up\"",
+          "left stick down": "\"left_stick_down\"",
+          "left stick left": "\"left_stick_left\"",
+          "left stick right": "\"left_stick_right\"",
+          "right stick up": "\"right_stick_up\"",
+          "right stick down": "\"right_stick_down\"",
+          "right stick left": "\"right_stick_left\"",
+          "right stick right": "\"right_stick_right\"",
+          "left trigger": "\"left_trigger\"",
+          "right trigger": "\"right_trigger\"",
+          "button A": "\"A\"",
+          "button B": "\"B\"",
+          "button X": "\"X\"",
+          "button Y": "\"Y\"",
+          "left stick button": "\"left_stick_button\"",
+          "right stick button": "\"right_stick_button\""
+        },
+        "default": "left stick down",
+        "keyword": "backward",
+        "more": true,
+        "label": "backward"
+      },
+      "left": {
+        "type": "choice",
+        "options": [
+          "left stick up",
+          "left stick down",
+          "left stick left",
+          "left stick right",
+          "right stick up",
+          "right stick down",
+          "right stick left",
+          "right stick right",
+          "left trigger",
+          "right trigger",
+          "button A",
+          "button B",
+          "button X",
+          "button Y",
+          "left stick button",
+          "right stick button"
+        ],
+        "python": {
+          "left stick up": "\"left_stick_up\"",
+          "left stick down": "\"left_stick_down\"",
+          "left stick left": "\"left_stick_left\"",
+          "left stick right": "\"left_stick_right\"",
+          "right stick up": "\"right_stick_up\"",
+          "right stick down": "\"right_stick_down\"",
+          "right stick left": "\"right_stick_left\"",
+          "right stick right": "\"right_stick_right\"",
+          "left trigger": "\"left_trigger\"",
+          "right trigger": "\"right_trigger\"",
+          "button A": "\"A\"",
+          "button B": "\"B\"",
+          "button X": "\"X\"",
+          "button Y": "\"Y\"",
+          "left stick button": "\"left_stick_button\"",
+          "right stick button": "\"right_stick_button\""
+        },
+        "default": "right stick left",
+        "keyword": "left",
+        "more": true,
+        "label": "left"
+      },
+      "right": {
+        "type": "choice",
+        "options": [
+          "left stick up",
+          "left stick down",
+          "left stick left",
+          "left stick right",
+          "right stick up",
+          "right stick down",
+          "right stick left",
+          "right stick right",
+          "left trigger",
+          "right trigger",
+          "button A",
+          "button B",
+          "button X",
+          "button Y",
+          "left stick button",
+          "right stick button"
+        ],
+        "python": {
+          "left stick up": "\"left_stick_up\"",
+          "left stick down": "\"left_stick_down\"",
+          "left stick left": "\"left_stick_left\"",
+          "left stick right": "\"left_stick_right\"",
+          "right stick up": "\"right_stick_up\"",
+          "right stick down": "\"right_stick_down\"",
+          "right stick left": "\"right_stick_left\"",
+          "right stick right": "\"right_stick_right\"",
+          "left trigger": "\"left_trigger\"",
+          "right trigger": "\"right_trigger\"",
+          "button A": "\"A\"",
+          "button B": "\"B\"",
+          "button X": "\"X\"",
+          "button Y": "\"Y\"",
+          "left stick button": "\"left_stick_button\"",
+          "right stick button": "\"right_stick_button\""
+        },
+        "default": "right stick right",
+        "keyword": "right",
+        "more": true,
+        "label": "right"
+      }
+    },
+    "python": "modules.manual_drive({speed}, {forward}, {backward}, {left}, {right})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.manual_drive"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.stop",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Behaviors",
+    "label": "Stop",
+    "inputs": {},
+    "python": "modules.stop()",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.stop"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.marker_seen",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On AR Marker Detect: type {marker_type} ID {marker_id} size {size} (pixels)",
+    "inputs": {
+      "marker_id": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 249,
+        "default": null,
+        "keyword": "marker_id"
+      },
+      "size": {
+        "type": "number",
+        "min": 0,
+        "max": 640,
+        "default": 80,
+        "keyword": "size"
+      },
+      "marker_type": {
+        "type": "choice",
+        "options": [
+          "5x5",
+          "6x6"
+        ],
+        "python": {
+          "5x5": "\"5x5\"",
+          "6x6": "\"6x6\""
+        },
+        "default": "5x5",
+        "keyword": "marker_type",
+        "always": true
+      }
+    },
+    "python": "modules.marker_seen({marker_id}, {size}, {marker_type})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.marker_seen"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.object_seen",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Object Detect: class {target_class} size {size} (pixels)",
+    "inputs": {
+      "target_class": {
+        "type": "text",
+        "default": null,
+        "keyword": "target_class"
+      },
+      "size": {
+        "type": "number",
+        "min": 0,
+        "max": 640,
+        "default": 80,
+        "keyword": "size"
+      },
+      "score_threshold": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.5,
+        "keyword": "score_threshold",
+        "more": true,
+        "label": "score threshold"
+      }
+    },
+    "python": "modules.object_seen({target_class}, {size}, {score_threshold})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.object_seen"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.line_seen",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Line Detect: hue {h_low} to {h_high}",
+    "inputs": {
+      "h_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": 0,
+        "keyword": "h_low"
+      },
+      "h_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": 179,
+        "keyword": "h_high"
+      },
+      "s_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "keyword": "s_low",
+        "more": true,
+        "label": "saturation low"
+      },
+      "s_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 255,
+        "keyword": "s_high",
+        "more": true,
+        "label": "saturation high"
+      },
+      "v_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "keyword": "v_low",
+        "more": true,
+        "label": "value low"
+      },
+      "v_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": 255,
+        "keyword": "v_high",
+        "more": true,
+        "label": "value high"
+      },
+      "crop_top": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 0.6,
+        "keyword": "crop_top",
+        "more": true,
+        "label": "crop top"
+      },
+      "crop_bottom": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "keyword": "crop_bottom",
+        "more": true,
+        "label": "crop bottom"
+      },
+      "min_area": {
+        "type": "number",
+        "integer": true,
+        "min": 1,
+        "max": 100000,
+        "default": 30,
+        "keyword": "min_area",
+        "more": true,
+        "label": "min area (pixels)"
+      }
+    },
+    "python": "modules.line_seen({h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.line_seen"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.line_lost",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Line Loss: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      },
+      "h_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": null,
+        "keyword": "h_low",
+        "more": true,
+        "label": "hue low"
+      },
+      "h_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 179,
+        "default": null,
+        "keyword": "h_high",
+        "more": true,
+        "label": "hue high"
+      },
+      "s_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": null,
+        "keyword": "s_low",
+        "more": true,
+        "label": "saturation low"
+      },
+      "s_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": null,
+        "keyword": "s_high",
+        "more": true,
+        "label": "saturation high"
+      },
+      "v_low": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": null,
+        "keyword": "v_low",
+        "more": true,
+        "label": "value low"
+      },
+      "v_high": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 255,
+        "default": null,
+        "keyword": "v_high",
+        "more": true,
+        "label": "value high"
+      },
+      "crop_top": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": null,
+        "keyword": "crop_top",
+        "more": true,
+        "label": "crop top"
+      },
+      "crop_bottom": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": null,
+        "keyword": "crop_bottom",
+        "more": true,
+        "label": "crop bottom"
+      },
+      "min_area": {
+        "type": "number",
+        "integer": true,
+        "min": 1,
+        "max": 100000,
+        "default": null,
+        "keyword": "min_area",
+        "more": true,
+        "label": "min area (pixels)"
+      }
+    },
+    "python": "modules.line_lost({seconds}, {h_low}, {h_high}, {s_low}, {s_high}, {v_low}, {v_high}, {crop_top}, {crop_bottom}, {min_area})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.line_lost"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.marker_lost",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On AR Marker Loss: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      },
+      "marker_id": {
+        "type": "number",
+        "integer": true,
+        "min": 0,
+        "max": 249,
+        "default": null,
+        "keyword": "marker_id",
+        "more": true,
+        "label": "ID"
+      },
+      "marker_type": {
+        "type": "choice",
+        "options": [
+          "5x5",
+          "6x6"
+        ],
+        "python": {
+          "5x5": "\"5x5\"",
+          "6x6": "\"6x6\""
+        },
+        "default": null,
+        "keyword": "marker_type",
+        "more": true,
+        "label": "type"
+      }
+    },
+    "python": "modules.marker_lost({seconds}, {marker_id}, {marker_type})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.marker_lost"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.object_lost",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Object Loss: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      },
+      "target_class": {
+        "type": "text",
+        "default": null,
+        "keyword": "target_class",
+        "more": true,
+        "label": "class"
+      },
+      "score_threshold": {
+        "type": "number",
+        "min": 0,
+        "max": 1,
+        "default": null,
+        "keyword": "score_threshold",
+        "more": true,
+        "label": "score threshold"
+      }
+    },
+    "python": "modules.object_lost({seconds}, {target_class}, {score_threshold})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.object_lost"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.safety_stopped",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Obstacle Detect: {distance} (m)",
+    "inputs": {
+      "distance": {
+        "type": "number",
+        "min": 0.05,
+        "max": 10,
+        "default": 0.8,
+        "keyword": "distance",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.safety_stopped({distance})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.safety_stopped"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.path_clear",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Path Clear: {distance} (m) for {seconds} (s)",
+    "inputs": {
+      "distance": {
+        "type": "number",
+        "min": 0.05,
+        "max": 10,
+        "default": 1,
+        "keyword": "distance",
+        "always": true,
+        "positional": true
+      },
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.path_clear({distance}, {seconds})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.path_clear"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.time_passed",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Time Elapsed: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 3,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.time_passed({seconds})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.time_passed"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.distance_driven",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Distance Driven: {meters} (m)",
+    "inputs": {
+      "meters": {
+        "type": "number",
+        "min": 0.01,
+        "max": 1000,
+        "default": 1,
+        "keyword": "meters",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.distance_driven({meters})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.distance_driven"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.turned",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Turn Angle: {degrees} (degrees) direction {direction}",
+    "inputs": {
+      "degrees": {
+        "type": "number",
+        "min": 1,
+        "max": 3600,
+        "default": 90,
+        "keyword": "degrees",
+        "always": true,
+        "positional": true
+      },
+      "direction": {
+        "type": "choice",
+        "options": [
+          "either",
+          "left",
+          "right"
+        ],
+        "python": {
+          "either": "\"either\"",
+          "left": "\"left\"",
+          "right": "\"right\""
+        },
+        "default": "either",
+        "keyword": "direction",
+        "positional": true
+      }
+    },
+    "python": "modules.turned({degrees}, {direction})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.turned"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.button_pressed",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Button Press: {button}",
+    "inputs": {
+      "button": {
+        "type": "choice",
+        "options": [
+          "A",
+          "B",
+          "X",
+          "Y"
+        ],
+        "python": {
+          "A": "\"A\"",
+          "B": "\"B\"",
+          "X": "\"X\"",
+          "Y": "\"Y\""
+        },
+        "default": "A",
+        "keyword": "button",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.button_pressed({button})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.button_pressed"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.car_stuck",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Car Stuck: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 1,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.car_stuck({seconds})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.car_stuck"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.steps_finished",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Finish of Instructions",
+    "inputs": {},
+    "python": "modules.steps_finished()",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.steps_finished"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.waypoints_finished",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Finish of Waypoint Follow",
+    "inputs": {},
+    "python": "modules.waypoints_finished()",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.waypoints_finished"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.waypoint_unreachable",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Waypoint Unreachable",
+    "inputs": {},
+    "python": "modules.waypoint_unreachable()",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.waypoint_unreachable"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.at_waypoint",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Waypoint Reached: x {x} y {y} (m)",
+    "inputs": {
+      "x": {
+        "type": "number",
+        "min": -10000,
+        "max": 10000,
+        "unit": "m",
+        "default": 0
+      },
+      "y": {
+        "type": "number",
+        "min": -10000,
+        "max": 10000,
+        "unit": "m",
+        "default": 0
+      },
+      "radius": {
+        "type": "number",
+        "min": 0.1,
+        "max": 5,
+        "default": 0.5,
+        "keyword": "radius",
+        "more": true,
+        "label": "radius (m)"
+      },
+      "heading": {
+        "type": "number",
+        "min": 0,
+        "max": 360,
+        "default": null,
+        "keyword": "heading",
+        "more": true,
+        "label": "heading (degrees)"
+      },
+      "tolerance": {
+        "type": "number",
+        "min": 1,
+        "max": 180,
+        "default": 30,
+        "keyword": "tolerance",
+        "more": true,
+        "label": "heading tolerance (degrees)"
+      }
+    },
+    "python": "modules.at_waypoint({x}, {y}, {radius}, {heading}, {tolerance})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.at_waypoint"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.localization_lost",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Localization Loss: {seconds} (s)",
+    "inputs": {
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600,
+        "default": 3,
+        "keyword": "seconds",
+        "always": true,
+        "positional": true
+      }
+    },
+    "python": "modules.localization_lost({seconds})",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.localization_lost"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.localization_found",
+    "kind": "value",
+    "category": "modules",
+    "group": "Checks",
+    "label": "On Localization Found",
+    "inputs": {},
+    "python": "modules.localization_found()",
+    "returns": "boolean",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.localization_found"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.show_text",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "Dot Matrix: {text}",
+    "inputs": {
+      "text": {
+        "type": "text",
+        "default": "text"
+      }
+    },
+    "python": "modules.show_text({text})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.show_text"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.led_pattern",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "LED Strip: {pattern} color {color}",
+    "inputs": {
+      "pattern": {
+        "type": "choice",
+        "options": [
+          "solid",
+          "blink",
+          "breathe",
+          "chase",
+          "rainbow"
+        ],
+        "python": {
+          "solid": "\"solid\"",
+          "blink": "\"blink\"",
+          "breathe": "\"breathe\"",
+          "chase": "\"chase\"",
+          "rainbow": "\"rainbow\""
+        },
+        "default": "solid",
+        "keyword": "pattern",
+        "always": true,
+        "positional": true
+      },
+      "color": {
+        "type": "text",
+        "hex": true,
+        "default": "#00a0ff",
+        "keyword": "color",
+        "positional": true
+      },
+      "speed": {
+        "type": "number",
+        "min": 0.1,
+        "max": 3,
+        "default": 1,
+        "keyword": "speed",
+        "more": true,
+        "label": "speed (Hz)"
+      }
+    },
+    "python": "modules.led_pattern({pattern}, {color}, {speed})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.led_pattern"
+    ],
+    "support": [
+      "sim",
+      "car"
+    ]
+  },
+  {
+    "id": "modules.capture_image",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "Capture Image: {image} at state {when}",
+    "inputs": {
+      "image": {
+        "type": "choice",
+        "options": [
+          "color",
+          "depth",
+          "lidar"
+        ],
+        "python": {
+          "color": "\"color\"",
+          "depth": "\"depth\"",
+          "lidar": "\"lidar\""
+        },
+        "default": "color",
+        "keyword": "image",
+        "always": true,
+        "positional": true
+      },
+      "when": {
+        "type": "choice",
+        "options": [
+          "enter",
+          "exit"
+        ],
+        "python": {
+          "enter": "\"enter\"",
+          "exit": "\"exit\""
+        },
+        "default": "enter",
+        "keyword": "when"
+      },
+      "dataset": {
+        "type": "text",
+        "default": null,
+        "keyword": "dataset",
+        "more": true,
+        "label": "dataset"
+      }
+    },
+    "python": "modules.capture_image({image}, {when}, {dataset})",
+    "needs": "modules.begin",
+    "api": [
+      "racecar_modules.capture_image"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.record",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "Record Data: {preset}",
+    "inputs": {
+      "preset": {
+        "type": "text",
+        "default": "state"
+      }
+    },
+    "python": "modules.record({preset})",
+    "api": [
+      "racecar_modules.record"
+    ],
+    "support": [
+      "car"
+    ]
+  },
+  {
+    "id": "modules.stop_recording",
+    "kind": "statement",
+    "category": "modules",
+    "group": "Actions",
+    "label": "Stop Recording",
+    "inputs": {},
+    "python": "modules.stop_recording()",
+    "api": [
+      "racecar_modules.stop_recording"
+    ],
+    "support": [
+      "car"
+    ]
+  }
+]

@@ -14,6 +14,7 @@ Target library: racecar-neo-library `v0.9.4-bot`.
 - [Data Processing Blocks](#data-processing-blocks)
 - [Display Blocks](#display-blocks)
 - [Control Blocks](#control-blocks)
+- [Modules Blocks](#modules-blocks)
 - [Generated Program](#generated-program)
 - [Simulator and Car Support](#simulator-and-car-support)
 
@@ -33,7 +34,7 @@ that definition.
 
 Value types are `number`, `boolean`, `text`, `color`, `list`, `image`,
 `contour`, `range` (a color range), `named_range` (a color range with a name), `marker`,
-`object`, `matrix` (a dot matrix pattern), and `any`. A value block connects only to an input of its own type;
+`object`, `matrix` (a dot matrix pattern), `point` (a waypoint), and `any`. A value block connects only to an input of its own type;
 `any` connects to every type. Other inputs are typed or picked in the block:
 `choice`, `variable`, `function`, `code`, and `comment`.
 
@@ -90,6 +91,7 @@ One JSON object per block, in `src/definitions/`:
 | `whole`    | `true` when a number has no fraction, `"inputs"` when that depends on the inputs |
 | `api`      | Library methods the block uses; tests check that they exist      |
 | `helpers`  | Support code the generator adds to the program once              |
+| `needs`    | Block that must run before this one in `on update`               |
 | `support`  | Where the block has an effect: `sim`, `car`, or both             |
 
 A `choice` input lists its `options`. Its `python` map gives the code for each
@@ -114,6 +116,22 @@ nothing for 1000:
 ```json
 "range": {"type": "number", "default": 1000, "keyword": "max_range"}
 ```
+
+With `positional`, the argument is written without its name, before those with names. All of these
+except the last one need `always`. A call that gives them by name also becomes the block.
+
+A `trailing` input is a last item of a list in Python. It is left out when it and every later item
+have their default. In front of another item, an empty one is `None`.
+
+A `list` input with `items` takes only values of that type, such as `point`.
+
+A `text` input with `hex` takes a color such as `#00a0ff`.
+
+An input with `keyword` or `trailing` may stay empty when its default is `null`. The argument is then
+left out.
+
+An input with `more` is not in the block's label. It has a `label` of its own, and the editor
+shows it after **+** is pressed. **-** gives these inputs their defaults and hides them.
 
 A stack in `bodies` can have a `joined` template and label. They are used when the stack
 holds only one block, with the same `id` as the block around it. This is how `else` with
@@ -147,6 +165,7 @@ A released `id` is never renamed or reused.
 | Sensors          | `sensor`   | `#19686C` | `#FFFFFF` | 6.49:1 |
 | Images           | `image`    | `#19686C` | `#FFFFFF` | 6.49:1 |
 | Display          | `display`  | `#505166` | `#FFFFFF` | 7.75:1 |
+| Modules          | `modules`  | `#2F4B8F` | `#FFFFFF` | 8.32:1 |
 | Logic            | `logic`    | `#E3E3EB` | `#231F20` | 12.77:1 |
 | Math             | `math`     | `#E3E3EB` | `#231F20` | 12.77:1 |
 | Variables        | `variable` | `#E3E3EB` | `#231F20` | 12.77:1 |
@@ -256,9 +275,6 @@ and the reason:
 | `Racecar.set_start_update`       | Every generated program calls it                                       |
 | `Racecar.go`                     | Every generated program calls it                                       |
 | `Drive.get_max_speed`            | No block yet; a program can keep the value in a variable               |
-| `Nav.follow`                     | No block yet; the go to blocks drive to one point                      |
-| `Nav.get_waypoint`               | No block yet; belongs to follow                                        |
-| `racecar_modules`                | Functions of the Modules app; no blocks yet                            |
 | `racecar_behaviors`              | Calculations for racecar_modules                                       |
 
 ## Operation Blocks
@@ -435,6 +451,9 @@ These work in the simulator and on the car.
 | navigate to x (x) y (y) (m)                        | `statement` | Car      | `Nav.go_to`                    |
 | navigate to x (x) y (y) (m) facing (heading) (degrees) | `statement` | Car  | `Nav.go_to`                    |
 | navigate forward (distance) (m)                    | `statement` | Car      | `Nav.move`                     |
+| waypoint: x (x) y (y) (m), heading, radius         | `value`     | Both     |                                |
+| navigate through waypoints (points) speed (speed) (m/s) | `statement` | Car      | `Nav.follow`                   |
+| number of current waypoint                         | `value`     | Car      | `Nav.get_waypoint`             |
 | run mission (name)                                 | `statement` | Car      | `Nav.run_mission`              |
 | cancel navigation                                  | `statement` | Car      | `Nav.cancel`                   |
 | navigation has a goal                              | `value`     | Car      | `Nav.is_active`                |
@@ -449,10 +468,77 @@ These work in the simulator and on the car.
 - Navigation needs a loaded map. Positions are map meters, and headings are degrees.
 - A new goal starts only when no other goal is active. The car prints why it refused one.
 - While a goal is active, the program keeps running and the car ignores drive blocks.
+- A waypoint writes `[x, y]`, `[x, y, heading]`, or `[x, y, heading, radius]`. An empty heading
+  is any, and the radius is the distance in meters that counts as reached.
+- `number of current waypoint` starts at 0.
 - A negative distance in `navigate forward` backs the car up.
 - `distance left to waypoint` gives 0 without a goal, so check `navigation has a goal`
   first.
 - `navigation path` is a list of points, each with x and y.
+
+## Modules Blocks
+
+These call `racecar_modules`, the behaviors of the RACECAR Neo Modules app. The generator adds
+`import racecar_modules as modules` to a program that needs it.
+
+| Block                                              | Kind        | Library Function  |
+| -------------------------------------------------- | ----------- | ----------------- |
+| begin Modules: state (name)                        | `statement` | `begin`           |
+| restart state                                      | `statement` | `restart`         |
+| set safety stop to (distance) (m)                  | `statement` | `set_safety_stop` |
+| waypoints are on map (name)                        | `statement` | `set_map`         |
+| Line Follow: speed, hue, and more settings         | `statement` | `line_follow`     |
+| Wall Follow: speed, mode, and more settings        | `statement` | `wall_follow`     |
+| Marker Follow: speed, type, ID, and more settings  | `statement` | `marker_follow`   |
+| Car Follow: speed, class, and more settings        | `statement` | `car_follow`      |
+| Waypoint Follow: waypoints (list), speed           | `statement` | `waypoint_follow` |
+| Instructions: steps (list), speed                  | `statement` | `instruction_follow` |
+| Manual Drive: speed, and the control of each direction | `statement` | `manual_drive` |
+| Stop                                               | `statement` | `stop`            |
+| On AR Marker Detect: type, ID, size (pixels) | `value` | `marker_seen` |
+| On Object Detect: class, size (pixels), and more settings | `value` | `object_seen` |
+| On Line Detect: hue, and more settings | `value` | `line_seen` |
+| On Line Loss: time (s), and more settings | `value` | `line_lost` |
+| On AR Marker Loss: time (s), and more settings | `value` | `marker_lost` |
+| On Object Loss: time (s), and more settings | `value` | `object_lost` |
+| On Obstacle Detect: distance (m) | `value` | `safety_stopped` |
+| On Path Clear: distance (m), time (s) | `value` | `path_clear` |
+| On Time Elapsed: time (s) | `value` | `time_passed` |
+| On Distance Driven: distance (m) | `value` | `distance_driven` |
+| On Turn Angle: angle (degrees), direction | `value` | `turned` |
+| On Button Press: button | `value` | `button_pressed` |
+| On Car Stuck: time (s) | `value` | `car_stuck` |
+| On Finish of Instructions | `value` | `steps_finished` |
+| On Finish of Waypoint Follow | `value` | `waypoints_finished` |
+| On Waypoint Unreachable | `value` | `waypoint_unreachable` |
+| On Waypoint Reached: x, y (m), and more settings | `value` | `at_waypoint` |
+| On Localization Loss: time (s) | `value` | `localization_lost` |
+| On Localization Found | `value` | `localization_found` |
+| Dot Matrix: text | `statement` | `show_text` |
+| LED Strip: pattern, color, and speed | `statement` | `led_pattern` |
+| Capture Image: image, at state enter or exit, and dataset | `statement` | `capture_image` |
+| Record Data: preset | `statement` | `record` |
+| Stop Recording | `statement` | `stop_recording` |
+
+- A program keeps the name of its state in a shared variable, and picks the behavior with
+  `if` and `else if`. `begin Modules` comes first in `on update`, and a behavior without it is
+  a problem.
+- The checks return true or false, for an `if`. The loss checks watch the target of the running
+  behavior until a setting behind **+** is filled.
+- `Car Follow`, `Waypoint Follow`, and the blocks for objects, waypoints, localization, images, and recordings work on
+  the car only.
+- With an empty class, `Car Follow` follows an object of any class. With an empty ID,
+  `Marker Follow` follows the largest marker.
+- Set the marker type to 6x6 in the simulator. Printed courses use 5x5.
+- Put `Record Data` in `on start`.
+- A safety stop of 0 (m) is off.
+- Each step of `Instructions` is a list with a time in seconds, a speed, and an angle.
+- Times and distances of a state start from 0 when the variable changes. `restart state` starts
+  them again when a state goes back to itself.
+- `modules` cannot be the name of a variable in a program with these blocks.
+
+`tests/cases/valid/modules.blocks.json` switches between two lines with button A, and
+`tests/cases/valid/modules_behaviors.blocks.json` goes through the other behaviors.
 
 ## Generated Program
 

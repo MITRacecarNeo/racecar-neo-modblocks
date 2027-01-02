@@ -34,7 +34,7 @@
     "category": "sensor",
     "label": "marker {marker} seen within {distance}",
     "inputs": {
-      "marker": { "type": "number", "default": 0, "keyword": "marker_id" },
+      "marker": { "type": "number", "default": null, "keyword": "marker_id" },
       "distance": { "type": "number", "default": 100, "keyword": "distance" }
     },
     "python": "robot.seen({marker}, {distance})",

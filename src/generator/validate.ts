@@ -27,6 +27,7 @@ const SLOT_NEEDS: Partial<Record<InputType, string>> = {
   marker: "a marker",
   object: "an object",
   matrix: "a dot matrix pattern",
+  point: "a waypoint",
   any: "a value",
 };
 
@@ -50,6 +51,13 @@ export function isWhole(value: unknown, definitions: Definitions): boolean {
   return Object.keys(definition.inputs).every((name) => isWhole(inputs[name], definitions));
 }
 
+/** An optional argument without a value of its own: the library chooses when the slot is empty. */
+export function mayStayEmpty(input: InputDefinition): boolean {
+  return (input.keyword !== undefined || input.trailing === true) && input.default === null;
+}
+
+export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
 interface Stack {
   path: string;
   sets: Set<string>;
@@ -64,10 +72,15 @@ class Validator {
   private readonly functions = new Set<string>();
   /** Code at the top of the file, which can define names. */
   private python = "";
+  /** Blocks that need another one before them, and the blocks that they need, in the order they run. */
+  private readonly order: { id: string; needs?: string | undefined; path: string }[] = [];
+  private readonly needed: Set<string>;
   /** Names that support code of this program defines. */
   private readonly helpers = new Set<string>();
 
-  constructor(private readonly definitions: Definitions, private readonly allowEmpty: boolean) {}
+  constructor(private readonly definitions: Definitions, private readonly allowEmpty: boolean) {
+    this.needed = new Set([...definitions.blocks.values()].flatMap((block) => block.needs ?? []));
+  }
 
   private report(path: string, code: string, message: string): void {
     this.problems.push({ path, code, message });
@@ -108,6 +121,8 @@ class Validator {
       this.definitions.helpers.get(name)?.requires.forEach(add);
     };
     names.forEach(add);
+    // Only these blocks need the name, so other programs can use it for a variable.
+    if (typeof value.block === "string" && this.definitions.blocks.get(value.block)?.python?.startsWith("modules.")) this.helpers.add("modules");
     Object.values(value).forEach((item) => this.findHelpers(item));
   }
 
@@ -151,6 +166,7 @@ class Validator {
     });
     for (const { stack } of stacks) this.checkNames(stack);
     this.checkCycles(stacks);
+    if (!this.allowEmpty && !stacks.some(({ stack }) => stack.hasCode)) this.checkOrder();
     this.checkLayout(file.layout);
   }
 
@@ -232,6 +248,7 @@ class Validator {
       this.report(path, "unknown_block", `Unknown block "${block.block}".`);
       return null;
     }
+    if (definition.needs || this.needed.has(definition.id)) this.order.push({ id: definition.id, needs: definition.needs, path });
     this.checkKeys(block, definition.bodies ? ["block", "inputs", "bodies"] : ["block", "inputs"], path);
 
     const inputs = block.inputs === undefined ? {} : block.inputs;
@@ -272,7 +289,7 @@ class Validator {
 
   private checkValue(value: unknown, input: InputDefinition, path: string, stack: Stack): void {
     if (value === null && input.type !== "code" && input.type !== "comment") {
-      if (!this.allowEmpty) this.report(path, "empty_slot", "Fill in this empty slot.");
+      if (!this.allowEmpty && !mayStayEmpty(input)) this.report(path, "empty_slot", "Fill in this empty slot.");
       return;
     }
     switch (input.type) {
@@ -307,7 +324,7 @@ class Validator {
       const definition = this.checkBlock(value, path, stack);
       if (!definition) return;
       // The generator writes support functions below the variables.
-      if (path.startsWith("variables") && definition.helpers) {
+      if (path.startsWith("variables") && (definition.helpers || definition.needs)) {
         this.report(path, "bad_value", "A starting value cannot use this block.");
       }
       const fits = input.type === "any" || definition.returns === "any" || definition.returns === input.type;
@@ -333,14 +350,17 @@ class Validator {
       return;
     }
     if (typeof value === "boolean" && accepts("boolean")) return;
-    if (typeof value === "string" && accepts("text")) return;
+    if (typeof value === "string" && accepts("text")) {
+      if (input.hex && !HEX_COLOR.test(value)) this.report(path, "bad_value", "Enter a color such as #00a0ff.");
+      return;
+    }
     if (Array.isArray(value) && input.type === "color") {
       const valid = value.length === 3 && value.every((part) => Number.isInteger(part) && part >= 0 && part <= 255);
       if (!valid) this.report(path, "bad_value", "A color has three whole numbers from 0 to 255.");
       return;
     }
     if (Array.isArray(value) && accepts("list")) {
-      value.forEach((item: unknown, i) => this.checkValue(item, { type: "any" }, `${path}[${i}]`, stack));
+      value.forEach((item: unknown, i) => this.checkValue(item, { type: input.items ?? "any" }, `${path}[${i}]`, stack));
       return;
     }
     this.report(path, "bad_value", `This slot needs ${SLOT_NEEDS[input.type]}.`);
@@ -353,6 +373,21 @@ class Validator {
       if (!stack.sets.has(name) && !this.globals.has(name) && !this.inPython(name)) {
         this.report(path, "unknown_variable", `Set "${name}" in this stack first.`);
       }
+    }
+  }
+
+  /** Reports the first block in each stack that runs before the one it needs. Code and functions can hold that one too. */
+  private checkOrder(): void {
+    for (const id of this.needed) {
+      const places = this.order.filter((entry) => entry.id === id).map((entry) => entry.path);
+      if (this.inPython(id) || places.some((path) => path.startsWith("program.functions"))) continue;
+      const users = this.order.filter((entry) => entry.needs === id);
+      const label = (this.definitions.blocks.get(id)?.label ?? id).split(":")[0];
+      const start = users.find((entry) => entry.path.startsWith("program.start["));
+      if (start && !places.some((path) => path.startsWith("program.start["))) this.report(start.path, "wrong_stack", 'Move this block to "on update".');
+      const first = this.order.find((entry) => entry.path.startsWith("program.update[") && (entry.id === id || entry.needs === id));
+      const user = first ?? users.find((entry) => entry !== start && !entry.path.startsWith("program.start["));
+      if (user && user.id !== id) this.report(user.path, "missing_block", `Put "${label}" first in "on update".`);
     }
   }
 

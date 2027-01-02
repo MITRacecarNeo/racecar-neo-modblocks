@@ -89,13 +89,15 @@ def code(block: dict[str, Any]) -> str:
 
 
 def library_calls(source: str) -> Iterator[tuple[str, ast.Call]]:
-    """Calls on rc and rc_utils, with the library's name for each."""
+    """Calls on rc, rc_utils, and modules, with the library's name for each."""
     for node in ast.walk(ast.parse(source)):
         if not isinstance(node, ast.Call):
             continue
         root, *names = ast.unparse(node.func).split(".")
         if root == "rc_utils":
             yield f"racecar_utils.{names[0]}", node
+        elif root == "modules":
+            yield f"racecar_modules.{names[0]}", node
         elif root == "rc" and len(names) == 1:
             yield f"racecar_core.Racecar.{names[0]}", node
         elif root == "rc":
@@ -164,6 +166,24 @@ def test_car_only_blocks_match_the_simulator() -> None:
         for function in owner.body:
             if isinstance(function, ast.FunctionDef) and "self.__warn()" in ast.unparse(function):
                 car_only.add(f"{module}.{name}.{function.name}")
+    car_only |= {
+        f"racecar_modules.{name}"
+        for name in (
+            "at_waypoint",
+            "capture_image",
+            "localization_found",
+            "localization_lost",
+            "object_lost",
+            "record",
+            "stop_recording",
+            "waypoint_unreachable",
+            "waypoints_finished",
+        )
+    }
+    for function in tree("racecar_modules.py").body:
+        if isinstance(function, ast.FunctionDef):
+            if "The simulator has no" in (ast.get_docstring(function) or ""):
+                car_only.add(f"racecar_modules.{function.name}")
     for block in BLOCKS:
         called = {api for api, _ in library_calls(code(block))}
         if called:

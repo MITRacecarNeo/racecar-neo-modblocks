@@ -18,11 +18,16 @@ export function joinedBody(definition: BlockDefinition): BodyDefinition | undefi
   return definition.bodies?.find((body) => body.joined);
 }
 
-function button(sign: "+" | "-", text: string, color: string, action: (block: BranchBlock) => void): Blockly.FieldImage {
+export function signImage(sign: "+" | "-", color: string): string {
   const line = sign === "+" ? "M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" : "M4 10h16v4H4z";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${color}" d="${line}"/></svg>`;
-  const field = new Blockly.FieldImage(`data:image/svg+xml,${encodeURIComponent(svg)}`, 16, 16, text, () => {
-    const block = field.getSourceBlock() as BranchBlock;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/** A button on a block. It does nothing in the toolbox. */
+export function signField(sign: "+" | "-", text: string, color: string, action: (block: Blockly.Block) => void): Blockly.FieldImage {
+  const field = new Blockly.FieldImage(signImage(sign, color), 16, 16, text, () => {
+    const block = field.getSourceBlock() as Blockly.Block;
     if (!block.isInFlyout) action(block);
   });
   field.setTooltip(text);
@@ -91,7 +96,7 @@ const MUTATOR = {
     while (this.branches < branches) {
       const branch = this.branches++;
       this.appendValueInput(branchInput(branch, value)).setCheck(type).appendField(label);
-      const remove = button("-", `Remove ${label}`, color, (block) => removeBranch(block, branch));
+      const remove = signField("-", `Remove ${label}`, color, (block) => removeBranch(block as BranchBlock, branch));
       this.appendDummyInput(branchInput(branch, "remove")).appendField(remove);
       this.appendStatementInput(branchInput(branch, stack));
       if (!this.getInput(end)) continue;
@@ -110,7 +115,10 @@ const MUTATOR = {
 
 function addButton(this: Blockly.Block): void {
   const { stack, label, color } = branchParts(this);
-  const add = button("+", `Add ${label}`, color, (block) => changeBranches(block, () => block.setBranches(block.branches + 1)));
+  const add = signField("+", `Add ${label}`, color, (owner) => {
+    const block = owner as BranchBlock;
+    changeBranches(block, () => block.setBranches(block.branches + 1));
+  });
   this.appendDummyInput("add").appendField(add);
   this.moveInputBefore("add", stack);
 }

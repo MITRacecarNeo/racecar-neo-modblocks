@@ -123,11 +123,15 @@ are not covered by this license.
 
 Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 
-### [Unreleased]
+### [0.4.0] - 2027-01-01
 
 - Added: editor bundle for host apps, which works without internet.
-- Fixed: the editor loaded its icons and sounds from a website.
+- Added: blocks for waypoints and driving through them.
+- Added: blocks for the Modules app's behaviors, checks, and actions, with a **+** button for more settings.
+- Changed: the editor shows lists and waypoints inside a list below each other.
 - Changed: setup steps for a new download and for Linux, and sample programs in the README.
+- Fixed: the editor loaded its icons and sounds from a website.
+- Fixed: a dropped block could lose the keyboard focus.
 
 ### [0.3.4] - 2026-12-31
 

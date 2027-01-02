@@ -1,0 +1,181 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.4-bot",
+  "variables": [
+    {
+      "name": "state",
+      "value": ""
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "state",
+          "value": "Tour"
+        }
+      },
+      {
+        "block": "modules.restart"
+      },
+      {
+        "block": "drive.set_max_speed",
+        "inputs": {
+          "speed": 0.25
+        }
+      },
+      {
+        "block": "modules.set_safety_stop",
+        "inputs": {
+          "distance": 0
+        }
+      },
+      {
+        "block": "modules.set_map",
+        "inputs": {
+          "name": "classroom"
+        }
+      }
+    ],
+    "update": [
+      {
+        "block": "modules.begin",
+        "inputs": {
+          "state": "state"
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "text.equals",
+            "inputs": {
+              "a": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "state"
+                }
+              },
+              "state": "is",
+              "b": "Tour"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.waypoint_follow",
+              "inputs": {
+                "points": [
+                  {
+                    "block": "nav.point",
+                    "inputs": {
+                      "x": 1,
+                      "y": 2,
+                      "heading": null,
+                      "radius": 0.25
+                    }
+                  },
+                  {
+                    "block": "nav.point",
+                    "inputs": {
+                      "x": 3,
+                      "y": 4,
+                      "heading": 90,
+                      "radius": 0.25
+                    }
+                  },
+                  {
+                    "block": "nav.point",
+                    "inputs": {
+                      "x": 5,
+                      "y": 6,
+                      "heading": null,
+                      "radius": 0.5
+                    }
+                  }
+                ],
+                "speed": 0.6
+              }
+            },
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "modules.waypoints_finished"
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "variables.set",
+                    "inputs": {
+                      "name": "state",
+                      "value": "Done"
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "block": "logic.if",
+                    "inputs": {
+                      "condition": {
+                        "block": "modules.waypoint_unreachable"
+                      }
+                    },
+                    "bodies": {
+                      "do": [
+                        {
+                          "block": "variables.set",
+                          "inputs": {
+                            "name": "state",
+                            "value": "Done"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "else": [
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "text.equals",
+                  "inputs": {
+                    "a": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "state"
+                      }
+                    },
+                    "state": "is",
+                    "b": "Done"
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "modules.stop"
+                  }
+                ],
+                "else": [
+                  {
+                    "block": "modules.stop"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": []
+  }
+}

@@ -3,7 +3,7 @@
 export type Kind = "event" | "statement" | "container" | "value";
 
 /** Types a value block can return and a value input can accept. */
-export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "range" | "named_range" | "area" | "marker" | "object" | "matrix" | "any";
+export type ValueType = "number" | "boolean" | "text" | "color" | "list" | "image" | "contour" | "range" | "named_range" | "area" | "marker" | "object" | "matrix" | "point" | "any";
 
 export type InputType = ValueType | "choice" | "variable" | "function" | "code" | "comment";
 
@@ -28,10 +28,24 @@ export interface InputDefinition {
   /** What the block does to a variable; without it, the block only reads the variable. */
   access?: "set" | "change";
   default?: unknown;
-  /** Python name of an optional argument. It is written as name=value, and left out when the value is the default. */
+  /**
+   * Python name of an optional argument. It is written as name=value, and left out when the value is the default.
+   * With null as the default, the slot may stay empty.
+   */
   keyword?: string;
   /** The keyword is written even when the value is the default. */
   always?: boolean;
+  /** The argument is written without its name. Only the last of these can lack always. */
+  positional?: boolean;
+  /** A last item of a list in Python. It is left out with the later ones when all have their default. */
+  trailing?: boolean;
+  /** Type of the items of a list; any without it. */
+  items?: ValueType;
+  /** The text is a color such as #00a0ff. */
+  hex?: boolean;
+  /** The editor shows the input after the + button of the block is pressed, with this label. */
+  more?: boolean;
+  label?: string;
 }
 
 export interface BodyDefinition {
@@ -61,6 +75,8 @@ export interface BlockDefinition {
   /** The number is always whole, or is whole when every input is. */
   whole?: true | "inputs";
   helpers?: string[];
+  /** Id of a block that runs before this one in each update. */
+  needs?: string;
   /** Library methods the block calls, as module.Class.method. */
   api?: string[];
   support: ("sim" | "car")[];

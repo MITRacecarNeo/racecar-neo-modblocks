@@ -1,0 +1,519 @@
+{
+  "format": "racecar-neo-modblocks",
+  "version": 1,
+  "library": "v0.9.4-bot",
+  "variables": [
+    {
+      "name": "state",
+      "value": ""
+    }
+  ],
+  "program": {
+    "start": [
+      {
+        "block": "variables.set",
+        "inputs": {
+          "name": "state",
+          "value": "Walls"
+        }
+      },
+      {
+        "block": "modules.restart"
+      }
+    ],
+    "update": [
+      {
+        "block": "modules.begin",
+        "inputs": {
+          "state": "state"
+        }
+      },
+      {
+        "block": "logic.if",
+        "inputs": {
+          "condition": {
+            "block": "text.equals",
+            "inputs": {
+              "a": {
+                "block": "variables.get",
+                "inputs": {
+                  "name": "state"
+                }
+              },
+              "state": "is",
+              "b": "Walls"
+            }
+          }
+        },
+        "bodies": {
+          "do": [
+            {
+              "block": "modules.wall_follow",
+              "inputs": {
+                "speed": 0.8,
+                "mode": "dynamic",
+                "kp": 0.5,
+                "kd": 4,
+                "speed_kp": 0,
+                "speed_kd": 0,
+                "window": 10,
+                "lookahead": 3,
+                "look_angle": 55,
+                "width": 80,
+                "side_weight": 0
+              }
+            },
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "controller.was_pressed",
+                  "inputs": {
+                    "button": "A"
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "variables.set",
+                    "inputs": {
+                      "name": "state",
+                      "value": "Same Distance"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "else": [
+            {
+              "block": "logic.if",
+              "inputs": {
+                "condition": {
+                  "block": "text.equals",
+                  "inputs": {
+                    "a": {
+                      "block": "variables.get",
+                      "inputs": {
+                        "name": "state"
+                      }
+                    },
+                    "state": "is",
+                    "b": "Same Distance"
+                  }
+                }
+              },
+              "bodies": {
+                "do": [
+                  {
+                    "block": "modules.wall_follow",
+                    "inputs": {
+                      "speed": 1,
+                      "mode": "static",
+                      "kp": 0.7,
+                      "kd": 4,
+                      "speed_kp": 0,
+                      "speed_kd": 0,
+                      "window": 10,
+                      "lookahead": 3,
+                      "look_angle": 55,
+                      "width": 80,
+                      "side_weight": -0.1
+                    }
+                  },
+                  {
+                    "block": "logic.if",
+                    "inputs": {
+                      "condition": {
+                        "block": "controller.was_pressed",
+                        "inputs": {
+                          "button": "A"
+                        }
+                      }
+                    },
+                    "bodies": {
+                      "do": [
+                        {
+                          "block": "variables.set",
+                          "inputs": {
+                            "name": "state",
+                            "value": "Marker"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "else": [
+                  {
+                    "block": "logic.if",
+                    "inputs": {
+                      "condition": {
+                        "block": "text.equals",
+                        "inputs": {
+                          "a": {
+                            "block": "variables.get",
+                            "inputs": {
+                              "name": "state"
+                            }
+                          },
+                          "state": "is",
+                          "b": "Marker"
+                        }
+                      }
+                    },
+                    "bodies": {
+                      "do": [
+                        {
+                          "block": "modules.marker_follow",
+                          "inputs": {
+                            "speed": 1,
+                            "marker_type": "5x5",
+                            "marker_id": null,
+                            "angle_kp": 1,
+                            "angle_kd": 0.1,
+                            "speed_kp": 1,
+                            "stop_size": 100,
+                            "target_hold": 0.7
+                          }
+                        },
+                        {
+                          "block": "logic.if",
+                          "inputs": {
+                            "condition": {
+                              "block": "controller.was_pressed",
+                              "inputs": {
+                                "button": "A"
+                              }
+                            }
+                          },
+                          "bodies": {
+                            "do": [
+                              {
+                                "block": "variables.set",
+                                "inputs": {
+                                  "name": "state",
+                                  "value": "Marker 3"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ],
+                      "else": [
+                        {
+                          "block": "logic.if",
+                          "inputs": {
+                            "condition": {
+                              "block": "text.equals",
+                              "inputs": {
+                                "a": {
+                                  "block": "variables.get",
+                                  "inputs": {
+                                    "name": "state"
+                                  }
+                                },
+                                "state": "is",
+                                "b": "Marker 3"
+                              }
+                            }
+                          },
+                          "bodies": {
+                            "do": [
+                              {
+                                "block": "modules.marker_follow",
+                                "inputs": {
+                                  "speed": 0.5,
+                                  "marker_type": "6x6",
+                                  "marker_id": 3,
+                                  "angle_kp": 1,
+                                  "angle_kd": 0.1,
+                                  "speed_kp": 1,
+                                  "stop_size": 120,
+                                  "target_hold": 0.7
+                                }
+                              },
+                              {
+                                "block": "logic.if",
+                                "inputs": {
+                                  "condition": {
+                                    "block": "controller.was_pressed",
+                                    "inputs": {
+                                      "button": "A"
+                                    }
+                                  }
+                                },
+                                "bodies": {
+                                  "do": [
+                                    {
+                                      "block": "variables.set",
+                                      "inputs": {
+                                        "name": "state",
+                                        "value": "Object"
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ],
+                            "else": [
+                              {
+                                "block": "logic.if",
+                                "inputs": {
+                                  "condition": {
+                                    "block": "text.equals",
+                                    "inputs": {
+                                      "a": {
+                                        "block": "variables.get",
+                                        "inputs": {
+                                          "name": "state"
+                                        }
+                                      },
+                                      "state": "is",
+                                      "b": "Object"
+                                    }
+                                  }
+                                },
+                                "bodies": {
+                                  "do": [
+                                    {
+                                      "block": "modules.car_follow",
+                                      "inputs": {
+                                        "speed": 1,
+                                        "target_class": null,
+                                        "score_threshold": 0.5,
+                                        "max_detections": 5,
+                                        "angle_kp": 1,
+                                        "angle_kd": 0.1,
+                                        "speed_kp": 1,
+                                        "stop_size": 215,
+                                        "target_hold": 0.7
+                                      }
+                                    },
+                                    {
+                                      "block": "logic.if",
+                                      "inputs": {
+                                        "condition": {
+                                          "block": "controller.was_pressed",
+                                          "inputs": {
+                                            "button": "A"
+                                          }
+                                        }
+                                      },
+                                      "bodies": {
+                                        "do": [
+                                          {
+                                            "block": "variables.set",
+                                            "inputs": {
+                                              "name": "state",
+                                              "value": "Car"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "block": "logic.if",
+                                      "inputs": {
+                                        "condition": {
+                                          "block": "text.equals",
+                                          "inputs": {
+                                            "a": {
+                                              "block": "variables.get",
+                                              "inputs": {
+                                                "name": "state"
+                                              }
+                                            },
+                                            "state": "is",
+                                            "b": "Car"
+                                          }
+                                        }
+                                      },
+                                      "bodies": {
+                                        "do": [
+                                          {
+                                            "block": "modules.car_follow",
+                                            "inputs": {
+                                              "speed": 1,
+                                              "target_class": "car",
+                                              "score_threshold": 0.6,
+                                              "max_detections": 5,
+                                              "angle_kp": 1,
+                                              "angle_kd": 0.1,
+                                              "speed_kp": 1,
+                                              "stop_size": 215,
+                                              "target_hold": 0.7
+                                            }
+                                          },
+                                          {
+                                            "block": "logic.if",
+                                            "inputs": {
+                                              "condition": {
+                                                "block": "controller.was_pressed",
+                                                "inputs": {
+                                                  "button": "A"
+                                                }
+                                              }
+                                            },
+                                            "bodies": {
+                                              "do": [
+                                                {
+                                                  "block": "variables.set",
+                                                  "inputs": {
+                                                    "name": "state",
+                                                    "value": "Steps"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ],
+                                        "else": [
+                                          {
+                                            "block": "logic.if",
+                                            "inputs": {
+                                              "condition": {
+                                                "block": "text.equals",
+                                                "inputs": {
+                                                  "a": {
+                                                    "block": "variables.get",
+                                                    "inputs": {
+                                                      "name": "state"
+                                                    }
+                                                  },
+                                                  "state": "is",
+                                                  "b": "Steps"
+                                                }
+                                              }
+                                            },
+                                            "bodies": {
+                                              "do": [
+                                                {
+                                                  "block": "modules.instruction_follow",
+                                                  "inputs": {
+                                                    "steps": [
+                                                      [
+                                                        2,
+                                                        0.5,
+                                                        0
+                                                      ],
+                                                      [
+                                                        1,
+                                                        0.5,
+                                                        -1
+                                                      ]
+                                                    ],
+                                                    "speed": 0.5
+                                                  }
+                                                },
+                                                {
+                                                  "block": "logic.if",
+                                                  "inputs": {
+                                                    "condition": {
+                                                      "block": "controller.was_pressed",
+                                                      "inputs": {
+                                                        "button": "A"
+                                                      }
+                                                    }
+                                                  },
+                                                  "bodies": {
+                                                    "do": [
+                                                      {
+                                                        "block": "variables.set",
+                                                        "inputs": {
+                                                          "name": "state",
+                                                          "value": "Drive"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ],
+                                              "else": [
+                                                {
+                                                  "block": "logic.if",
+                                                  "inputs": {
+                                                    "condition": {
+                                                      "block": "text.equals",
+                                                      "inputs": {
+                                                        "a": {
+                                                          "block": "variables.get",
+                                                          "inputs": {
+                                                            "name": "state"
+                                                          }
+                                                        },
+                                                        "state": "is",
+                                                        "b": "Drive"
+                                                      }
+                                                    }
+                                                  },
+                                                  "bodies": {
+                                                    "do": [
+                                                      {
+                                                        "block": "modules.manual_drive",
+                                                        "inputs": {
+                                                          "speed": 1,
+                                                          "forward": "right trigger",
+                                                          "backward": "left trigger",
+                                                          "left": "left stick left",
+                                                          "right": "right stick right"
+                                                        }
+                                                      },
+                                                      {
+                                                        "block": "logic.if",
+                                                        "inputs": {
+                                                          "condition": {
+                                                            "block": "controller.was_pressed",
+                                                            "inputs": {
+                                                              "button": "A"
+                                                            }
+                                                          }
+                                                        },
+                                                        "bodies": {
+                                                          "do": [
+                                                            {
+                                                              "block": "variables.set",
+                                                              "inputs": {
+                                                                "name": "state",
+                                                                "value": "Walls"
+                                                              }
+                                                            }
+                                                          ]
+                                                        }
+                                                      }
+                                                    ],
+                                                    "else": [
+                                                      {
+                                                        "block": "modules.stop"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "functions": []
+  }
+}

@@ -267,6 +267,12 @@ class Nav:
     def move(self, distance: float) -> bool:
         return self._begin(distance)
 
+    def follow(self, points: Any, speed: Optional[float] = None) -> bool:
+        return self._begin(points, speed)
+
+    def get_waypoint(self) -> int:
+        return 0
+
     def run_mission(self, name: str) -> bool:
         return name in self.get_missions() and self._begin(name)
 
