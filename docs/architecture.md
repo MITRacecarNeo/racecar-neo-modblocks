@@ -44,6 +44,7 @@ not hold this.
 every edit, the editor runs the same validation and generator as the converter. The generator
 also names the part of the program behind each line of Python, which leads from a line to its
 block.
+`src/editor/focus.ts` gives the keyboard focus back to a block after Blockly reorders the page.
 
 **Open** takes saved programs and Python files. A Python file goes through `src/reader/`
 in the page. The page then lists the code without a block, and each entry goes to the

@@ -856,3 +856,28 @@ stick. Each run recorded the program's state, the commands, the car's path, and 
 
 The exported Modules programs run in the simulator. Wall Follow needs other settings for sharp bends.
 Car Follow, Waypoint Follow, image capture, and recording still need a run on a car.
+
+---
+
+## Keyboard Focus After a Drop - 2027-01-02
+
+### Setup
+
+Windows 11, Node.js 22.24.0, Python 3.9, Blockly 13.5.1, headless Chromium.
+
+### Method
+
+`test_settings_by_keyboard` failed once in CI (Python 3.9, Ubuntu 24.04). A copy of this test ran with
+late timers and frames: 7 settings, 8 runs each, before and after the change in `src/editor/focus.ts`.
+
+### Observations
+
+- Before: 37 of 56 runs failed. The dropped block lost the focus when Blockly reordered its elements
+  in the next frame.
+- After: 56 of 56 runs passed.
+- pytest without a browser: 1224 passed, 0 failed.
+- pytest in the browser: 145 passed, 0 failed.
+
+### Conclusion
+
+A dropped block keeps the keyboard focus, also when frames are late.

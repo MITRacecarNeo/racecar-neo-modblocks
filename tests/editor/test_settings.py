@@ -115,6 +115,20 @@ def test_settings_by_keyboard(page: Page) -> None:
     assert rows(page) == 13
 
 
+def test_dropped_block_keeps_the_focus(page: Page) -> None:
+    """Late frames, as on a slow computer: the drop comes before Blockly moves the highlight."""
+    page.add_init_script(
+        "const frame = requestAnimationFrame;"
+        "window.requestAnimationFrame = (run) => setTimeout(() => frame(run), 60);"
+    )
+    page.reload()
+    add_below(page, "Modules", LINE, block(page, "event.update"))
+    settle(page)
+    assert "blocklyPath" in page.evaluate("document.activeElement.getAttribute('class') ?? ''")
+    page.keyboard.press("Delete")
+    assert "line_follow" not in python(page)
+
+
 def test_begin_starts_with_state(page: Page) -> None:
     add_below(page, "Modules", "modules.begin", block(page, "event.update"))
     assert problems(page) == ['begin Modules: Set "state" in this stack first.']

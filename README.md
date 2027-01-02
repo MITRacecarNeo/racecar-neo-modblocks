@@ -131,6 +131,7 @@ Latest entries; full history in [docs/changelog.md](docs/changelog.md).
 - Changed: the editor shows lists and waypoints inside a list below each other.
 - Changed: setup steps for a new download and for Linux, and sample programs in the README.
 - Fixed: the editor loaded its icons and sounds from a website.
+- Fixed: a dropped block could lose the keyboard focus.
 
 ### [0.3.4] - 2026-12-31
 

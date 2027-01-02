@@ -31,6 +31,7 @@ All notable changes to this project. Format: Keep a Changelog
 ### Fixed
 
 - The editor loaded its icons and sounds from Blockly's website.
+- A block dropped right after it snapped to another block lost the keyboard focus.
 
 ## [0.3.4] - 2026-12-31
 

@@ -16,6 +16,7 @@ import { defineBlocks, definitionId } from "./blocks";
 import { blockAt, emptyProgram, loadProgram, MARGIN, readWorkspace, Snapshot } from "./convert";
 import { toBlocks } from "./converter";
 import { DEFINITIONS } from "./definitions";
+import { keepFocus } from "./focus";
 import { picture } from "./picture";
 import { addCategoryStyles, applyTheme, ThemeSetting } from "./theme";
 import { MAX_INSTANCES, toolbox } from "./toolbox";
@@ -55,6 +56,7 @@ export interface EditorOptions {
 Blockly.setLocale(En as unknown as Record<string, string>);
 defineBlocks();
 addCategoryStyles();
+keepFocus();
 
 function newProgram(): Program {
   return { ...emptyProgram(), layout: { start: { x: MARGIN, y: MARGIN }, update: { x: MARGIN, y: 260 } } };
